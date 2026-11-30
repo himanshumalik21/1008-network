@@ -22,6 +22,7 @@ import {
   Briefcase,
   Quote,
   CheckCircle2,
+  Camera,
 } from "lucide-react";
 
 export function BusinessRequirementsCarousel() {
@@ -115,6 +116,21 @@ export function BusinessRequirementsCarousel() {
       iconColor: "text-[#D97706]",
       quote:
         "“15+ years experience and 100+ executed interior turnkey fit-out projects. Restarting Pacific Designs to capture commercial and corporate renovation demand. Seeking an entrepreneurial commercial/capital partner for an equal equity partnership (up to 50%) to lead business development and finance.”",
+    },
+    {
+      venture: "ShotConnect – Commercial Visuals & Studio Marketplace",
+      sector: "D2C Brands & Creative Tech",
+      source: "Verified Founder Submission • Creative Marketplace",
+      sourceBadge: "bg-[#FFF1F2] text-[#E11D48] border-[#FECDD3]",
+      badgeColor: "bg-[#FFF1F2] text-[#E11D48] border-[#FECDD3]",
+      location: "Pan-India / Remote",
+      stage: "MVP Phase • ₹2.5L for 5% Equity",
+      seekingRole: "Co-Founder & Strategic Investor (GTM & Partnerships)",
+      terms: "5% Strategic Equity + Co-Founder Role",
+      icon: Camera,
+      iconColor: "text-[#E11D48]",
+      quote:
+        "“Building an early-stage marketplace connecting D2C and retail brands with verified commercial photographers, studios, and stylists. Seeking an entrepreneurial Co-Founder & Strategic Investor (₹2.5L for 5% equity) with brand relationships to lead business development and scaling.”",
     },
     {
       venture: "AI Clinical Simulation for Post-MBBS Residents",

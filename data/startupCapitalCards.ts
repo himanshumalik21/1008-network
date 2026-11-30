@@ -73,5 +73,23 @@ export const initialStartupCapitalCards: StartupCapitalCard[] = [
     fundingStatus: "Open for Allocation",
     studioBacked: true,
   },
+  {
+    id: "scap-shotconnect",
+    title: "ShotConnect — B2B Marketplace for Commercial Photography & Studio Production",
+    startupName: "ShotConnect",
+    sector: "Retail, E-Commerce & D2C Brands",
+    location: "Pan-India / Remote",
+    stage: "Idea & Validation",
+    targetRaise: "₹2.5 Lakhs (Strategic Co-Founder Tranche)",
+    equityOffered: "5% Equity",
+    deploymentScope: "Onboarding the first 100 verified photography studios, creative stylists, and launching commercial shoots for D2C brands.",
+    founderBackground: {
+      headline: "Founder @ ShotConnect • Creative Marketplace Operator",
+      domainYears: 4,
+    },
+    ventureThesis: "Democratizing enterprise-grade commercial visual content and studio shoots for D2C and retail brands with vetted talent, milestone escrow, and standardized pricing.",
+    fundingStatus: "Open for Allocation",
+    studioBacked: false,
+  },
 ];
 

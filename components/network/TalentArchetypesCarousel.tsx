@@ -55,6 +55,34 @@ export function TalentArchetypesCarousel() {
       terms: "25% - 35% Co-Founder Equity",
     },
     {
+      handle: "Faizmohammad N. • Founding Lead Engineer @ NiveshPe",
+      experience: "6 yrs exp • Pan-India / Remote • Ex-LendAPI & PayMate • Verified Lead",
+      roleSeeking: "Technical Co-Founder (CTO) / Founding Architect",
+      tag: "FinTech & Distributed Systems",
+      badgeColor: "bg-[#F0F0FF] text-[#635BFF] border-[#E0E0FF]",
+      icon: Cpu,
+      iconColor: "text-[#635BFF]",
+      trackRecord:
+        "Sole lead engineer scaling NiveshPe (25k+ Play Store downloads in 4 mos). 0-to-1 AWS cloud infra, DB schemas, CI/CD, and fintech security.",
+      pitch:
+        "“Designed entire fintech backend, AWS infra, and data pipelines from zero. Deep in Python, FastAPI, PostgreSQL, RAG, and microservices. Seeking a high-conviction FinTech or B2B founder to partner as Technical Co-Founder / CTO.”",
+      terms: "Founding Equity Split / Co-Founder",
+    },
+    {
+      handle: "Hirdyansh P. • Lead Engineer & Healthcare Systems Builder",
+      experience: "5 yrs exp • Pan-India / Remote • Builder of CareSarthi & Aaroh Care",
+      roleSeeking: "Founding Full-Stack Lead / HealthTech Engineer",
+      tag: "HealthTech & Cloud Workflows",
+      badgeColor: "bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]",
+      icon: Sparkles,
+      iconColor: "text-[#2563EB]",
+      trackRecord:
+        "Shipped CareSarthi healthcare marketplace, patient care coordination workflows, and Next.js 15 customer portals with payment rails.",
+      pitch:
+        "“5+ years building backend systems, AI integrations, and clinical process automation. Available immediately to build doctor/patient telemetry MVPs or customer portals under milestone sprints or founding engineering roles.”",
+      terms: "Milestone Sprint or Core Lead Equity",
+    },
+    {
       handle: "Rohit K. • Ex-Staff Architect @ Swiggy & Razorpay",
       experience: "9 yrs exp • Bengaluru • Razorpay Alumni #RZP-ENG-491 • LinkedIn Verified",
       roleSeeking: "Founding Tech Lead / CTO",

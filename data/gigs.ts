@@ -2,6 +2,37 @@ import { GigItem } from "@/lib/types";
 
 export const initialGigs: GigItem[] = [
   {
+    "id": "gig-shotconnect-studios",
+    "title": "Curate & Onboard 50 Commercial Photography Studios & Stylists Across Metros",
+    "businessName": "ShotConnect",
+    "category": "B2B Sales & GTM Outreach",
+    "budgetINR": "₹35,000 Fixed",
+    "duration": "2 - 4 Weeks (Sprint)",
+    "location": "Pan-India / Remote",
+    "workMode": "Remote",
+    "goalSummary": "ShotConnect is scaling its B2B marketplace connecting brands with commercial photography studios. We need a partnerships and vendor acquisition specialist to build our curated registry of 50 verified photography studios, equipment rentals, and product stylists across Mumbai, Bangalore, and Delhi NCR.",
+    "deliverables": [
+      "Directory of 50 verified commercial photography studios and stylists with verified pricing and studio specs",
+      "Standardized studio onboarding and rate-card agreement template",
+      "Introductory outreach campaign to 100+ creative studios with minimum 35% response rate"
+    ],
+    "skillsRequired": [
+      "Vendor Onboarding",
+      "Studio Partnerships",
+      "Commercial Photography",
+      "B2B Outreach",
+      "Marketplace Supply"
+    ],
+    "postedAt": "Just now",
+    "featured": true,
+    "urgency": "Immediate",
+    "verifiedBusiness": true,
+    "verificationBadge": "Creative Marketplace • Verified Founder",
+    "experienceLevel": "Expert",
+    "escrowProtected": false,
+    "proposalsCount": 1
+  },
+  {
     "id": "gig-design-turnkey-boq",
     "title": "Prepare Standardized Commercial BOQ Estimation & Turnkey Fit-Out Costing Model",
     "businessName": "Pacific Designs",
@@ -157,7 +188,7 @@ export const initialGigs: GigItem[] = [
     "verificationBadge": "Consultant Physician & Diabetologist",
     "experienceLevel": "Expert",
     "escrowProtected": false,
-    "proposalsCount": 4
+    "proposalsCount": 5
   },
   {
     "id": "gig-commerce-indiafy-b2b",
@@ -285,7 +316,7 @@ export const initialGigs: GigItem[] = [
     "verificationBadge": "RoC MCA Active #U29304DL",
     "experienceLevel": "Expert",
     "escrowProtected": true,
-    "proposalsCount": 7
+    "proposalsCount": 8
   },
   {
     "id": "gig-bis-sop-ev-battery",
