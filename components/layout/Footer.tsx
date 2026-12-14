@@ -1,17 +1,11 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/Logo";
 import { Mail } from "lucide-react";
 import { LinkedInIcon } from "@/components/brand/LinkedInIcon";
 import { InstagramIcon, FacebookIcon } from "@/components/brand/SocialIcons";
 
 export function Footer() {
-  const pathname = usePathname();
-  if (pathname === "/") return null;
-
   return (
     <footer className="bg-[#F8FAFC] border-t border-[#E2E8F0] text-[#0A2540] pt-12 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -20,7 +14,7 @@ export function Footer() {
           <div className="col-span-2 space-y-3">
             <Logo size="md" />
             <p className="text-sm text-[#475569] font-medium leading-relaxed max-w-sm">
-              Helping your Business get closer to your Goals. A collaborative community for talent, capital, outsource operations, and gigs.
+              Hands-on business building, co-founder and capital introductions, project specialists, and practical research for founders in India.
             </p>
             <div className="pt-2 flex flex-col gap-2.5 text-xs text-[#64748B]">
               <a
