@@ -89,29 +89,23 @@ export function DesignTemplateHome() {
             </div>
           </div>
 
-          <aside aria-labelledby="studio-overview" className="rounded-[2rem] border border-white/20 bg-[#0A2540] p-6 text-white shadow-xl sm:p-8">
-            <p className="text-sm font-semibold text-[#80ECDA]">1008 Venture Studio</p>
-            <h2 id="studio-overview" className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-              From feasibility to handover
-            </h2>
-            <dl className="mt-6 divide-y divide-white/15">
-              <div className="grid grid-cols-[5rem_1fr] gap-4 py-4">
-                <dt className="font-semibold text-[#80ECDA]">Plan</dt>
-                <dd className="text-sm leading-relaxed text-slate-200">Test feasibility and map the people, systems, and suppliers you need.</dd>
-              </div>
-              <div className="grid grid-cols-[5rem_1fr] gap-4 py-4">
-                <dt className="font-semibold text-[#80ECDA]">Build</dt>
-                <dd className="text-sm leading-relaxed text-slate-200">Set up core operations, build the tech, and help bring on key hires.</dd>
-              </div>
-              <div className="grid grid-cols-[5rem_1fr] gap-4 py-4">
-                <dt className="font-semibold text-[#80ECDA]">Hand over</dt>
-                <dd className="text-sm leading-relaxed text-slate-200">Give your team the systems and documentation to run the business.</dd>
-              </div>
-            </dl>
-            <p className="mt-4 rounded-xl bg-white/10 px-4 py-3 text-sm leading-relaxed text-slate-100">
-              Shared-equity partnerships are available for selected ventures.
-            </p>
-          </aside>
+          <div className="relative mx-auto flex w-full max-w-[460px] flex-col justify-center sm:max-w-[500px] lg:max-w-none">
+            <div aria-hidden="true" className="pointer-events-none absolute -inset-3 -z-10 rounded-[36px] bg-gradient-to-tr from-indigo-400/20 via-teal-300/10 to-teal-300/20 blur-2xl" />
+            <div className="relative isolate h-[340px] w-full overflow-hidden rounded-[24px] border border-zinc-200 bg-zinc-950 shadow-xl sm:h-[400px] sm:rounded-[32px] md:h-[460px] lg:h-[540px] xl:h-[580px]">
+              <video
+                src="/videos/hero_video.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                aria-label="1008 Network overview video"
+                className="h-full w-full object-cover object-[55%_center]"
+              />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/20 to-transparent" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/35 to-transparent" />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -147,20 +141,31 @@ export function DesignTemplateHome() {
           </Link>
         </div>
 
-        <details className="group mt-8 rounded-3xl border border-slate-200 bg-white p-6">
-          <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-md font-semibold [&::-webkit-details-marker]:hidden ${focusRing}`}>
-            Watch the 1008 Network overview
-            <ArrowDown aria-hidden="true" className="h-5 w-5 shrink-0 group-open:rotate-180" />
-          </summary>
-          <video
-            controls
-            playsInline
-            preload="none"
-            aria-label="1008 Network overview"
-            src="/videos/hero_video.mp4"
-            className="mx-auto mt-4 block aspect-video max-h-[70vh] w-full rounded-xl bg-[#0A2540] object-contain"
-          />
-        </details>
+        <div className="mt-8">
+          <aside aria-labelledby="studio-overview" className="rounded-[2rem] border border-white/20 bg-[#0A2540] p-6 text-white shadow-xl sm:p-8">
+            <p className="text-sm font-semibold text-[#80ECDA]">1008 Venture Studio</p>
+            <h2 id="studio-overview" className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+              From feasibility to handover
+            </h2>
+            <dl className="mt-6 divide-y divide-white/15">
+              <div className="grid grid-cols-[5rem_1fr] gap-4 py-4">
+                <dt className="font-semibold text-[#80ECDA]">Plan</dt>
+                <dd className="text-sm leading-relaxed text-slate-200">Test feasibility and map the people, systems, and suppliers you need.</dd>
+              </div>
+              <div className="grid grid-cols-[5rem_1fr] gap-4 py-4">
+                <dt className="font-semibold text-[#80ECDA]">Build</dt>
+                <dd className="text-sm leading-relaxed text-slate-200">Set up core operations, build the tech, and help bring on key hires.</dd>
+              </div>
+              <div className="grid grid-cols-[5rem_1fr] gap-4 py-4">
+                <dt className="font-semibold text-[#80ECDA]">Hand over</dt>
+                <dd className="text-sm leading-relaxed text-slate-200">Give your team the systems and documentation to run the business.</dd>
+              </div>
+            </dl>
+            <p className="mt-4 rounded-xl bg-white/10 px-4 py-3 text-sm leading-relaxed text-slate-100">
+              Shared-equity partnerships are available for selected ventures.
+            </p>
+          </aside>
+        </div>
       </section>
     </div>
   );
