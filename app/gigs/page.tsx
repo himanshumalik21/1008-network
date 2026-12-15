@@ -196,7 +196,7 @@ export default function GigsPage() {
           {/* Quick Dual CTAs */}
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Button
-              href="/gigs/post"
+              href="/community?pillar=gigs&compose=1"
               size="md"
               variant="primary"
               rightIcon={<PlusCircle className="h-4 w-4" />}
@@ -454,7 +454,7 @@ export default function GigsPage() {
               >
                 Clear All Filters
               </Button>
-              <Button href="/gigs/post" variant="primary" size="md">
+              <Button href="/community?pillar=gigs&compose=1" variant="primary" size="md">
                 Post a Gig Requirement
               </Button>
             </div>
@@ -499,7 +499,7 @@ export default function GigsPage() {
 
             <div className="pt-4 border-t border-[#F1F5F9]">
               <Button
-                href="/gigs/post"
+                href="/community?pillar=gigs&compose=1"
                 variant="primary"
                 size="md"
                 className="w-full justify-center font-semibold"

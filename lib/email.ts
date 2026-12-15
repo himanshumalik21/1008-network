@@ -28,19 +28,16 @@ function escapeHtml(unsafe: string | undefined | null): string {
     .replace(/'/g, "&#039;");
 }
 
-// Initialize Nodemailer SMTP if configured
-const smtpTransport =
-  process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS
-    ? nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT) || 587,
-        secure: Number(process.env.SMTP_PORT) === 465,
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS,
-        },
-      })
-    : null;
+const smtpOptions = process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS
+  ? {
+      host: process.env.SMTP_HOST,
+      port: Number(process.env.SMTP_PORT) || 587,
+      secure: Number(process.env.SMTP_PORT) === 465,
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    }
+  : null;
+const smtpTransport = smtpOptions ? nodemailer.createTransport(smtpOptions) : null;
+const otpTransport = smtpOptions ? nodemailer.createTransport({ ...smtpOptions, requireTLS: !smtpOptions.secure }) : null;
 
 interface EmailPayload {
   to?: string;
@@ -535,3 +532,19 @@ export async function sendStudioInvestmentAlert(data: {
 }
 
 
+
+/** Verification email must go directly to the address being verified. */
+export async function sendCommunityCode(to: string, code: string) {
+  const subject = "Your 1008 Network sign-in code";
+  const text = `Your 1008 Network code is ${code}. It expires in 10 minutes. If you did not request it, ignore this email.`;
+  if (resend) {
+    const { error } = await resend.emails.send({ from: `1008 Network <${SENDER_EMAIL}>`, to, subject, text });
+    if (error) throw new Error("Verification mail could not be delivered");
+    return;
+  }
+  if (otpTransport) {
+    await otpTransport.sendMail({ from: `1008 Network <${SENDER_EMAIL}>`, to, subject, text });
+    return;
+  }
+  throw new Error("Verification mail transport is unavailable");
+}

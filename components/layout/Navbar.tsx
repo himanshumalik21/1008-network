@@ -47,8 +47,6 @@ export function Navbar() {
     return pathname === href;
   };
 
-  const isHome = pathname === "/";
-
   return (
     <>
       <header
@@ -67,7 +65,7 @@ export function Navbar() {
             </div>
 
             {/* 2. Executive Desktop Navigation Links */}
-            <nav className="hidden md:flex items-center gap-6 lg:gap-8">
+            <nav className="hidden lg:flex items-center gap-4 xl:gap-8">
               {navLinks.map((link) => {
                 const active = isLinkActive(link.href);
                 return (
@@ -91,28 +89,32 @@ export function Navbar() {
             </nav>
 
             {/* 3. Action Pill Button (1008 Brand Indigo) */}
-            <div className="hidden md:flex items-center shrink-0">
+            <div className="hidden lg:flex items-center gap-3 shrink-0">
+              <Link href="/community?account=1" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-semibold text-[#0A2540] hover:text-indigo-800">
+                Sign in
+              </Link>
               <Link
-                href="/get-started"
+                href="/community"
                 className="px-5 py-2 rounded-full bg-[#635BFF] hover:bg-[#5851EA] text-white font-semibold text-xs sm:text-sm shadow-[0_2px_4px_rgba(99,91,255,0.2)] transition-all hover:scale-105 active:scale-95 cursor-pointer inline-flex items-center justify-center"
               >
-                Get Started
+                Community
               </Link>
             </div>
 
             {/* Mobile / Tablet Actions & Hamburger */}
-            <div className="flex md:hidden items-center gap-2">
+            <div className="flex lg:hidden items-center gap-2">
               <Link
-                href="/get-started"
+                href="/community"
                 onClick={() => setMobileMenuOpen(false)}
                 className="px-3.5 py-1.5 rounded-full bg-[#635BFF] hover:bg-[#5851EA] text-white font-semibold text-xs shadow-xs shrink-0 cursor-pointer inline-flex items-center justify-center"
               >
-                Get Started
+                Community
               </Link>
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="p-1.5 sm:p-2 rounded-lg transition-colors focus:outline-none shrink-0 text-[#0A2540] hover:bg-[#F6F9FC] border border-[#E6E8EB]"
                 aria-label="Toggle navigation menu"
+                aria-expanded={mobileMenuOpen}
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
@@ -122,7 +124,7 @@ export function Navbar() {
 
         {/* Mobile / Tablet Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-b border-[#E6E8EB] px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top-2 duration-200 shadow-xl max-h-[85vh] max-h-[85dvh] overflow-y-auto overflow-touch pb-safe">
+          <div className="lg:hidden bg-white border-b border-[#E6E8EB] px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top-2 duration-200 shadow-xl max-h-[85vh] max-h-[85dvh] overflow-y-auto overflow-touch pb-safe">
             <div className="flex flex-col space-y-1 pt-1">
               {navLinks.map((link) => {
                 const active = isLinkActive(link.href);
@@ -147,13 +149,16 @@ export function Navbar() {
               })}
             </div>
 
-            <div className="pt-2 border-t border-[#E6E8EB]">
+            <div className="grid gap-2 border-t border-[#E6E8EB] pt-2">
+              <Link href="/community?account=1" onClick={() => setMobileMenuOpen(false)} className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-[#0A2540]">
+                Sign in
+              </Link>
               <Link
-                href="/get-started"
+                href="/community"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full py-2.5 rounded-full bg-[#635BFF] hover:bg-[#5851EA] text-white font-semibold text-sm shadow-sm flex items-center justify-center text-center transition-all"
               >
-                Get Started
+                Community
               </Link>
             </div>
           </div>

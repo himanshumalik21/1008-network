@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
+    "db:community": "prisma db execute --schema prisma/schema.prisma --file prisma/community.sql",
     "db:generate": "prisma generate",
     "db:studio": "prisma studio"
   },

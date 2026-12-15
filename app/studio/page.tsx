@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { Badge } from "@/components/brand/Badge";
 import { Button } from "@/components/ui/Button";
-import { StudioApplicationModal } from "@/components/studio/StudioApplicationModal";
 import { StudioSprintTimeline } from "@/components/home/StudioSprintTimeline";
 import { PersonaMatrix } from "@/components/home/PersonaMatrix";
 import { ComparisonSection } from "@/components/home/ComparisonSection";
@@ -26,7 +25,6 @@ import {
 } from "lucide-react";
 
 export default function StudioPage() {
-  const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <div className="pt-20 pb-12 bg-white">
@@ -74,11 +72,11 @@ export default function StudioPage() {
             <Button
               size="lg"
               variant="primary"
-              onClick={() => setModalOpen(true)}
+              href="/community?pillar=studio&compose=1"
               rightIcon={<ArrowRight className="h-4 w-4" />}
               className="w-full sm:w-auto font-semibold text-base px-8 shadow-sm"
             >
-              Apply to Build With Us
+              Post an operations request
             </Button>
             <Button
               href="/network"
@@ -101,11 +99,6 @@ export default function StudioPage() {
           </div>
         </div>
       </section>
-      {/* Application Modal */}
-      <StudioApplicationModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-      />
     </div>
   );
 }

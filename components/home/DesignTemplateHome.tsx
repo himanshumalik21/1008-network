@@ -134,10 +134,10 @@ export function DesignTemplateHome() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_right,#EDE9FE,transparent_65%)]" />
           <div>
             <h3 className="text-xl font-semibold tracking-tight">Need help choosing a pathway?</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-700">Tell us what you’re building and where you need support.</p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-700">Browse discussions and post what you’re building or where you need support.</p>
           </div>
-          <Link href="/get-started" className={`inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0A2540] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#193F63] ${focusRing}`}>
-            Tell us what you need <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          <Link href="/community" className={`inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0A2540] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#193F63] ${focusRing}`}>
+            Explore the community <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
         </div>
 

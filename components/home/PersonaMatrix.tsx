@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { Badge } from "@/components/brand/Badge";
 import { Button } from "@/components/ui/Button";
-import { StudioApplicationModal } from "@/components/studio/StudioApplicationModal";
 import {
   Sparkles,
   RefreshCw,
@@ -16,7 +15,6 @@ import {
 } from "lucide-react";
 
 export function PersonaMatrix() {
-  const [modalOpen, setModalOpen] = useState(false);
 
   const domains = [
     {
@@ -134,7 +132,7 @@ export function PersonaMatrix() {
 
                   <div className="pt-3 border-t border-[#E6E8EB]">
                     <Button
-                      onClick={() => setModalOpen(true)}
+                      href="/community?pillar=studio&compose=1"
                       variant="secondary"
                       size="sm"
                       className="w-full justify-between font-semibold text-xs h-9 shadow-xs"
@@ -150,10 +148,6 @@ export function PersonaMatrix() {
         </div>
       </div>
 
-      <StudioApplicationModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-      />
     </section>
   );
 }
