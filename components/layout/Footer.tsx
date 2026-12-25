@@ -68,6 +68,11 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-sm">
               <li>
+                <Link href="/community" className="text-[#64748B] hover:text-[#635BFF] transition-colors">
+                  Discussion board
+                </Link>
+              </li>
+              <li>
                 <Link href="/network" className="text-[#64748B] hover:text-[#635BFF] transition-colors">
                   Co-Founders & Talent
                 </Link>

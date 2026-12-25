@@ -105,7 +105,7 @@ export default function NetworkPage() {
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="h-4 w-4 text-[#635BFF] shrink-0 mt-0.5" />
-                  <span>Receive curated candidate profiles directly to review without recruiter spam or public job boards</span>
+                  <span>Exchange questions with interested members in the members-only discussion</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="h-4 w-4 text-[#635BFF] shrink-0 mt-0.5" />
@@ -117,7 +117,7 @@ export default function NetworkPage() {
             {/* Action CTA Button */}
             <div className="pt-6 mt-auto">
               <Link
-                href="/network/post"
+                href="/community?pillar=network&compose=1"
                 className="w-full py-3 px-6 rounded-full bg-[#635BFF] hover:bg-[#5851EA] text-white font-semibold text-xs sm:text-sm shadow-xs transition-all hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer text-center"
               >
                 <span>Post Business Requirement</span>
@@ -143,7 +143,7 @@ export default function NetworkPage() {
                     Join the 1008 Talent Pool
                   </h2>
                   <p className="text-xs sm:text-[13px] text-[#425466] leading-relaxed">
-                    Are you a senior engineering leader, proven operator, or commercial director? Join our private talent pool to be introduced directly to business owners building high-conviction ventures.
+                    Introduce yourself on the Co-Founders & Talent board. Describe your operating experience and the types of teams you want to join.
                   </p>
                 </div>
               </div>
@@ -186,10 +186,10 @@ export default function NetworkPage() {
             {/* Action CTA Button */}
             <div className="pt-6 mt-auto">
               <Link
-                href="/network/join"
+                href="/community?pillar=network&compose=1"
                 className="w-full py-3 px-6 rounded-full bg-[#00A389] hover:bg-[#008F79] text-white font-semibold text-xs sm:text-sm shadow-xs transition-all hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer text-center"
               >
-                <span>Join the Talent Pool</span>
+                <span>Post an Operator Introduction</span>
                 <UserCheck className="h-3.5 w-3.5" />
               </Link>
             </div>

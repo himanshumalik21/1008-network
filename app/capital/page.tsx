@@ -102,7 +102,7 @@ export default function CapitalPage() {
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="h-4 w-4 text-[#635BFF] shrink-0 mt-0.5" />
-                  <span>Receive curated allocator introductions directly without public pitch blasts</span>
+                  <span>Share only details that are appropriate for a members-only discussion</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="h-4 w-4 text-[#635BFF] shrink-0 mt-0.5" />
@@ -114,10 +114,10 @@ export default function CapitalPage() {
             {/* Action CTA Button */}
             <div className="pt-6 mt-auto">
               <Link
-                href="/capital/post"
+                href="/community?pillar=capital&compose=1"
                 className="w-full py-3 px-6 rounded-full bg-[#635BFF] hover:bg-[#5851EA] text-white font-semibold text-xs sm:text-sm shadow-xs transition-all hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer text-center"
               >
-                <span>Submit Your Venture</span>
+                <span>Post a Funding Discussion</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -143,7 +143,7 @@ export default function CapitalPage() {
                     Join the 1008 Capital Network
                   </h2>
                   <p className="text-xs sm:text-[13px] text-[#425466] leading-relaxed">
-                    Looking for high-conviction operating businesses? Join our private allocator network to receive curated deal teasers with complete operational clarity and transparent unit economics.
+                    Introduce your investment focus in the members-only Funding & Investors board and join discussions with business owners.
                   </p>
                 </div>
               </div>
@@ -186,10 +186,10 @@ export default function CapitalPage() {
             {/* Action CTA Button */}
             <div className="pt-6 mt-auto">
               <Link
-                href="/capital/join"
+                href="/community?pillar=capital&compose=1"
                 className="w-full py-3 px-6 rounded-full bg-[#00A389] hover:bg-[#008F79] text-white font-semibold text-xs sm:text-sm shadow-xs transition-all hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer text-center"
               >
-                <span>Join the Capital Network</span>
+                <span>Post an Investor Introduction</span>
                 <UserCheck className="h-3.5 w-3.5" />
               </Link>
             </div>

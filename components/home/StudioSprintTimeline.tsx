@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { Badge } from "@/components/brand/Badge";
 import { Button } from "@/components/ui/Button";
-import { StudioApplicationModal } from "@/components/studio/StudioApplicationModal";
 import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +22,6 @@ import {
 
 export function StudioSprintTimeline() {
   const [activePhase, setActivePhase] = useState(0);
-  const [modalOpen, setModalOpen] = useState(false);
 
   const phases = [
     {
@@ -118,11 +116,11 @@ export function StudioSprintTimeline() {
             <Button
               size="md"
               variant="primary"
-              onClick={() => setModalOpen(true)}
+              href="/community?pillar=studio&compose=1"
               rightIcon={<ArrowRight className="h-4 w-4" />}
               className="w-full sm:w-auto font-semibold px-6 shadow-[0_4px_14px_rgba(99,91,255,0.25)]"
             >
-              Apply to Build With Us
+              Post an operations request
             </Button>
             <Button
               href="#personas"
@@ -211,12 +209,12 @@ export function StudioSprintTimeline() {
               </p>
               <div className="pt-2">
                 <Button
-                  onClick={() => setModalOpen(true)}
+                  href="/community?pillar=studio&compose=1"
                   variant="primary"
                   size="md"
                   className="w-full justify-center font-semibold"
                 >
-                  Apply to Build With Us
+                  Post an operations request
                 </Button>
               </div>
             </div>
@@ -224,10 +222,6 @@ export function StudioSprintTimeline() {
         </div>
       </div>
 
-      <StudioApplicationModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-      />
     </section>
   );
 }

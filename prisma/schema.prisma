@@ -176,3 +176,114 @@ model NewsletterSubscriber {
 
   @@index([email])
 }
+
+model CommunityAccount {
+  id                String               @id @default(uuid()) @db.Uuid
+  emailKey          String               @unique
+  emailCipher       String
+  nameCipher        String?
+  usernameKey       String?              @unique
+  usernameCipher    String?
+  suspendedUntil    DateTime?
+  createdAt         DateTime             @default(now())
+  sessions          CommunitySession[]
+  posts             CommunityPost[]
+  comments          CommunityComment[]
+  reactions         CommunityReaction[]
+  reports           CommunityReport[]
+}
+
+model CommunitySession {
+  tokenKey   String           @id
+  accountId  String           @db.Uuid
+  account    CommunityAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+
+  @@index([expiresAt])
+  @@index([accountId])
+}
+
+model CommunityOtp {
+  id          String    @id @default(uuid()) @db.Uuid
+  emailKey    String    @unique
+  codeKey     String
+  attempts    Int       @default(0)
+  expiresAt   DateTime
+  consumedAt  DateTime?
+
+  @@index([expiresAt])
+}
+
+model CommunityRate {
+  key        String   @id
+  count      Int      @default(0)
+  expiresAt  DateTime
+
+  @@index([expiresAt])
+}
+
+model CommunityPost {
+  id           String              @id @default(uuid()) @db.Uuid
+  authorId     String              @db.Uuid
+  author       CommunityAccount    @relation(fields: [authorId], references: [id])
+  pillar       String
+  titleCipher  String
+  bodyCipher   String
+  fingerprint  String
+  createdAt    DateTime            @default(now())
+  activityAt   DateTime            @default(now())
+  hiddenAt     DateTime?
+  comments     CommunityComment[]
+  reactions    CommunityReaction[]
+  reports      CommunityReport[]
+
+  @@index([pillar, hiddenAt, createdAt, id])
+  @@index([pillar, hiddenAt, activityAt, id])
+  @@index([authorId, fingerprint, createdAt])
+}
+
+model CommunityComment {
+  id           String           @id @default(uuid()) @db.Uuid
+  authorId     String           @db.Uuid
+  author       CommunityAccount @relation(fields: [authorId], references: [id])
+  postId       String           @db.Uuid
+  post         CommunityPost    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  bodyCipher   String
+  fingerprint  String
+  createdAt    DateTime         @default(now())
+  hiddenAt     DateTime?
+  reports      CommunityReport[]
+
+  @@index([postId, hiddenAt, createdAt, id])
+  @@index([authorId, fingerprint, createdAt])
+}
+
+model CommunityReaction {
+  postId     String           @db.Uuid
+  post       CommunityPost    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  accountId  String           @db.Uuid
+  account    CommunityAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  kind       String
+
+  @@id([postId, accountId])
+}
+
+model CommunityReport {
+  id          String            @id @default(uuid()) @db.Uuid
+  reporterId  String            @db.Uuid
+  reporter    CommunityAccount  @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  postId      String            @db.Uuid
+  post        CommunityPost     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commentId   String?           @db.Uuid
+  comment     CommunityComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  targetKey   String
+  reason      String
+  createdAt   DateTime          @default(now())
+  resolvedAt  DateTime?
+
+  @@unique([reporterId, targetKey])
+  @@index([resolvedAt, createdAt, id])
+  @@index([targetKey])
+  @@index([postId])
+  @@index([commentId])
+}

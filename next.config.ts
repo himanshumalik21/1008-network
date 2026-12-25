@@ -61,19 +61,26 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      {
+      ...(process.env.NODE_ENV === "production" ? [{
         source: "/_next/static/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
+        headers: [{
+          key: "Cache-Control",
+          value: "public, max-age=31536000, immutable",
+        }],
+      }] : []),
     ];
   },
   async redirects() {
     return [
+      ...[
+        ["/get-started", "/community"],
+        ["/network/post", "/community?pillar=network&compose=1"],
+        ["/network/join", "/community?pillar=network&compose=1"],
+        ["/network/register", "/community?pillar=network&account=1"],
+        ["/capital/post", "/community?pillar=capital&compose=1"],
+        ["/capital/join", "/community?pillar=capital&compose=1"],
+        ["/gigs/post", "/community?pillar=gigs&compose=1"],
+      ].map(([source, destination]) => ({ source, destination, permanent: false })),
       {
         source: "/build",
         destination: "/studio",
