@@ -89,10 +89,7 @@ export function Navbar() {
             </nav>
 
             {/* 3. Action Pill Button (1008 Brand Indigo) */}
-            <div className="hidden lg:flex items-center gap-3 shrink-0">
-              <Link href="/community?account=1" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-semibold text-[#0A2540] hover:text-indigo-800">
-                Sign in
-              </Link>
+            <div className="hidden lg:flex items-center shrink-0">
               <Link
                 href="/community"
                 className="px-5 py-2 rounded-full bg-[#635BFF] hover:bg-[#5851EA] text-white font-semibold text-xs sm:text-sm shadow-[0_2px_4px_rgba(99,91,255,0.2)] transition-all hover:scale-105 active:scale-95 cursor-pointer inline-flex items-center justify-center"
@@ -147,19 +144,6 @@ export function Navbar() {
                   </Link>
                 );
               })}
-            </div>
-
-            <div className="grid gap-2 border-t border-[#E6E8EB] pt-2">
-              <Link href="/community?account=1" onClick={() => setMobileMenuOpen(false)} className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-[#0A2540]">
-                Sign in
-              </Link>
-              <Link
-                href="/community"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-2.5 rounded-full bg-[#635BFF] hover:bg-[#5851EA] text-white font-semibold text-sm shadow-sm flex items-center justify-center text-center transition-all"
-              >
-                Community
-              </Link>
             </div>
           </div>
         )}
