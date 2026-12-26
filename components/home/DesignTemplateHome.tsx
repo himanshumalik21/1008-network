@@ -60,11 +60,12 @@ export function DesignTemplateHome() {
         />
 
         {/* Top Utility Strip: Brand Logo & System/Light/Dark Toggle */}
-        <div className="mx-auto mb-8 flex max-w-7xl items-center justify-between gap-4 sm:mb-12">
-          <div role="img" aria-label="1008 Network">
-            <Logo size="landing" asLink={false} />
+        <div className="mx-auto mb-8 flex max-w-7xl items-center justify-between gap-3 sm:mb-12">
+          <div role="img" aria-label="1008 Network" className="min-w-0">
+            <Logo size="landing" asLink={false} className="max-sm:[&>span]:text-[28px]" />
           </div>
-          <ThemeToggle />
+          <ThemeToggle size="sm" className="shrink-0 sm:hidden" />
+          <ThemeToggle size="md" className="hidden shrink-0 sm:inline-flex" />
         </div>
 
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-12">

@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   CheckCircle2,
@@ -89,7 +88,6 @@ const identityHighlights = [
 
 export function HomeShowcaseSections() {
   const [activeGate, setActiveGate] = useState(0);
-  const prefersReducedMotion = useReducedMotion();
   const currentGate = studioGates[activeGate];
   const GateIcon = currentGate.icon;
 
@@ -108,15 +106,9 @@ export function HomeShowcaseSections() {
 
         <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-14">
           {/* Mascot Showcase Card (RedditInc / Muse inspired) */}
-          <motion.div
-            initial={prefersReducedMotion ? undefined : { opacity: 0, y: 18 }}
-            whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.45, ease: "easeOut" }}
-            className="mx-auto w-full max-w-[400px] lg:mx-0"
-          >
-            <div className="group relative rounded-[32px] border border-slate-200/90 bg-gradient-to-br from-[#EEF2FF] via-white to-[#CCFBF1]/70 p-3 shadow-xl shadow-indigo-950/[0.06] dark:border-white/10 dark:from-[#19203A] dark:via-[#111827] dark:to-[#0D2B2A] dark:shadow-black/50">
-              <div className="relative aspect-square overflow-hidden rounded-[20px] bg-slate-100 dark:bg-slate-900">
+          <div className="mx-auto w-full max-w-[400px] lg:mx-0">
+            <div className="group relative w-full rounded-[32px] border border-slate-200/90 bg-gradient-to-br from-[#EEF2FF] via-white to-[#CCFBF1]/70 p-3 shadow-xl shadow-indigo-950/[0.06] dark:border-white/10 dark:from-[#19203A] dark:via-[#111827] dark:to-[#0D2B2A] dark:shadow-black/50">
+              <div className="relative aspect-square w-full overflow-hidden rounded-[20px] bg-slate-100 dark:bg-slate-900">
                 <Image
                   src="/images/home/1008-mascot.jpg"
                   alt="1008 Network mascot avatar wearing a sleek translucent indigo visor and glowing infinity emblem"
@@ -129,7 +121,7 @@ export function HomeShowcaseSections() {
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A2540]/70 via-[#0A2540]/20 to-transparent"
                 />
-                <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-2xl border border-white/25 bg-[#0A2540]/75 px-3.5 py-2.5 text-white backdrop-blur-md">
+                <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-2xl border border-white/25 bg-[#0A2540]/80 px-3.5 py-2.5 text-white backdrop-blur-md">
                   <div className="min-w-0">
                     <p className="truncate text-xs font-bold tracking-wide text-[#8FF3E0]">
                       1008 BUILDER AVATAR
@@ -144,7 +136,7 @@ export function HomeShowcaseSections() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Editorial Narrative & Trust Cards */}
           <div className="min-w-0 space-y-6">
