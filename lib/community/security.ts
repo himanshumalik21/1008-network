@@ -71,13 +71,32 @@ export function idField(value: unknown) {
   return value;
 }
 
-export function checkOrigin(origin: string | null) {
-  const allowed = process.env.COMMUNITY_ORIGIN;
-  if (!allowed) throw new CommunityError(503, "Community setup is incomplete.");
-  if (process.env.NODE_ENV === "production" && !allowed.startsWith("https://")) {
-    throw new CommunityError(503, "Community setup is incomplete.");
+export function allowedOrigins(): Set<string> {
+  const origins = new Set<string>();
+  const raw = process.env.COMMUNITY_ORIGIN ?? "";
+  for (const entry of raw.split(",")) {
+    const trimmed = entry.trim();
+    if (!trimmed) continue;
+    if (process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview" && !trimmed.startsWith("https://")) {
+      throw new CommunityError(503, "Community setup is incomplete.");
+    }
+    origins.add(trimmed);
   }
-  if (origin !== allowed) throw new CommunityError(403, "Open the community from its own website and try again.");
+  if (process.env.VERCEL_ENV === "preview") {
+    for (const host of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]) {
+      const cleanHost = host?.trim();
+      if (cleanHost) origins.add(`https://${cleanHost}`);
+    }
+  }
+  if (origins.size === 0) throw new CommunityError(503, "Community setup is incomplete.");
+  return origins;
+}
+
+export function checkOrigin(origin: string | null) {
+  const allowed = allowedOrigins();
+  if (!origin || !allowed.has(origin)) {
+    throw new CommunityError(403, "Open the community from its own website and try again.");
+  }
 }
 
 export function requestAddress(headers: Headers) {

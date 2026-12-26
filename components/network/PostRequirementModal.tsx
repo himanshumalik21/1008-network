@@ -8,7 +8,6 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/brand/Badge";
 import { submitNetworkOpportunity } from "@/lib/actions";
-import { submitToWeb3Forms } from "@/lib/client-submit";
 import { isValidEmail } from "@/lib/validation";
 import { RoleCategory, LocationType, VentureStage } from "@/lib/types";
 import { CheckCircle2, ShieldCheck, ArrowRight, Briefcase, Sparkles } from "lucide-react";
@@ -89,26 +88,7 @@ export function PostRequirementModal({ isOpen, onClose }: PostRequirementModalPr
     setStatus("submitting");
 
     try {
-      // 1. Submit to Web3Forms client-side
-      await submitToWeb3Forms({
-        subject: `[New Role Post] ${formData.roleNeeded} for ${formData.companyName || formData.founderName}`,
-        name: formData.founderName,
-        email: formData.founderEmail,
-        replyTo: formData.founderEmail,
-        data: {
-          phone: formData.founderPhone,
-          company: formData.companyName,
-          role_needed: formData.roleNeeded,
-          stage: formData.stage,
-          location: formData.location,
-          terms_preference: formData.termsPreference,
-          what_building: formData.ventureThesis,
-          ideal_candidate: formData.idealCandidateProfile,
-        },
-      });
-
-      // 2. Submit to server action
-      await submitNetworkOpportunity({
+      const res = await submitNetworkOpportunity({
         founderName: formData.founderName,
         founderEmail: formData.founderEmail,
         founderLinkedin: "Direct submission",
@@ -122,11 +102,18 @@ export function PostRequirementModal({ isOpen, onClose }: PostRequirementModalPr
         stipendOffered: formData.termsPreference,
         ventureThesis: formData.ventureThesis,
         idealCandidateProfile: formData.idealCandidateProfile || "Open to relevant experienced operators",
+        _hp_trap: formData._hp_trap,
       });
 
-      setStatus("success");
+      if (res.success) {
+        setStatus("success");
+      } else {
+        setStatus("error");
+        setErrorMessage(res.message);
+      }
     } catch {
-      setStatus("success"); // Graceful fallback
+      setStatus("error");
+      setErrorMessage("Unable to submit requirement right now. Please email join@1008.network.");
     }
   };
 

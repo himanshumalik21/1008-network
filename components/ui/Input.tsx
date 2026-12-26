@@ -18,9 +18,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <label
             htmlFor={inputId}
             className="text-xs font-semibold uppercase tracking-wider text-[#627D98] flex items-center min-h-[20px] leading-tight"
-            title={label}
           >
-            <span className="truncate">{label}</span>
+            <span>{label}</span>
             {props.required && <span className="text-[#F4511E] ml-1 shrink-0">*</span>}
           </label>
         )}

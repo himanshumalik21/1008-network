@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Terms of Service & Mutual NDA Agreement | 1008 Network",
+  title: "Terms of Service & Mutual NDA Agreement",
   description:
     "Official Terms of Service, Partner Network Matching Rules, and Mutual Non-Disclosure Agreement (NDA) for 1008 Network venture studio, co-founders, and operators.",
   alternates: {

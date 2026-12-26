@@ -103,12 +103,13 @@ export default function RootLayout({
     "@id": "https://www.1008.network/#organization",
     name: "1008 Network",
     url: "https://www.1008.network",
-    logo: "https://www.1008.network/logo.png",
+    logo: "https://www.1008.network/1008-network-logo.png",
     description:
       "1008 Network is an integrated venture ecosystem in India delivering Venture Studio operational infrastructure for equity, Partner Network co-founder matching, Capital syndicate allocation, and Playbook intelligence.",
     sameAs: [
       "https://www.linkedin.com/company/1008-network/",
-      "https://x.com/1008network",
+      "https://www.instagram.com/1008_network/",
+      "https://www.facebook.com/share/1BpxN8G7VM/?mibextid=wwXIfr",
     ],
     address: {
       "@type": "PostalAddress",

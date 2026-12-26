@@ -92,7 +92,7 @@ export function ServicesMarketplaceSection({
             <div className="flex items-center gap-2">
               <Filter className="h-4 w-4 text-[#635BFF]" />
               <span className="text-[#64748B]">Showing results for:</span>
-              <span className="font-bold text-[#0A2540]">"{searchQuery}"</span>
+              <span className="font-bold text-[#0A2540]">&quot;{searchQuery}&quot;</span>
               <span className="text-[#64748B]">({filteredServices.length} found)</span>
             </div>
             <button
@@ -173,7 +173,7 @@ export function ServicesMarketplaceSection({
                   {/* Deliverables Checklist (Fiverr Standard Package List) */}
                   <div className="pt-3 border-t border-[#F1F5F9] space-y-2">
                     <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#64748B]">
-                      What's Included:
+                      What&apos;s Included:
                     </div>
                     <div className="space-y-1.5">
                       {service.deliverables.map((item, idx) => (
@@ -223,10 +223,10 @@ export function ServicesMarketplaceSection({
               <Filter className="h-6 w-6" />
             </div>
             <h3 className="text-lg font-bold text-[#0A2540]">
-              No services match "{searchQuery}"
+              No services match &quot;{searchQuery}&quot;
             </h3>
             <p className="text-xs sm:text-sm text-[#425466]">
-              Try searching for general keywords like "CTO", "ERP", "Funding", "Sales", or reset your filters.
+              Try searching for general keywords like &quot;CTO&quot;, &quot;ERP&quot;, &quot;Funding&quot;, &quot;Sales&quot;, or reset your filters.
             </p>
             <button
               onClick={onClearSearch}

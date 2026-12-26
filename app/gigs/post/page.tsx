@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { submitGigRequest } from "@/lib/actions";
-import { submitToWeb3Forms } from "@/lib/client-submit";
 import { isValidEmail } from "@/lib/validation";
 import { GigCategory, GigDuration, LocationType } from "@/lib/types";
 import {
@@ -103,32 +102,7 @@ export default function PostGigPage() {
     setMessage("");
 
     try {
-      // 1. Primary server action
       const res = await submitGigRequest(formData);
-
-      // 2. Client fallback via Web3Forms
-      await submitToWeb3Forms({
-        subject: `[1008 Community] New Gig Request: ${formData.gigTitle} (${formData.businessName})`,
-        name: formData.contactName,
-        email: formData.contactEmail,
-        replyTo: formData.contactEmail,
-        botcheck: formData._hp_trap,
-        data: {
-          businessName: formData.businessName,
-          contactName: formData.contactName,
-          contactEmail: formData.contactEmail,
-          contactPhone: formData.contactPhone || "Not provided",
-          gigTitle: formData.gigTitle,
-          category: formData.category,
-          budgetINR: formData.budgetINR,
-          duration: formData.duration,
-          workMode: formData.workMode,
-          location: formData.location,
-          goalSummary: formData.goalSummary,
-          deliverables: formData.deliverables,
-          skillsRequired: formData.skillsRequired || "None specified",
-        },
-      }).catch((e) => console.log("Non-blocking backup submission:", e));
 
       if (res.success) {
         setStatus("success");

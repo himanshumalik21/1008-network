@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { submitToWeb3Forms } from "@/lib/client-submit";
+import { submitGetStartedRequest } from "@/lib/actions";
 import {
   Users,
   Coins,
@@ -127,21 +127,15 @@ export default function GetStartedPage() {
     const pillarName = selectedPillarObj ? selectedPillarObj.name : "General";
 
     try {
-      const res = await submitToWeb3Forms({
-        subject: `⚡ [1008 GET STARTED]: ${fullName} — ${pillarName}`,
-        name: fullName,
-        email: email,
-        replyTo: email,
-        botcheck: honeypot,
-        data: {
-          Pillar: pillarName,
-          FullName: fullName,
-          Email: email,
-          Phone: phone,
-          City: city || "Not specified",
-          CurrentStage: stage,
-          WhatTheyNeed: details,
-        },
+      const res = await submitGetStartedRequest({
+        pillar: pillarName,
+        fullName,
+        email,
+        phone,
+        city,
+        stage,
+        details,
+        _hp_trap: honeypot,
       });
 
       if (res.success) {
@@ -150,7 +144,7 @@ export default function GetStartedPage() {
         setStatus("error");
         setErrorMessage(res.message || "Submission failed. Please try again or email us directly at join@1008.network.");
       }
-    } catch (err) {
+    } catch {
       setStatus("error");
       setErrorMessage("Network connection error. Please try again or email join@1008.network.");
     }

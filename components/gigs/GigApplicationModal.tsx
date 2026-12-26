@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Badge } from "@/components/brand/Badge";
 import { applyToGig } from "@/lib/actions";
-import { submitToWeb3Forms } from "@/lib/client-submit";
 import { isValidEmail } from "@/lib/validation";
 import {
   CheckCircle2,
@@ -90,31 +89,10 @@ export function GigApplicationModal({
     };
 
     try {
-      // 1. Primary server action dispatch
-      const res = await applyToGig(payload);
-
-      // 2. Client fallback via Web3Forms directly to 1008.network email
-      await submitToWeb3Forms({
-        subject: `[1008 Gigs] Specialist Interest: ${formData.freelancerName} for ${gig.title}`,
-        name: formData.freelancerName,
-        email: formData.freelancerEmail,
-        replyTo: formData.freelancerEmail,
-        botcheck: formData._hp_trap,
-        data: {
-          gigId: gig.id,
-          gigTitle: gig.title,
-          businessName: gig.businessName,
-          category: gig.category,
-          budgetINR: gig.budgetINR,
-          freelancerName: formData.freelancerName,
-          freelancerEmail: formData.freelancerEmail,
-          freelancerPhone: formData.freelancerPhone || "Not provided",
-          profileUrl: formData.profileUrl,
-          proposedTimeline: formData.proposedTimeline,
-          expectedPay: formData.expectedPay || gig.budgetINR,
-          pitchNote: formData.pitchNote,
-        },
-      }).catch((e) => console.log("Non-blocking Web3Forms backup:", e));
+      const res = await applyToGig({
+        ...payload,
+        _hp_trap: formData._hp_trap,
+      });
 
       if (res.success) {
         setStatus("success");

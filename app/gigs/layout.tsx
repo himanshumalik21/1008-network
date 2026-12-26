@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import React from "react";
 
 export const metadata: Metadata = {
-  title: "Gigs & Project Sprints | 1008 Network Marketplace",
+  title: "Gigs & Project Sprints Marketplace",
   description:
     "Post acute business gigs or pick up paid project sprints across India. Fixed-scope deliverables across ERPNext, B2B sales engines, factory SOPs, Next.js software, and cap tables.",
   keywords: [
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     "1008 Network Gigs",
   ],
   openGraph: {
-    title: "Gigs & Project Sprints | 1008 Network Marketplace",
+    title: "Gigs & Project Sprints Marketplace",
     description:
       "Businesses post acute hurdles with committed INR budgets. Specialists deliver fast 1 to 4 week milestone sprints under 1008 review.",
     url: "https://www.1008.network/gigs",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gigs & Project Sprints | 1008 Network Marketplace",
+    title: "Gigs & Project Sprints Marketplace",
     description:
       "Deliver or post high-impact business sprints in India. Pre-scoped deliverables and verified milestone budgets.",
   },

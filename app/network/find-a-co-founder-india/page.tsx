@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/brand/Badge";
+import { submitNetworkOpportunity } from "@/lib/actions";
+import type { LocationType, RoleCategory, SectorCategory } from "@/lib/types";
 import {
   Users,
   Code2,
@@ -22,9 +24,52 @@ import {
 
 export default function FindCoFounderIndiaPage() {
   const [formSubmitted, setFormSubmitted] = useState(false);
-  const [roleNeeded, setRoleNeeded] = useState("Technical Co-Founder (CTO)");
-  const [sector, setSector] = useState("Tech & Software");
-  const [location, setLocation] = useState("Gurgaon / Delhi NCR");
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [founderBackground, setFounderBackground] = useState("");
+  const [founderEmail, setFounderEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [roleNeeded, setRoleNeeded] = useState<RoleCategory>("Technical Co-Founder (CTO)");
+  const [sector, setSector] = useState<SectorCategory>("Tech & Software Ventures");
+  const [location, setLocation] = useState<LocationType>("Gurgaon");
+  const [ventureThesis, setVentureThesis] = useState("");
+  const [equityRange, setEquityRange] = useState("");
+  const [stage, setStage] = useState("Concept & Domain Validation");
+  const [honeypot, setHoneypot] = useState("");
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setFormError("");
+    setSubmitting(true);
+    try {
+      const founderName = founderBackground.split(",")[0]?.trim() || founderBackground.trim();
+      const res = await submitNetworkOpportunity({
+        founderName,
+        founderEmail,
+        founderLinkedin: phone ? `Phone: ${phone}` : "Direct submission",
+        founderPriorExperience: founderBackground,
+        domainYears: 8,
+        opportunityTitle: `${roleNeeded} — ${sector} (${stage})`,
+        roleNeeded,
+        sector,
+        location,
+        equityOffered: equityRange.trim() || "15% - 25% with milestone vesting",
+        stipendOffered: phone ? `Contact: ${phone}` : undefined,
+        ventureThesis,
+        idealCandidateProfile: `Stage: ${stage}`,
+        _hp_trap: honeypot,
+      });
+      if (res.success) {
+        setFormSubmitted(true);
+      } else {
+        setFormError(res.message || "Unable to submit requirement. Please try again.");
+      }
+    } catch {
+      setFormError("Unable to submit requirement right now. Please email join@1008.network.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <div className="pt-28 pb-20 bg-[#FDFDFE] min-h-screen">
@@ -51,7 +96,7 @@ export default function FindCoFounderIndiaPage() {
           </h1>
 
           <p className="text-base sm:text-lg text-[#425466] max-w-3xl mx-auto leading-relaxed">
-            India's premier co-founder matching network. We connect experienced domain leaders and industrialists with battle-tested Technical CTOs, GTM commercial heads, and founding operators ready to co-build for milestone equity.
+            India&apos;s premier co-founder matching network. We connect experienced domain leaders and industrialists with battle-tested Technical CTOs, GTM commercial heads, and founding operators ready to co-build for milestone equity.
           </p>
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-xs font-mono text-[#627D98]">
@@ -156,13 +201,17 @@ export default function FindCoFounderIndiaPage() {
                 </button>
               </div>
             ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setFormSubmitted(true);
-                }}
-                className="space-y-4"
-              >
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <input
+                  type="text"
+                  name="_hp_trap"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
                 <div className="border-b border-[#E6E8EB] pb-3">
                   <span className="text-xs font-mono font-bold text-[#635BFF] uppercase tracking-wider">
                     Step 1 of 1 // Confidential
@@ -177,12 +226,15 @@ export default function FindCoFounderIndiaPage() {
 
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#0A2540] mb-1">
+                    <label htmlFor="cofounder-founder-bg" className="block text-xs font-bold text-[#0A2540] mb-1">
                       Your Name & Current Role / Background
                     </label>
                     <input
+                      id="cofounder-founder-bg"
                       type="text"
                       required
+                      value={founderBackground}
+                      onChange={(e) => setFounderBackground(e.target.value)}
                       placeholder="e.g. Ramesh Kumar, 15 yrs in Industrial Manufacturing"
                       className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#E6E8EB] focus:outline-none focus:border-[#635BFF]"
                     />
@@ -190,23 +242,29 @@ export default function FindCoFounderIndiaPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-[#0A2540] mb-1">
+                      <label htmlFor="cofounder-email" className="block text-xs font-bold text-[#0A2540] mb-1">
                         Email Address
                       </label>
                       <input
+                        id="cofounder-email"
                         type="email"
                         required
+                        value={founderEmail}
+                        onChange={(e) => setFounderEmail(e.target.value)}
                         placeholder="ramesh@company.com"
                         className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#E6E8EB] focus:outline-none focus:border-[#635BFF]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#0A2540] mb-1">
+                      <label htmlFor="cofounder-phone" className="block text-xs font-bold text-[#0A2540] mb-1">
                         Phone / WhatsApp
                       </label>
                       <input
+                        id="cofounder-phone"
                         type="tel"
                         required
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
                         placeholder="+91 98765 43210"
                         className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#E6E8EB] focus:outline-none focus:border-[#635BFF]"
                       />
@@ -215,65 +273,71 @@ export default function FindCoFounderIndiaPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-[#0A2540] mb-1">
+                      <label htmlFor="cofounder-role" className="block text-xs font-bold text-[#0A2540] mb-1">
                         Role Needed
                       </label>
                       <select
+                        id="cofounder-role"
                         value={roleNeeded}
-                        onChange={(e) => setRoleNeeded(e.target.value)}
+                        onChange={(e) => setRoleNeeded(e.target.value as RoleCategory)}
                         className="w-full px-3 py-2 text-xs rounded-xl border border-[#E6E8EB] bg-white focus:outline-none focus:border-[#635BFF]"
                       >
-                        <option>Technical Co-Founder (CTO)</option>
-                        <option>Go-to-Market / Sales Co-Founder</option>
-                        <option>Operations & Supply Chain Lead</option>
-                        <option>Manufacturing & Plant Setup Head</option>
+                        <option value="Technical Co-Founder (CTO)">Technical Co-Founder (CTO)</option>
+                        <option value="Go-to-Market / Sales Co-Founder">Go-to-Market / Sales Co-Founder</option>
+                        <option value="Operations & Supply Chain Lead">Operations & Supply Chain Lead</option>
+                        <option value="Manufacturing & Plant Setup Head">Manufacturing & Plant Setup Head</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#0A2540] mb-1">
+                      <label htmlFor="cofounder-sector" className="block text-xs font-bold text-[#0A2540] mb-1">
                         Sector
                       </label>
                       <select
+                        id="cofounder-sector"
                         value={sector}
-                        onChange={(e) => setSector(e.target.value)}
+                        onChange={(e) => setSector(e.target.value as SectorCategory)}
                         className="w-full px-3 py-2 text-xs rounded-xl border border-[#E6E8EB] bg-white focus:outline-none focus:border-[#635BFF]"
                       >
-                        <option>Tech & Software</option>
-                        <option>CleanTech & EV</option>
-                        <option>Industrial & Manufacturing</option>
-                        <option>Healthcare & HealthTech</option>
-                        <option>FinTech & Credit</option>
-                        <option>D2C & Consumer</option>
+                        <option value="Tech & Software Ventures">Tech & Software</option>
+                        <option value="CleanTech & Energy">CleanTech & EV</option>
+                        <option value="Industrial & Manufacturing">Industrial & Manufacturing</option>
+                        <option value="Healthcare & HealthTech">Healthcare & HealthTech</option>
+                        <option value="FinTech & Financial Infrastructure">FinTech & Credit</option>
+                        <option value="D2C & Consumer Brands">D2C & Consumer</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#0A2540] mb-1">
+                      <label htmlFor="cofounder-location" className="block text-xs font-bold text-[#0A2540] mb-1">
                         Location
                       </label>
                       <select
+                        id="cofounder-location"
                         value={location}
-                        onChange={(e) => setLocation(e.target.value)}
+                        onChange={(e) => setLocation(e.target.value as LocationType)}
                         className="w-full px-3 py-2 text-xs rounded-xl border border-[#E6E8EB] bg-white focus:outline-none focus:border-[#635BFF]"
                       >
-                        <option>Gurgaon / Delhi NCR</option>
-                        <option>Bengaluru</option>
-                        <option>Mumbai</option>
-                        <option>Pune</option>
-                        <option>Chennai</option>
-                        <option>Remote / Pan-India</option>
+                        <option value="Gurgaon">Gurgaon / Delhi NCR</option>
+                        <option value="Bengaluru">Bengaluru</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Pune">Pune</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Pan-India / Remote">Remote / Pan-India</option>
                       </select>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#0A2540] mb-1">
+                    <label htmlFor="cofounder-thesis" className="block text-xs font-bold text-[#0A2540] mb-1">
                       Venture Concept & Problem Being Solved (1-2 Sentences)
                     </label>
                     <textarea
+                      id="cofounder-thesis"
                       rows={3}
                       required
+                      value={ventureThesis}
+                      onChange={(e) => setVentureThesis(e.target.value)}
                       placeholder="e.g. Digitizing industrial CNC spare parts procurement for Tier-2 suppliers with pre-existing buyer letters of intent."
                       className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#E6E8EB] focus:outline-none focus:border-[#635BFF]"
                     />
@@ -281,20 +345,28 @@ export default function FindCoFounderIndiaPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-[#0A2540] mb-1">
+                      <label htmlFor="cofounder-equity" className="block text-xs font-bold text-[#0A2540] mb-1">
                         Equity Allocation Range
                       </label>
                       <input
+                        id="cofounder-equity"
                         type="text"
+                        value={equityRange}
+                        onChange={(e) => setEquityRange(e.target.value)}
                         placeholder="e.g. 15% - 25% with milestone vesting"
                         className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#E6E8EB] focus:outline-none focus:border-[#635BFF]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#0A2540] mb-1">
+                      <label htmlFor="cofounder-stage" className="block text-xs font-bold text-[#0A2540] mb-1">
                         Current Venture Stage
                       </label>
-                      <select className="w-full px-3 py-2 text-xs rounded-xl border border-[#E6E8EB] bg-white focus:outline-none focus:border-[#635BFF]">
+                      <select
+                        id="cofounder-stage"
+                        value={stage}
+                        onChange={(e) => setStage(e.target.value)}
+                        className="w-full px-3 py-2 text-xs rounded-xl border border-[#E6E8EB] bg-white focus:outline-none focus:border-[#635BFF]"
+                      >
                         <option>Concept & Domain Validation</option>
                         <option>Feasibility & Early Prototype</option>
                         <option>Early Revenue (₹25L - ₹1Cr)</option>
@@ -304,11 +376,18 @@ export default function FindCoFounderIndiaPage() {
                   </div>
                 </div>
 
+                {formError && (
+                  <p role="alert" className="text-xs text-red-600 font-medium">
+                    {formError}
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-xl bg-[#635BFF] hover:bg-[#5349e0] text-white text-xs font-bold transition-all shadow-xs"
+                  disabled={submitting}
+                  className="w-full py-2.5 rounded-xl bg-[#635BFF] hover:bg-[#5349e0] disabled:opacity-50 text-white text-xs font-bold transition-all shadow-xs"
                 >
-                  Submit Requirement & Request Matches
+                  {submitting ? "Submitting Requirement..." : "Submit Requirement & Request Matches"}
                 </button>
               </form>
             )}

@@ -102,8 +102,8 @@ export function CommunityAccess({ onSignIn }: { onSignIn: (viewer: Viewer) => vo
       </p>
 
       <form className="mt-7 grid gap-4" onSubmit={submit}>
-        <label className="grid gap-1.5 text-sm font-semibold">Email address
-          <input className={`${input} min-h-12`} name="email" type="email" autoComplete={mode === "signin" ? "username" : "email"}
+        <label htmlFor="community-email" className="grid gap-1.5 text-sm font-semibold">Email address
+          <input id="community-email" className={`${input} min-h-12`} name="email" type="email" autoComplete={mode === "signin" ? "username" : "email"}
             maxLength={254} required readOnly={Boolean(challenge)} disabled={busy}
             value={email} onChange={event => setEmail(event.target.value)} />
         </label>
@@ -114,8 +114,8 @@ export function CommunityAccess({ onSignIn }: { onSignIn: (viewer: Viewer) => vo
               "If this address can continue, a six-digit code will arrive by email. Check your spam folder."}
             {" The code expires in 10 minutes."}
           </p>
-          <label className="grid gap-1.5 text-sm font-semibold">Verification code
-            <input className={`${input} min-h-12`} name="code" autoComplete="one-time-code" inputMode="numeric"
+          <label htmlFor="community-code" className="grid gap-1.5 text-sm font-semibold">Verification code
+            <input id="community-code" className={`${input} min-h-12`} name="code" autoComplete="one-time-code" inputMode="numeric"
               pattern="[0-9]{6}" maxLength={6} required disabled={busy} value={code}
               onChange={event => setCode(event.target.value.replace(/[^0-9]/g, ""))} />
           </label>

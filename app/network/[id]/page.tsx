@@ -20,12 +20,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!opp) {
     return {
-      title: "Opportunity Not Found | 1008 Partner Network",
+      title: "Opportunity Not Found | Partner Network",
     };
   }
 
   return {
-    title: `${opp.title} | 1008 Partner Network`,
+    title: `${opp.title} | Partner Network`,
     description: `${opp.role} needed for ${opp.sector} venture in ${opp.location}. Equity Offer: ${opp.equityRange}.`,
     openGraph: {
       title: `${opp.title} | 1008 Partner Network`,
@@ -74,7 +74,7 @@ export default async function OpportunityDetailPage({ params }: PageProps) {
       "@type": "Organization",
       name: `1008 Network / ${opp.title}`,
       sameAs: "https://www.1008.network",
-      logo: "https://www.1008.network/logo.png",
+      logo: "https://www.1008.network/1008-network-logo.png",
     },
     jobLocation: {
       "@type": "Place",

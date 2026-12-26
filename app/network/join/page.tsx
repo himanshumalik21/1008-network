@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
-import { submitToWeb3Forms } from "@/lib/client-submit";
+import { submitTalentProfile } from "@/lib/actions";
 import { isValidEmail, isValidPhone, isValidUrl, sanitizeInput, checkClientRateLimit } from "@/lib/validation";
 import { RoleCategory, LocationType, CommitmentType } from "@/lib/types";
 import {
@@ -130,34 +130,30 @@ export default function RegisterProfilePage() {
     setMessage("");
 
     try {
-      await submitToWeb3Forms({
-        subject: `🌟 [TALENT POOL REGISTRATION]: ${formData.primaryFunction} — ${formData.fullName}`,
-        name: sanitizeInput(formData.fullName),
+      const res = await submitTalentProfile({
+        fullName: sanitizeInput(formData.fullName),
         email: sanitizeInput(formData.email),
-        replyTo: sanitizeInput(formData.email),
-        botcheck: formData._hp_trap,
-        data: {
-          actionRequired: "Review operator registration and add to curated matchmaking directory",
-          fullName: formData.fullName,
-          email: formData.email,
-          phone: formData.phone || "Not provided",
-          linkedinUrl: formData.linkedinUrl,
-          currentCompanyAndRole: formData.currentCompanyAndRole,
-          yearsOfExperience: `${formData.yearsOfExperience} Years`,
-          primaryFunction: formData.primaryFunction,
-          location: formData.location,
-          preferredCommitment: formData.preferredCommitment,
-          targetEquityRange: formData.targetEquityRange,
-          keySkills: formData.keySkills,
-          sectorsOfInterest: formData.sectorsOfInterest,
-          bio: formData.bio,
-        },
+        phone: sanitizeInput(formData.phone),
+        linkedinUrl: sanitizeInput(formData.linkedinUrl),
+        currentRole: sanitizeInput(formData.currentCompanyAndRole),
+        yearsOfExperience: formData.yearsOfExperience,
+        primaryFunction: formData.primaryFunction,
+        location: formData.location,
+        preferredCommitment: formData.preferredCommitment,
+        targetEquityRange: sanitizeInput(formData.targetEquityRange),
+        keySkills: sanitizeInput(formData.keySkills),
+        sectorsOfInterest: sanitizeInput(formData.sectorsOfInterest),
+        bio: sanitizeInput(formData.bio),
+        _hp_trap: formData._hp_trap,
       });
 
-      setStatus("success");
-      setMessage(
-        "Your profile has been registered with the 1008 Partner & Talent Network. Our team reviews every profile and coordinates high-conviction introductions directly with founders."
-      );
+      if (res.success) {
+        setStatus("success");
+        setMessage(res.message);
+      } else {
+        setStatus("error");
+        setMessage(res.message);
+      }
     } catch {
       setStatus("error");
       setMessage("Failed to submit profile. Please contact join@1008.network directly.");

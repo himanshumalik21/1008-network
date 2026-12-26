@@ -3,7 +3,7 @@ import React from "react";
 import { initialOpportunities } from "@/data/opportunities";
 
 export const metadata: Metadata = {
-  title: "Startup Jobs in Gurgaon & Pan-India (2026) | Verified Roles & Equity | 1008 Network",
+  title: "Startup Jobs in Gurgaon & Pan-India (2026) | Verified Roles & Equity",
   description:
     "Discover high-conviction startup jobs, founding engineer roles, and executive opportunities in Gurgaon, Bengaluru, Delhi NCR, and remote. Competitive salary + equity packages with direct founder access.",
   keywords: [

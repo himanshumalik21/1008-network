@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import React from "react";
 
 export const metadata: Metadata = {
-  title: "Find a Co-Founder in India: Technical CTOs, GTM & Operations Leads | 1008 Network",
+  title: "Find a Co-Founder in India: Technical CTOs, GTM & Operations Leads",
   description:
     "India's curated co-founder matching platform. Connect with vetted Technical Co-Founders (CTO), GTM Sales Partners, and Operations Leads for milestone equity in Gurgaon, Bengaluru, Delhi NCR, and Pan-India.",
   keywords: [
