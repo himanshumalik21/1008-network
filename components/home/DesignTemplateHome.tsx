@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
-import { ArrowRight, Briefcase, Coins, Settings2, Users } from "lucide-react";
+import { HomeCommunityAccess } from "./HomeCommunityAccess";
+import { ArrowRight, Briefcase, Coins, Mail, Settings2, Users } from "lucide-react";
 
 const pillarCards = [
   {
@@ -64,31 +65,9 @@ export function DesignTemplateHome() {
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-700 sm:text-lg">
               1008 Network brings together domain founders, co-founders, investors, and execution specialists in one community to discuss, connect, and build real companies.
             </p>
-            <Link
-              href="/community"
-              className={`mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#4338CA] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#3730A3] ${focusRing}`}
-            >
-              Access Community <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
           </div>
 
-          <div className="relative mx-auto flex w-full max-w-[460px] flex-col justify-center sm:max-w-[500px] lg:max-w-none">
-            <div aria-hidden="true" className="pointer-events-none absolute -inset-3 -z-10 rounded-[36px] bg-gradient-to-tr from-indigo-400/20 via-teal-300/10 to-teal-300/20 blur-2xl" />
-            <div className="relative isolate h-[320px] w-full overflow-hidden rounded-[24px] border border-zinc-200 bg-slate-100 shadow-xl sm:h-[380px] sm:rounded-[32px] md:h-[440px] lg:h-[500px]">
-              <video
-                src="/videos/hero_video.mp4"
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                aria-label="1008 Network community overview video"
-                className="h-full w-full object-cover object-[55%_center]"
-              />
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/20 to-transparent" />
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/35 to-transparent" />
-            </div>
-          </div>
+          <HomeCommunityAccess />
         </div>
       </section>
 
@@ -121,28 +100,46 @@ export function DesignTemplateHome() {
       </section>
 
       <section id="about" aria-labelledby="about-heading" className="border-t border-slate-200 bg-white px-4 py-12 sm:px-8 sm:py-16">
-        <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-2 lg:gap-8">
-          <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
-            <h2 id="about-heading" className="text-2xl font-bold tracking-tight sm:text-3xl">About 1008 Network</h2>
-            <p className="mt-4 leading-relaxed text-slate-700">
+        <div className="mx-auto max-w-7xl">
+          <h2 id="about-heading" className="text-2xl font-bold tracking-tight sm:text-3xl">About 1008 Network</h2>
+          <div className="mt-4 grid max-w-5xl gap-4 leading-relaxed text-slate-700 md:grid-cols-2 md:gap-8">
+            <p>
               Based in Delhi NCR and working across India, 1008 Network connects people who know an industry with the co-founders, investors, and specialists who can help them build a company in it.
             </p>
-            <p className="mt-4 leading-relaxed text-slate-700">
+            <p>
               In Indian tradition, 1008 evokes completeness. We chose the name to reflect our commitment to seeing a venture through from the first customer problem to a business its founding team can run.
             </p>
           </div>
+        </div>
+      </section>
 
-          <div id="venture-studio" className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-teal-50 p-6 sm:p-8">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Venture Studio</h2>
-            <p className="mt-4 leading-relaxed text-slate-700">
+      <section id="venture-studio" aria-labelledby="venture-studio-heading" className="border-t border-slate-200 bg-white px-4 py-12 sm:px-8 sm:py-16">
+        <div className="mx-auto grid max-w-7xl gap-8 rounded-3xl bg-[#0A2540] bg-[radial-gradient(ellipse_at_top_right,#2B3471,transparent_60%)] p-6 text-white sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center">
+          <div>
+            <h2 id="venture-studio-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">Venture Studio</h2>
+            <p className="mt-3 max-w-2xl font-semibold text-[#8FF3E0]">
+              A direct partnership with 1008 Network, separate from the Community.
+            </p>
+            <p className="mt-4 max-w-2xl leading-relaxed text-slate-200">
               We work alongside selected founders to validate the business, build the software and supplier operations, and bring the first product or service to market.
             </p>
-            <p className="mt-4 leading-relaxed text-slate-700">
+            <p className="mt-4 max-w-2xl leading-relaxed text-slate-200">
               Studio partnerships align incentives through shared equity and agreed milestones, with zero upfront consulting retainers. The venture owns its intellectual property and receives its systems and operating processes at handover.
             </p>
-            <Link href="/contact" className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold text-[#4338CA] hover:underline ${focusRing}`}>
-              Contact us <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
+          </div>
+
+          <div className="rounded-2xl border border-white/20 bg-white/10 p-5 sm:p-6">
+            <h3 className="text-xl font-bold">Partner with 1008 Network</h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-200">
+              Tell us what you’re building, where you are today, and what you’d like to build with us.
+            </p>
+            <a
+              href="mailto:join@1008.network?subject=Venture%20Studio%20Partnership"
+              className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#0A2540] transition-colors hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              <Mail aria-hidden="true" className="h-4 w-4 shrink-0" />
+              Email join@1008.network
+            </a>
           </div>
         </div>
       </section>

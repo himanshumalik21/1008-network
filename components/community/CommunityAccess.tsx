@@ -109,7 +109,7 @@ export function CommunityAccess({
           "Use an email code to set a new password."}
       </p>
 
-      <form className="mt-6 grid gap-4" onSubmit={submit}>
+      <form className="mt-6 grid gap-4" method="post" onSubmit={submit}>
         <label htmlFor="community-email" className="grid gap-1.5 text-sm font-semibold text-[#0A2540]">Email address
           <input id="community-email" className={`${input} min-h-12`} name="email" type="email" autoComplete={mode === "signin" ? "username" : "email"}
             maxLength={254} required readOnly={Boolean(challenge)} disabled={busy}
