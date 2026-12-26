@@ -376,4 +376,6 @@ p {
   }
 }
 
-
+body:has([data-community-board]) > :is(header, footer) {
+  display: none;
+}

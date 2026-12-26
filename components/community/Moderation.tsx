@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { Page, Report } from "@/lib/community/shared";
-import { api, errorText, panel, secondary } from "./client";
+import { api, errorText } from "./client";
+import styles from "./CommunityFeed.module.css";
 
 export function Moderation({ onWebsitePosts }: { onWebsitePosts: () => void }) {
   const [items, setItems] = useState<Report[]>([]);
@@ -58,29 +59,29 @@ export function Moderation({ onWebsitePosts }: { onWebsitePosts: () => void }) {
     }
   }
 
-  return <section className={panel} aria-labelledby="moderation-heading">
+  return <section className={styles.composer} aria-labelledby="moderation-heading">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id="moderation-heading" className="text-lg font-bold">Reports to review</h2>
-      <button type="button" className={secondary} disabled={busy} onClick={() => void importWebsitePosts()}>Add website starter posts</button>
+      <button type="button" className={styles.action} disabled={busy} onClick={() => void importWebsitePosts()}>Add website starter posts</button>
     </div>
-    {importNotice && <p role="status" className="mt-3 text-sm text-emerald-800">{importNotice}</p>}
-    {error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}
-    {busy && <p role="status" className="mt-3 text-sm text-slate-600">Loading reports…</p>}
-    {!busy && !error && items.length === 0 && <p className="mt-3 text-sm text-slate-600">No open reports.</p>}
+    {importNotice && <p role="status" className={`mt-3 text-sm ${styles.success}`}>{importNotice}</p>}
+    {error && <p role="alert" className={`mt-3 text-sm ${styles.error}`}>{error}</p>}
+    {busy && <p role="status" className={`mt-3 text-sm ${styles.muted}`}>Loading reports…</p>}
+    {!busy && !error && items.length === 0 && <p className={`mt-3 text-sm ${styles.muted}`}>No open reports.</p>}
     <ul className="mt-3 space-y-3">
-      {items.map(report => <li key={report.id} className="rounded-xl border border-slate-200 p-3">
-        <p className="text-xs font-semibold text-slate-600">{report.reason} · {report.target} by @{report.username}</p>
+      {items.map(report => <li key={report.id} className={`rounded-xl border  p-3 ${styles.line}`}>
+        <p className={`text-xs font-semibold ${styles.muted}`}>{report.reason} · {report.target} by @{report.username}</p>
         <p className="mt-1 break-words text-sm font-semibold">{report.title}</p>
-        <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-700">{report.body}</p>
+        <p className={`mt-1 whitespace-pre-wrap break-words text-sm ${styles.muted}`}>{report.body}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className={secondary} disabled={busy} onClick={() => void resolve(report.id, "dismiss")}>Dismiss</button>
-          <button type="button" className={secondary} disabled={busy} onClick={() => void resolve(report.id, "hide")}>Hide content</button>
-          <button type="button" className={secondary} disabled={busy} onClick={() => {
+          <button type="button" className={styles.action} disabled={busy} onClick={() => void resolve(report.id, "dismiss")}>Dismiss</button>
+          <button type="button" className={styles.action} disabled={busy} onClick={() => void resolve(report.id, "hide")}>Hide content</button>
+          <button type="button" className={styles.action} disabled={busy} onClick={() => {
             if (window.confirm(`Hide this content and suspend @${report.username} for seven days?`)) void resolve(report.id, "suspend");
           }}>Hide and suspend</button>
         </div>
       </li>)}
     </ul>
-    {next && <button type="button" className={secondary} disabled={busy} onClick={() => void load(next)}>More reports</button>}
+    {next && <button type="button" className={styles.action} disabled={busy} onClick={() => void load(next)}>More reports</button>}
   </section>;
 }

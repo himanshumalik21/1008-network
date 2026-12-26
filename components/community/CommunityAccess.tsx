@@ -28,8 +28,8 @@ export function AccessLayout({ children }: { children: ReactNode }) {
   );
 }
 
-export function CommunityAccess({ onSignIn }: { onSignIn: (viewer: Viewer) => void }) {
-  const [mode, setMode] = useState<Mode>("signin");
+export function CommunityAccess({ initialReset, onSignIn }: { initialReset: boolean; onSignIn: (viewer: Viewer) => void }) {
+  const [mode, setMode] = useState<Mode>(initialReset ? "reset" : "signin");
   const [email, setEmail] = useState("");
   const [challenge, setChallenge] = useState("");
   const [delivery, setDelivery] = useState<"local-log" | "email">("email");
@@ -110,9 +110,10 @@ export function CommunityAccess({ onSignIn }: { onSignIn: (viewer: Viewer) => vo
 
         {challenge && <>
           <p role="status" className="rounded-xl bg-indigo-50 px-3 py-2.5 text-sm leading-relaxed text-indigo-950">
-            {delivery === "local-log" ? "Check the local server log for your test code." :
-              "If this address can continue, a six-digit code will arrive by email. Check your spam folder."}
-            {" The code expires in 10 minutes."}
+            {delivery === "local-log" ? "Check the local server log for your test message." :
+              mode === "signup" ? "Check your inbox and spam folder for a verification code or instructions for your existing account." :
+                "If this address can continue, a six-digit code will arrive by email. Check your spam folder."}
+            {" Verification codes expire in 10 minutes."}
           </p>
           <label htmlFor="community-code" className="grid gap-1.5 text-sm font-semibold">Verification code
             <input id="community-code" className={`${input} min-h-12`} name="code" autoComplete="one-time-code" inputMode="numeric"
@@ -155,7 +156,10 @@ export function CommunityAccess({ onSignIn }: { onSignIn: (viewer: Viewer) => vo
       <div className="mt-5 flex flex-wrap items-center justify-center gap-x-1.5 border-t border-slate-200 pt-3 text-sm text-slate-600">
         {mode === "signin" ? <>New to the community?
           <button type="button" className={textButton} disabled={busy} onClick={() => changeMode("signup")}>Sign up</button>
-        </> : <button type="button" className={textButton} disabled={busy} onClick={() => changeMode("signin")}>Back to sign in</button>}
+        </> : <>
+          <button type="button" className={textButton} disabled={busy} onClick={() => changeMode("signin")}>Back to sign in</button>
+          {mode === "signup" && <button type="button" className={`${textButton} ml-3`} disabled={busy} onClick={() => changeMode("reset")}>Reset password</button>}
+        </>}
       </div>
     </AccessLayout>
   );

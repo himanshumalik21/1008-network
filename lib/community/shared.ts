@@ -8,6 +8,22 @@ export const pillars = [
 export type Pillar = typeof pillars[number]["id"];
 export const isPillar = (value: unknown): value is Pillar => pillars.some((pillar) => pillar.id === value);
 
+export const postLimits = { titleMin: 8, titleMax: 120, bodyMin: 20, bodyMax: 3_000, tagCount: 5, tagMax: 24 } as const;
+
+const hashtag = new RegExp(`^[a-z0-9_]{1,${postLimits.tagMax}}$`, "i");
+
+export function parseHashtags(value: string) {
+  const tags = [...new Set(value.trim().split(/[\s,]+/u).filter(Boolean).map(tag => tag.replace(/^#/, "").toLowerCase()))];
+  return tags.length <= postLimits.tagCount && tags.every(tag => hashtag.test(tag)) ? tags : null;
+}
+
+export function splitPostText(text: string) {
+  const lastBreak = text.lastIndexOf("\n\n");
+  const suffix = text.slice(lastBreak + 2).trim();
+  const tags = lastBreak > 0 && /^#[a-z0-9_]+(?: #[a-z0-9_]+)*$/i.test(suffix) ? parseHashtags(suffix) : null;
+  return tags?.length ? { body: text.slice(0, lastBreak), hashtags: tags } : { body: text, hashtags: [] };
+}
+
 export const reactions = [
   { id: "helpful", label: "Helpful" },
   { id: "interested", label: "Interested" },
@@ -25,13 +41,18 @@ export type Viewer = {
   moderator: boolean;
 };
 
+export type PostSource = { name: string; date: string; url: string };
+
 export type Post = {
   id: string;
   title: string;
   body: string;
+  pillar: Pillar;
+  hashtags: string[];
   username: string;
   createdAt: string;
   official: boolean;
+  source?: PostSource;
   commentCount: number;
   counts: Record<Reaction, number>;
   myReaction: Reaction | null;
