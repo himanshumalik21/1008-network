@@ -13,10 +13,11 @@ import { api, ApiError, errorText, input, panel, primary, secondary } from "./cl
 const icons = { network: Users, capital: Coins, studio: Settings2, gigs: Briefcase };
 type Sort = "relevant" | "latest";
 
-export function CommunityBoard({ initialPillar, initialCompose, initialAccount }: {
+export function CommunityBoard({ initialPillar, initialCompose, initialAccount, initialReset }: {
   initialPillar: Pillar;
   initialCompose: boolean;
   initialAccount: boolean;
+  initialReset: boolean;
 }) {
   const [pillar, setPillar] = useState(initialPillar);
   const [sort, setSort] = useState<Sort>("relevant");
@@ -164,7 +165,7 @@ export function CommunityBoard({ initialPillar, initialCompose, initialAccount }
       <button className={`${secondary} mt-3`} type="button" onClick={() => setSessionAttempt(attempt => attempt + 1)}>Try again</button>
     </AccessLayout>
   );
-  if (!viewer) return <CommunityAccess onSignIn={changeViewer} />;
+  if (!viewer) return <CommunityAccess initialReset={initialReset} onSignIn={changeViewer} />;
   if (!viewer.username) return <AccessLayout><AccountForm viewer={viewer} onChange={changeViewer} /></AccessLayout>;
 
   return (

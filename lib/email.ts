@@ -538,14 +538,31 @@ export async function sendCommunityCode(to: string, code: string, purpose: "sign
   const action = purpose === "reset" ? "reset your password" : "verify your account";
   const subject = purpose === "reset" ? "Reset your 1008 Network password" : "Verify your 1008 Network account";
   const text = `Your code to ${action} is ${code}. It expires in 10 minutes. If you did not request it, ignore this email.`;
+  return sendCommunityAccountEmail(to, subject, text);
+}
+
+export async function sendExistingCommunityAccountNotice(to: string) {
+  const signIn = new URL("/community", process.env.COMMUNITY_ORIGIN);
+  const reset = new URL(signIn);
+  reset.searchParams.set("reset", "1");
+  const text = [
+    "A 1008 Network Community account already exists for this email address.",
+    `Sign in: ${signIn}`,
+    `Reset or set your password: ${reset}`,
+    "If you did not request this, you can ignore this email.",
+  ].join("\n\n");
+  return sendCommunityAccountEmail(to, "You already have a 1008 Network account", text);
+}
+
+async function sendCommunityAccountEmail(to: string, subject: string, text: string) {
   if (resend) {
     const { error } = await resend.emails.send({ from: `1008 Network <${SENDER_EMAIL}>`, to, subject, text });
-    if (error) throw new Error("Verification mail could not be delivered");
+    if (error) throw new Error("Community account email could not be delivered");
     return;
   }
   if (otpTransport) {
     await otpTransport.sendMail({ from: `1008 Network <${SENDER_EMAIL}>`, to, subject, text });
     return;
   }
-  throw new Error("Verification mail transport is unavailable");
+  throw new Error("Community account email transport is unavailable");
 }

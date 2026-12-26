@@ -1,7 +1,7 @@
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { after } from "next/server";
 import type { CommunityAccount, Prisma } from "@prisma/client";
-import { sendCommunityCode } from "../email";
+import { sendCommunityCode, sendExistingCommunityAccountNotice } from "../email";
 import { database, day, hour, limit, minute, prismaError, transaction } from "./db";
 import { cleanEmail, CommunityError, digest, idField, localOtpEnabled, matchesDigest, seal, textField, unseal } from "./security";
 import { hashPassword, passwordInput, verifyPassword } from "./password";
@@ -29,7 +29,7 @@ export async function requestPasswordCode(rawEmail: unknown, rawPurpose: unknown
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   const codeKey = digest("otp", `${id}:${code}`);
 
-  const deliver = await transaction(async tx => {
+  const notification = await transaction(async tx => {
     await limit(tx, "otp-send-ip", ip, ip === "shared" ? 40 : 15, hour);
     await limit(tx, "otp-send-address", emailKey, 5, hour);
     await limit(tx, "otp-send-daily", emailKey, 12, day);
@@ -38,27 +38,30 @@ export async function requestPasswordCode(rawEmail: unknown, rawPurpose: unknown
     if (previous && previous.expiresAt.getTime() > Date.now() + otpAge - minute) {
       throw new CommunityError(429, "Wait one minute before requesting another code.");
     }
-    const account = await tx.communityAccount.findUnique({ where: { emailKey }, select: { passwordHash: true } });
-    const eligible = purpose === "reset" ? Boolean(account) : !account?.passwordHash;
+    const account = await tx.communityAccount.findUnique({ where: { emailKey }, select: { id: true } });
+    const notification = purpose === "signup" && account ? "existing-account" :
+      purpose === "reset" && !account ? "none" : "code";
     const expiresAt = new Date(Date.now() + otpAge);
-    const details = { id, codeKey, expiresAt, attempts: 0, consumedAt: eligible ? null : new Date() };
+    const details = { id, codeKey, expiresAt, attempts: 0, consumedAt: notification === "code" ? null : new Date() };
     await tx.communityOtp.upsert({
       where: { emailKey: challengeKey },
       create: { ...details, emailKey: challengeKey },
       update: details,
     });
-    return eligible;
+    return notification;
   });
 
   const local = localOtpEnabled();
   after(async () => {
-    if (!deliver) return;
+    if (notification === "none") return;
     if (local) {
-      console.info(`[Community local verification] ${email} → ${code}`);
+      if (notification === "existing-account") console.info("[Community local mail] Existing account notice");
+      else console.info(`[Community local verification] ${email} → ${code}`);
       return;
     }
     try {
-      await sendCommunityCode(email, code, purpose);
+      if (notification === "existing-account") await sendExistingCommunityAccountNotice(email);
+      else await sendCommunityCode(email, code, purpose);
     } catch {
       console.error("[community] account email delivery failed");
     }
@@ -121,13 +124,12 @@ export async function completePassword(
     }
 
     const account = await tx.communityAccount.findUnique({ where: { emailKey } });
-    if (purpose === "reset" ? !account : Boolean(account?.passwordHash)) return null;
+    if (purpose === "reset" ? !account : Boolean(account)) return null;
     const passwordHash = await hashPassword(password);
     await tx.communityOtp.update({ where: { id }, data: { consumedAt: new Date() } });
     if (account) {
       await tx.communitySession.deleteMany({ where: { accountId: account.id } });
-      const updated = await tx.communityAccount.update({ where: { id: account.id }, data: { passwordHash } });
-      if (purpose === "signup") return { session: await createSession(tx, updated, priorToken) };
+      await tx.communityAccount.update({ where: { id: account.id }, data: { passwordHash } });
       return { session: null };
     }
 
