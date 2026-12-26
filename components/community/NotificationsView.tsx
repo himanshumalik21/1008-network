@@ -101,8 +101,8 @@ export function NotificationsView({ initialViewer }: { initialViewer: Viewer | n
               <>
                 {error && <p role="alert" className={`mb-3 text-sm ${styles.error}`}>{error}</p>}
                 {busy && !data && (
-                  <div className={`py-2 text-sm ${styles.muted}`}>
-                    <InfinityLoader size="sm" showLabel label="Loading notifications…" />
+                  <div className={`grid min-h-[50dvh] place-items-center py-12 ${styles.muted}`}>
+                    <InfinityLoader size="lg" layout="center" showLabel label="Loading notifications…" />
                   </div>
                 )}
                 {data?.items.length === 0 && <p className={`text-sm ${styles.muted}`}>{unreadOnly ? "No unread notifications." : "You have no notifications yet."}</p>}

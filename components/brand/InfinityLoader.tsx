@@ -2,19 +2,21 @@ import React, { useId } from "react";
 import { cn } from "@/lib/utils";
 
 const SIZE_CLASSES = {
-  xs: "w-[18px] h-[12px]",
-  sm: "w-[26px] h-[17px]",
-  md: "w-[36px] h-[24px]",
-  lg: "w-[52px] h-[34px]",
+  xs: "w-[28px] h-[18px]",
+  sm: "w-[78px] h-[51px]",
+  md: "w-[108px] h-[72px]",
+  lg: "w-[156px] h-[102px] sm:w-[180px] sm:h-[118px]",
 } as const;
 
 export function InfinityLoader({
-  size = "sm",
+  size = "md",
+  layout = "inline",
   label = "Loading",
   showLabel = false,
   className,
 }: {
   size?: keyof typeof SIZE_CLASSES;
+  layout?: "inline" | "center";
   label?: string;
   showLabel?: boolean;
   className?: string;
@@ -25,7 +27,12 @@ export function InfinityLoader({
     <span
       role="status"
       aria-label={label}
-      className={cn("inline-flex items-center gap-2 align-middle", className)}
+      className={cn(
+        layout === "center"
+          ? "inline-flex flex-col items-center justify-center gap-4 text-center"
+          : "inline-flex items-center gap-2 align-middle",
+        className
+      )}
     >
       <svg
         viewBox="0 0 100 66"
@@ -75,7 +82,9 @@ export function InfinityLoader({
         />
       </svg>
       {showLabel ? (
-        <span>{label}</span>
+        <span className={layout === "center" ? "text-sm font-semibold tracking-tight opacity-80" : undefined}>
+          {label}
+        </span>
       ) : (
         <span className="sr-only">{label}</span>
       )}

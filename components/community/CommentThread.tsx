@@ -333,8 +333,8 @@ export function CommentThread({
 
       {error && <p role="alert" className={`text-sm ${styles.error}`}>{error}</p>}
       {loading && !thread && (
-        <div className={`py-2 text-sm ${styles.muted}`}>
-          <InfinityLoader size="sm" showLabel label="Loading replies…" />
+        <div className={`grid min-h-[240px] place-items-center py-8 ${styles.muted}`}>
+          <InfinityLoader size="md" layout="center" showLabel label="Loading replies…" />
         </div>
       )}
       {!loading && thread?.items.length === 0 && <p className={`text-sm ${styles.muted}`}>No replies yet. Be the first to contribute.</p>}

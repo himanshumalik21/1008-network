@@ -324,8 +324,8 @@ export function CommunityBoard({
             )}
 
             {busy && (
-              <div className={`${styles.section} text-sm ${styles.muted}`}>
-                <InfinityLoader size="sm" showLabel label="Loading discussions…" />
+              <div className={`grid min-h-[55dvh] place-items-center border-b px-6 py-12 ${styles.line} ${styles.muted}`}>
+                <InfinityLoader size="lg" layout="center" showLabel label="Loading discussions…" />
               </div>
             )}
             {!busy && !error && posts.length === 0 && (

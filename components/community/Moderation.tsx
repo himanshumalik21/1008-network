@@ -148,8 +148,8 @@ export function Moderation({ isAdmin }: { isAdmin: boolean }) {
         {notice && <p role="status" className={`text-sm ${styles.success}`}>{notice}</p>}
         {error && <p role="alert" className={`text-sm ${styles.error}`}>{error}</p>}
         {busy && (
-          <div className={`py-2 text-sm ${styles.muted}`}>
-            <InfinityLoader size="sm" showLabel label="Loading…" />
+          <div className={`grid min-h-[45dvh] place-items-center py-12 ${styles.muted}`}>
+            <InfinityLoader size="lg" layout="center" showLabel label="Loading moderation queue…" />
           </div>
         )}
 
