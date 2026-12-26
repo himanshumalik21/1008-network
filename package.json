@@ -10,7 +10,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "rm -rf .tmp-test && ./node_modules/.bin/tsc --outDir .tmp-test --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck lib/community/shared.ts lib/community/security.ts lib/community/password.ts && node --test tests/community.test.cjs && rm -rf .tmp-test",
+    "test": "rm -rf .tmp-test && ./node_modules/.bin/tsc --outDir .tmp-test --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck lib/community/shared.ts lib/community/security.ts lib/community/password.ts lib/community/rememberedProfile.ts && node --test tests/community.test.cjs && rm -rf .tmp-test",
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:community": "prisma db execute --schema prisma/schema.prisma --file prisma/community.sql",

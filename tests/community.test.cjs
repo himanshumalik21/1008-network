@@ -8,6 +8,7 @@ process.env.COMMUNITY_ORIGIN = "https://www.1008.network";
 const shared = require("../.tmp-test/shared.js");
 const security = require("../.tmp-test/security.js");
 const password = require("../.tmp-test/password.js");
+const remembered = require("../.tmp-test/rememberedProfile.js");
 
 test("password validation & scrypt hashing work cleanly", async () => {
   assert.throws(() => password.passwordInput("short9chr", true, "a@b.com"), /10–256/);
@@ -50,4 +51,53 @@ test("mentions, hashtags, URLs, and profile completion helpers", () => {
   assert.equal(shared.isMemberRole("ADMIN"), true);
   assert.equal(shared.isIntent("SEEKING"), true);
   assert.equal(shared.isVisibility("MEMBERS_ONLY"), true);
+});
+
+test("remembered browser profile saves, isolates users, and clears cleanly", () => {
+  const store = new Map();
+  global.window = {
+    localStorage: {
+      getItem: (key) => (store.has(key) ? store.get(key) : null),
+      setItem: (key, val) => store.set(key, String(val)),
+      removeItem: (key) => store.delete(key),
+    },
+  };
+
+  try {
+    assert.equal(remembered.readRememberedProfile(), null);
+
+    remembered.saveRememberedProfile({
+      name: "Aarav Sharma",
+      username: "aarav",
+      email: "aarav@1008.in",
+      headline: "Founder & CTO",
+    });
+    assert.deepEqual(remembered.readRememberedProfile(), {
+      name: "Aarav Sharma",
+      username: "aarav",
+      email: "aarav@1008.in",
+      headline: "Founder & CTO",
+    });
+
+    // Preserves email when updating the same profile without re-passing email
+    remembered.saveRememberedProfile({ name: "Aarav S.", username: "aarav" });
+    assert.equal(remembered.readRememberedProfile()?.email, "aarav@1008.in");
+
+    // Isolates email/headline when a different user signs in on the same browser
+    remembered.saveRememberedProfile({ name: "Maya Verma", username: "maya" });
+    assert.deepEqual(remembered.readRememberedProfile(), {
+      name: "Maya Verma",
+      username: "maya",
+      email: undefined,
+      headline: null,
+    });
+
+    // Handles malformed stored JSON gracefully and clears cleanly
+    store.set("1008-remembered-profile", "{not-json");
+    assert.equal(remembered.readRememberedProfile(), null);
+    remembered.clearRememberedProfile();
+    assert.equal(store.has("1008-remembered-profile"), false);
+  } finally {
+    delete global.window;
+  }
 });
