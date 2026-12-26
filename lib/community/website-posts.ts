@@ -2,7 +2,6 @@ import type { Prisma } from "@prisma/client";
 import { activeMember, isModerator } from "./auth";
 import { transaction } from "./db";
 import { CommunityError, contentFingerprint, digest, seal } from "./security";
-import { recentPosts } from "./recent-posts";
 import type { Pillar } from "./shared";
 
 export const websiteAuthorId = "bc600074-5fd6-4a28-85cc-6d56ce818c76";
@@ -127,8 +126,4 @@ export async function addWebsitePosts(token?: string) {
     if (!isModerator(moderator)) throw new CommunityError(403, "Moderator access is required.");
     return importPosts(tx, websitePosts);
   });
-}
-
-export async function publishRecentPosts() {
-  return transaction(tx => importPosts(tx, recentPosts));
 }
