@@ -4,7 +4,7 @@ import { accountFor, activeMember, handle, isModerator, memberFor, publicViewer 
 import { database, day, hour, increment, limit, minute, transaction } from "./db";
 import { CommunityError, contentFingerprint, idField, moderationReason, seal, textField, unseal } from "./security";
 import { websiteAuthorId } from "./website-posts";
-import { isPillar, isReaction, reportReasons, type Comment, type Page, type Post, type Report } from "./shared";
+import { isPillar, isReaction, parseHashtags, postLimits, reportReasons, splitPostText, type Comment, type Page, type Post, type Report } from "./shared";
 
 const postSize = 12;
 const commentSize = 24;
@@ -19,17 +19,22 @@ function pageOf<T extends { id: string }>(items: T[], size: number): Page<T> {
   return { items: page, next: items.length > size ? page.at(-1)?.id ?? null : null };
 }
 
-export async function readFeed(rawPillar: string | null, sort: string | null, cursor: string | null, token?: string) {
+const searchScanSize = 120;
+
+export async function readFeed(rawPillar: string | null, sort: string | null, cursor: string | null, token?: string, rawSearch?: string | null) {
   const account = await memberFor(token);
-  if (!isPillar(rawPillar)) throw new CommunityError(400, "Choose a community pillar.");
+  const pillar = isPillar(rawPillar) ? rawPillar : undefined;
+  if (rawPillar !== "all" && !pillar) throw new CommunityError(400, "Choose a community pillar.");
+  const terms = rawSearch ? textField(rawSearch, 2, 100, "Search").toLowerCase().split(/\s+/u) : [];
   const db = database();
-  const posts = await db.communityPost.findMany({
-    where: { pillar: rawPillar, hiddenAt: null },
-    orderBy: sort === "latest" ? [{ createdAt: "desc" }, { id: "desc" }] : [{ activityAt: "desc" }, { id: "desc" }],
-    take: postSize + 1,
+  if (terms.length) await transaction(tx => limit(tx, "post-search", account.id, 30, minute));
+  const candidates = await db.communityPost.findMany({
+    where: { pillar, hiddenAt: null },
+    orderBy: terms.length || sort === "latest" ? [{ createdAt: "desc" }, { id: "desc" }] : [{ activityAt: "desc" }, { id: "desc" }],
+    take: terms.length ? searchScanSize + 1 : postSize + 1,
     ...cursorFor(cursor),
     select: {
-      id: true, titleCipher: true, bodyCipher: true, createdAt: true,
+      id: true, pillar: true, titleCipher: true, bodyCipher: true, createdAt: true,
       author: { select: authorSelect },
       _count: { select: { comments: { where: { hiddenAt: null } } } },
       reactions: {
@@ -38,6 +43,19 @@ export async function readFeed(rawPillar: string | null, sort: string | null, cu
       },
     },
   });
+  const scanned = terms.length ? candidates.slice(0, searchScanSize) : candidates;
+  const readable = scanned.flatMap(post => {
+    if (!isPillar(post.pillar)) return [];
+    const title = unseal(post.titleCipher, `post:${post.id}:title`);
+    const { body, hashtags } = splitPostText(unseal(post.bodyCipher, `post:${post.id}:body`));
+    const username = handle(post.author);
+    const searchable = `${title}\n${body}\n@${username}\n${hashtags.map(tag => `#${tag}`).join(" ")}`.normalize("NFKC").toLowerCase();
+    if (terms.length && !terms.every(term => searchable.includes(term))) return [];
+    return [{ ...post, pillar: post.pillar, title, body, hashtags, username }];
+  });
+  const page = pageOf(readable, postSize);
+  const posts = page.items;
+  const next = page.next ?? (terms.length && candidates.length > searchScanSize ? scanned.at(-1)?.id ?? null : null);
   const tallies = posts.length ? await db.communityReaction.groupBy({
     by: ["postId", "kind"],
     where: { postId: { in: posts.map(post => post.id) } },
@@ -51,9 +69,11 @@ export async function readFeed(rawPillar: string | null, sort: string | null, cu
     const reaction = post.reactions[0]?.kind;
     return {
       id: post.id,
-      title: unseal(post.titleCipher, `post:${post.id}:title`),
-      body: unseal(post.bodyCipher, `post:${post.id}:body`),
-      username: handle(post.author),
+      title: post.title,
+      body: post.body,
+      pillar: post.pillar,
+      hashtags: post.hashtags,
+      username: post.username,
       official: post.author.id === websiteAuthorId,
       createdAt: post.createdAt.toISOString(),
       commentCount: post._count.comments,
@@ -61,7 +81,7 @@ export async function readFeed(rawPillar: string | null, sort: string | null, cu
       counts,
     };
   });
-  return pageOf(items, postSize);
+  return { items, next };
 }
 
 export async function readComments(rawId: unknown, cursor: string | null, token?: string) {
@@ -98,10 +118,13 @@ async function visiblePost(tx: Prisma.TransactionClient, id: string) {
   return post;
 }
 
-export async function createPost(token: string | undefined, rawPillar: unknown, rawTitle: unknown, rawBody: unknown) {
+export async function createPost(token: string | undefined, rawPillar: unknown, rawTitle: unknown, rawBody: unknown, rawHashtags?: unknown) {
   if (!isPillar(rawPillar)) throw new CommunityError(400, "Choose a community pillar.");
-  const title = textField(rawTitle, 8, 110, "Title");
-  const body = textField(rawBody, 20, 2000, "Post", true);
+  const title = textField(rawTitle, postLimits.titleMin, postLimits.titleMax, "Title");
+  const body = textField(rawBody, postLimits.bodyMin, postLimits.bodyMax, "Post", true);
+  const hashtags = rawHashtags === undefined ? [] : typeof rawHashtags === "string" && rawHashtags.length <= 160 ? parseHashtags(rawHashtags) : null;
+  if (!hashtags) throw new CommunityError(400, "Use up to five hashtags of 24 characters each. Use letters, numbers or underscores.");
+  const postText = hashtags.length ? `${body}\n\n${hashtags.map(tag => `#${tag}`).join(" ")}` : body;
   const fingerprint = contentFingerprint(body);
   const result = await transaction(async tx => {
     const author = await activeMember(tx, token);
@@ -111,14 +134,14 @@ export async function createPost(token: string | undefined, rawPillar: unknown, 
       where: { authorId: author.id, fingerprint, createdAt: { gte: new Date(Date.now() - 7 * day) } },
       select: { id: true },
     });
-    const reason = moderationReason(`${title}\n${body}`) || (duplicate && "You already posted this text. Update the wording or use the existing discussion.");
+    const reason = moderationReason(`${title}\n${postText}`) || (duplicate && "You already posted this text. Update the wording or use the existing discussion.");
     if (reason) return { blocked: await recordStrike(tx, author.id) ?? reason };
     const id = randomUUID();
     await tx.communityPost.create({
       data: {
         id, authorId: author.id, pillar: rawPillar, fingerprint,
         titleCipher: seal(title, `post:${id}:title`),
-        bodyCipher: seal(body, `post:${id}:body`),
+        bodyCipher: seal(postText, `post:${id}:body`),
       },
     });
     return { id };
