@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Briefcase, Coins, MessageSquare, Settings2, Users } from "lucide-react";
-import { pillars, type Post } from "@/lib/community/shared";
+import { ArrowRight, BookOpen, Briefcase, Coins, Settings2, Users } from "lucide-react";
 
 const pillarCards = [
   {
@@ -39,7 +38,7 @@ const pillarCards = [
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4338CA]";
 
-export function DesignTemplateHome({ initialPosts }: { initialPosts: Post[] }) {
+export function DesignTemplateHome() {
   return (
     <div className="bg-[#F8FAFC] text-[#0A2540]">
       <section
@@ -54,7 +53,7 @@ export function DesignTemplateHome({ initialPosts }: { initialPosts: Post[] }) {
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700">
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#007F6C]" />
-              Public community for founders, operators &amp; investors
+              Community for founders, operators &amp; investors
             </p>
             <h1 id="home-title" className="mt-6 max-w-[17ch] text-[clamp(2.5rem,6.2vw,5rem)] font-bold leading-[1.04] tracking-[-0.055em]">
               Turn industry expertise into{" "}
@@ -63,7 +62,7 @@ export function DesignTemplateHome({ initialPosts }: { initialPosts: Post[] }) {
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-700 sm:text-lg">
-              1008 Network brings together domain founders, co-founders, investors, and execution specialists in one open community to discuss, connect, and build real companies.
+              1008 Network brings together domain founders, co-founders, investors, and execution specialists in one community to discuss, connect, and build real companies.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -100,53 +99,6 @@ export function DesignTemplateHome({ initialPosts }: { initialPosts: Post[] }) {
           </div>
         </div>
       </section>
-
-      {initialPosts.length > 0 && (
-        <section aria-labelledby="live-community-heading" className="mx-auto max-w-7xl px-4 pt-12 sm:px-8 sm:pt-16">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#4338CA]">Live on 1008 Community</p>
-              <h2 id="live-community-heading" className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                Recent Discussions
-              </h2>
-            </div>
-            <Link
-              href="/community"
-              className={`inline-flex items-center gap-1.5 text-sm font-semibold text-[#4338CA] hover:underline ${focusRing}`}
-            >
-              Open full discussion board <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {initialPosts.map((post) => {
-              const pillarName = pillars.find(p => p.id === post.pillar)?.name ?? post.pillar;
-              return (
-                <Link
-                  key={post.id}
-                  href={`/community/post/${post.id}`}
-                  className={`flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-[#635BFF] ${focusRing}`}
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="rounded-md bg-[#EDE9FE] px-2 py-0.5 font-semibold text-[#4338CA]">{pillarName}</span>
-                      <span className="font-medium text-slate-500">@{post.username}</span>
-                    </div>
-                    <h3 className="mt-2.5 line-clamp-2 text-lg font-bold text-[#0A2540]">{post.title}</h3>
-                    <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-600">{post.body}</p>
-                  </div>
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-slate-500">
-                    <span className="inline-flex items-center gap-1">
-                      <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" /> {post.commentCount} replies
-                    </span>
-                    <span className="text-[#4338CA]">Read &amp; reply →</span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
 
       <section id="pillars" aria-labelledby="pillars-heading" className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
         <div className="max-w-2xl">

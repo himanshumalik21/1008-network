@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Community Forum for Founders, Investors & Operators",
   description:
-    "Browse public discussions on co-founders, startup fundraising, outsourced operations, and short-term sprints on the 1008 Network community.",
+    "Browse discussions on co-founders, startup fundraising, outsourced operations, and short-term sprints in the 1008 Network community.",
   alternates: { canonical: "https://www.1008.network/community" },
   openGraph: {
     title: "1008 Network Community — Founder, Investor & Operator Discussions",

@@ -13,7 +13,7 @@ export function Footer() {
           <div className="col-span-2 space-y-3">
             <Logo size="md" />
             <p className="text-sm text-[#475569] font-medium leading-relaxed max-w-sm">
-              A public community connecting founders, operators, investors, and specialists across India to build enduring businesses.
+              A community connecting founders, operators, investors, and specialists across India to build enduring businesses.
             </p>
             <div className="pt-2 flex flex-col gap-2.5 text-xs text-[#64748B]">
               <a
