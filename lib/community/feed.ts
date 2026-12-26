@@ -531,7 +531,6 @@ export async function createPost(token: string | undefined, input: Record<string
 
     const id = randomUUID();
     const authorHandle = handle(author);
-    const taggedBody = hashtags.length ? `${body}\n\n${hashtags.map(tag => `#${tag}`).join(" ")}` : body;
     await tx.communityPost.create({
       data: {
         id,
@@ -545,10 +544,6 @@ export async function createPost(token: string | undefined, input: Record<string
         hashtags,
         title,
         body,
-        ...(hasSecretKey() && {
-          titleCipher: seal(title, `post:${id}:title`),
-          bodyCipher: seal(taggedBody, `post:${id}:body`),
-        }),
         fingerprint,
       },
     });
@@ -594,12 +589,13 @@ export async function editPost(token: string | undefined, rawId: unknown, input:
     if (post.authorId !== editor.id) throw new CommunityError(403, "Only the author can edit this post.");
 
     const finalTags = hashtags ?? post.hashtags;
-    const taggedBody = finalTags.length ? `${body}\n\n${finalTags.map(t => `#${t}`).join(" ")}` : body;
     await tx.communityPost.update({
       where: { id },
       data: {
         title,
         body,
+        titleCipher: null,
+        bodyCipher: null,
         ...(pillar && { pillar }),
         ...(visibility && { visibility }),
         ...(intent && { intent }),
@@ -607,10 +603,6 @@ export async function editPost(token: string | undefined, rawId: unknown, input:
         ...(input.roleLabel !== undefined && { roleLabel }),
         ...(skills && { skills }),
         ...(hashtags && { hashtags }),
-        ...(hasSecretKey() && {
-          titleCipher: seal(title, `post:${id}:title`),
-          bodyCipher: seal(taggedBody, `post:${id}:body`),
-        }),
         fingerprint: contentFingerprint(body),
         editedAt: new Date(),
       },
@@ -683,7 +675,6 @@ export async function addComment(token: string | undefined, rawId: unknown, rawB
         authorId: author.id,
         fingerprint,
         body,
-        ...(hasSecretKey() && { bodyCipher: seal(body, `comment:${id}:body`) }),
       },
       select: { createdAt: true },
     });
@@ -754,7 +745,7 @@ export async function editComment(token: string | undefined, rawCommentId: unkno
       where: { id },
       data: {
         body,
-        ...(hasSecretKey() && { bodyCipher: seal(body, `comment:${id}:body`) }),
+        bodyCipher: null,
         fingerprint: contentFingerprint(body),
         editedAt: new Date(),
       },
@@ -881,6 +872,24 @@ export async function purgeExpiredCommunityPosts(batchSize = 500): Promise<{ del
     deletedPosts += res.count;
     if (batch.length < safeBatchSize) break;
   }
+
+  // Reclaim storage from redundant duplicate ciphers on active posts/comments and purge expired auth/read rows.
+  const now = new Date();
+  const readNotifCutoff = new Date(now.getTime() - 30 * day);
+  await Promise.allSettled([
+    db.communityPost.updateMany({
+      where: { title: { not: null }, body: { not: null }, OR: [{ titleCipher: { not: null } }, { bodyCipher: { not: null } }] },
+      data: { titleCipher: null, bodyCipher: null },
+    }),
+    db.communityComment.updateMany({
+      where: { body: { not: null }, bodyCipher: { not: null } },
+      data: { bodyCipher: null },
+    }),
+    db.communitySession.deleteMany({ where: { expiresAt: { lt: now } } }),
+    db.communityOtp.deleteMany({ where: { expiresAt: { lt: now } } }),
+    db.communityRate.deleteMany({ where: { expiresAt: { lt: now } } }),
+    db.communityNotification.deleteMany({ where: { readAt: { lt: readNotifCutoff } } }),
+  ]);
 
   if (deletedPosts > 0) {
     invalidatePublicFeedCache();

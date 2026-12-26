@@ -242,8 +242,8 @@ export function CommunityBoard({
                   <span className="inline-grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ background: "var(--surface)" }}>
                     <Pencil size={17} aria-hidden="true" />
                   </span>
-                  <span>Start a discussion, ask a question, or share an opportunity…</span>
-                  <span className={`${styles.button} rounded-full px-5 min-h-[36px]`}>Post</span>
+                  <span>Start a discussion</span>
+                  <span className={`${styles.button} rounded-full min-w-[104px] px-7 min-h-[38px]`}>Post</span>
                 </button>
               )}
             </section>

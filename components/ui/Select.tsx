@@ -1,53 +1,68 @@
-import React from "react";
-import { cn } from "@/lib/utils";
+"use client";
 
-export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+import React from "react";
+import { CustomSelect, type CustomSelectOption } from "./CustomSelect";
+
+export interface SelectProps {
   label?: string;
   error?: string;
   hint?: string;
   leftIcon?: React.ReactNode;
+  id?: string;
+  className?: string;
+  value?: string;
+  required?: boolean;
+  disabled?: boolean;
+  onChange?: (event: { target: { value: string } }) => void;
+  children?: React.ReactNode;
 }
 
-export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, label, error, hint, leftIcon, id, children, ...props }, ref) => {
-    const selectId = id || label?.toLowerCase().replace(/\s+/g, "-");
+export function Select({
+  className,
+  label,
+  error,
+  hint,
+  id,
+  value = "",
+  required,
+  disabled,
+  onChange,
+  children,
+}: SelectProps) {
+  const selectId = id || label?.toLowerCase().replace(/\s+/g, "-");
 
-    return (
-      <div className="w-full space-y-1.5 text-left flex flex-col justify-end">
-        {label && (
-          <label
-            htmlFor={selectId}
-            className="text-xs font-semibold uppercase tracking-wider text-[#627D98] flex items-center min-h-[20px] leading-tight"
-          >
-            <span>{label}</span>
-            {props.required && <span className="text-[#F4511E] ml-1 shrink-0">*</span>}
-          </label>
-        )}
-        <div className="relative flex items-center min-w-0">
-          {leftIcon && (
-            <div className="absolute left-3.5 text-[#627D98] pointer-events-none z-10">
-              {leftIcon}
-            </div>
-          )}
-          <select
-            id={selectId}
-            ref={ref}
-            className={cn(
-              "w-full h-11 rounded-xl bg-white border border-[#E6E8EB] px-3.5 py-2 text-sm leading-normal text-[#0A2540] truncate transition-colors focus:border-[#635BFF] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#635BFF] disabled:opacity-50 shadow-xs cursor-pointer",
-              leftIcon && "pl-10",
-              error && "border-red-500 focus:border-red-500 focus:ring-red-500",
-              className
-            )}
-            {...props}
-          >
-            {children}
-          </select>
-        </div>
-        {hint && !error && <p className="text-xs text-[#8898AA]">{hint}</p>}
-        {error && <p className="text-xs text-red-500">{error}</p>}
-      </div>
-    );
-  }
-);
+  const options: CustomSelectOption[] = [];
+  React.Children.forEach(children, (child) => {
+    if (React.isValidElement<{ value?: string; children?: React.ReactNode }>(child) && child.type === "option") {
+      const val = typeof child.props.value === "string" ? child.props.value : String(child.props.children ?? "");
+      const text = typeof child.props.children === "string" ? child.props.children : String(child.props.children ?? val);
+      options.push({ value: val, label: text });
+    }
+  });
 
-Select.displayName = "Select";
+  return (
+    <div className="w-full space-y-1.5 text-left flex flex-col justify-end">
+      {label && (
+        <label
+          htmlFor={selectId}
+          className="text-xs font-semibold uppercase tracking-wider text-[#627D98] flex items-center min-h-[20px] leading-tight"
+        >
+          <span>{label}</span>
+          {required && <span className="text-[#F4511E] ml-1 shrink-0">*</span>}
+        </label>
+      )}
+      <CustomSelect
+        id={selectId}
+        value={value}
+        options={options}
+        disabled={disabled}
+        ariaLabel={label}
+        variant="field"
+        className={className}
+        onChange={(nextValue) => onChange?.({ target: { value: nextValue } })}
+      />
+      {hint && !error && <p className="text-xs text-[#8898AA]">{hint}</p>}
+      {error && <p className="text-xs text-red-500">{error}</p>}
+    </div>
+  );
+}

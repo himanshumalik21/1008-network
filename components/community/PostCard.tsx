@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { InfinityLoader } from "@/components/brand/InfinityLoader";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import { pillars, postIntents, reportReasons, type Post, type Viewer } from "@/lib/community/shared";
 import { api, errorText } from "./client";
 import { CommentThread } from "./CommentThread";
@@ -352,12 +353,17 @@ export function PostCard({
             </div>
 
             {reportOpen && (
-              <form className="mt-2.5 flex flex-wrap items-end gap-2" onSubmit={handleReport}>
-                <select className={styles.field} required value={reportReason} onChange={e => setReportReason(e.target.value)}>
-                  <option value="">Choose a report reason</option>
-                  {reportReasons.map(r => <option key={r}>{r}</option>)}
-                </select>
-                <button className={styles.button} disabled={pending}>Send report</button>
+              <form className="mt-2.5 flex flex-wrap items-center gap-2" onSubmit={handleReport}>
+                <CustomSelect
+                  ariaLabel="Report reason"
+                  value={reportReason}
+                  placeholder="Choose a report reason"
+                  variant="field"
+                  className="min-w-[210px] flex-1"
+                  options={reportReasons.map(r => ({ value: r, label: r }))}
+                  onChange={setReportReason}
+                />
+                <button className={styles.button} disabled={pending || !reportReason}>Send report</button>
                 <button type="button" className={styles.buttonSecondary} onClick={() => setReportOpen(false)}>Cancel</button>
               </form>
             )}

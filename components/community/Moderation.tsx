@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Pin, Shield } from "lucide-react";
 import Link from "next/link";
 import { InfinityLoader } from "@/components/brand/InfinityLoader";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import type { AdminStats, AuditEntry, MemberRole, ModPost, ModUser, Page, Report } from "@/lib/community/shared";
 import { api, errorText } from "./client";
 import styles from "./CommunityFeed.module.css";
@@ -222,12 +223,18 @@ export function Moderation({ isAdmin }: { isAdmin: boolean }) {
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {isAdmin && (
-                      <select className={styles.field} style={{ width: "auto", minHeight: "36px", padding: "4px 8px" }} value={u.role}
-                        onChange={e => void modUser(u.id, "setRole", e.target.value as MemberRole)}>
-                        <option value="MEMBER">Member</option>
-                        <option value="MODERATOR">Moderator</option>
-                        <option value="ADMIN">Admin</option>
-                      </select>
+                      <CustomSelect
+                        ariaLabel={`Role for @${u.username}`}
+                        value={u.role}
+                        variant="compact"
+                        className="w-[132px]"
+                        options={[
+                          { value: "MEMBER", label: "Member" },
+                          { value: "MODERATOR", label: "Moderator" },
+                          { value: "ADMIN", label: "Admin" },
+                        ]}
+                        onChange={val => void modUser(u.id, "setRole", val as MemberRole)}
+                      />
                     )}
                     <button type="button" className={styles.action} disabled={busy}
                       onClick={() => void modUser(u.id, u.suspendedUntil ? "unsuspend" : "suspend")}>

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ChevronDown, Eye, Globe, Hash, LockKeyhole, Pencil, SlidersHorizontal, X } from "lucide-react";
+import { Eye, Globe, Hash, LockKeyhole, SlidersHorizontal, X, Pencil } from "lucide-react";
 import { InfinityLoader } from "@/components/brand/InfinityLoader";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import {
   isIntent, isPillar, isVisibility, parseHashtags, pillars, postIntents, postLimits,
   type Pillar, type Post, type PostIntent, type PostVisibility,
@@ -171,8 +172,8 @@ export function PostComposer({
     return (
       <button type="button" className={styles.composeTrigger} onClick={() => setOpen(true)}>
         <CommunityAvatar username={username} />
-        <span>{title || body ? "Continue your saved draft…" : "Start a discussion, ask a question, or share an opportunity…"}</span>
-        <span className={`${styles.button} rounded-full px-5 min-h-[36px]`}>Post</span>
+        <span>{title || body ? "Continue your saved draft…" : "Start a discussion"}</span>
+        <span className={`${styles.button} rounded-full min-w-[104px] px-7 min-h-[38px]`}>Post</span>
       </button>
     );
   }
@@ -186,15 +187,16 @@ export function PostComposer({
         <CommunityAvatar username={username} />
         <span className="min-w-0 grow truncate text-sm font-bold">@{username}</span>
 
-        <label className="relative">
-          <span className="sr-only">Topic</span>
-          <select className={styles.topicSelect} value={pillar} required disabled={busy}
-            onChange={e => setPillar(isPillar(e.target.value) ? e.target.value : "")}>
-            <option value="">Choose a topic *</option>
-            {pillars.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select>
-          <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
-        </label>
+        <CustomSelect
+          ariaLabel="Topic"
+          value={pillar}
+          placeholder="Choose a topic *"
+          disabled={busy}
+          variant="pill"
+          className="w-[215px]"
+          options={pillars.map(item => ({ value: item.id, label: item.name }))}
+          onChange={val => setPillar(isPillar(val) ? val : "")}
+        />
 
         <button type="button" aria-label="Close composer" className={styles.action} disabled={busy}
           onClick={() => { if (isEdit) onCancel?.(); else setOpen(false); }}>
@@ -218,28 +220,65 @@ export function PostComposer({
       </div>
 
       {showDetails && (
-        <div className={`mt-3 grid gap-2.5 rounded-xl border p-3 sm:grid-cols-2 ${styles.line}`}>
-          <label className="grid gap-1 text-xs font-semibold">Post type
-            <select className={styles.field} value={intent} disabled={busy}
-              onChange={e => setIntent(isIntent(e.target.value) ? e.target.value : "DISCUSSION")}>
-              {postIntents.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-            </select>
+        <div className={`mt-3 grid gap-3.5 rounded-2xl border p-4 sm:grid-cols-2 ${styles.line}`} style={{ background: "var(--surface)" }}>
+          <div className="grid gap-1.5">
+            <label htmlFor="composer-intent" className={`text-xs font-semibold ${styles.muted}`}>Post type</label>
+            <CustomSelect
+              id="composer-intent"
+              ariaLabel="Post type"
+              value={intent}
+              disabled={busy}
+              variant="field"
+              options={postIntents.map(item => ({ value: item.id, label: item.label }))}
+              onChange={val => setIntent(isIntent(val) ? val : "DISCUSSION")}
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <label htmlFor="composer-visibility" className={`text-xs font-semibold ${styles.muted}`}>Visibility</label>
+            <CustomSelect
+              id="composer-visibility"
+              ariaLabel="Visibility"
+              value={visibility}
+              disabled={busy}
+              variant="field"
+              options={[
+                { value: "PUBLIC", label: "Public (all & search)" },
+                { value: "MEMBERS_ONLY", label: "Members only" },
+              ]}
+              onChange={val => setVisibility(isVisibility(val) ? val : "PUBLIC")}
+            />
+          </div>
+          <label className={`grid gap-1.5 text-xs font-semibold ${styles.muted}`}>
+            <span>City / Region (optional)</span>
+            <input
+              className={`${styles.field} h-11 text-sm`}
+              placeholder="e.g. Bengaluru, Remote India"
+              maxLength={80}
+              value={location}
+              disabled={busy}
+              onChange={e => setLocation(e.target.value)}
+            />
           </label>
-          <label className="grid gap-1 text-xs font-semibold">Visibility
-            <select className={styles.field} value={visibility} disabled={busy}
-              onChange={e => setVisibility(isVisibility(e.target.value) ? e.target.value : "PUBLIC")}>
-              <option value="PUBLIC">Public (visible to all & search)</option>
-              <option value="MEMBERS_ONLY">Members only (signed-in members)</option>
-            </select>
+          <label className={`grid gap-1.5 text-xs font-semibold ${styles.muted}`}>
+            <span>Role / Stage focus (optional)</span>
+            <input
+              className={`${styles.field} h-11 text-sm`}
+              placeholder="e.g. Technical Co-Founder, Seed"
+              maxLength={80}
+              value={roleLabel}
+              disabled={busy}
+              onChange={e => setRoleLabel(e.target.value)}
+            />
           </label>
-          <label className="grid gap-1 text-xs font-semibold">City / Region (optional)
-            <input className={styles.field} placeholder="e.g. Bengaluru, Remote India" maxLength={80} value={location} disabled={busy} onChange={e => setLocation(e.target.value)} />
-          </label>
-          <label className="grid gap-1 text-xs font-semibold">Role / Stage focus (optional)
-            <input className={styles.field} placeholder="e.g. Technical Co-Founder, Seed" maxLength={80} value={roleLabel} disabled={busy} onChange={e => setRoleLabel(e.target.value)} />
-          </label>
-          <label className="grid gap-1 text-xs font-semibold sm:col-span-2">Skills / Domain tags (comma-separated, optional)
-            <input className={styles.field} placeholder="e.g. Next.js, B2B Sales, Supply Chain" value={skillsText} disabled={busy} onChange={e => setSkillsText(e.target.value)} />
+          <label className={`grid gap-1.5 text-xs font-semibold sm:col-span-2 ${styles.muted}`}>
+            <span>Skills / Domain tags (comma-separated, optional)</span>
+            <input
+              className={`${styles.field} h-11 text-sm`}
+              placeholder="e.g. Next.js, B2B Sales, Supply Chain"
+              value={skillsText}
+              disabled={busy}
+              onChange={e => setSkillsText(e.target.value)}
+            />
           </label>
         </div>
       )}
@@ -305,7 +344,7 @@ export function PostComposer({
         {tagInput.trim() && <button type="button" className={styles.action} disabled={busy} onClick={addHashtags}>Add</button>}
         <span className={`text-xs tabular-nums ${styles.muted}`}>{hashtags.length}/{postLimits.tagCount} tags</span>
 
-        <button type="submit" className={`${styles.button} ml-auto rounded-full px-5`} disabled={busy}>
+        <button type="submit" className={`${styles.button} ml-auto rounded-full min-w-[136px] px-7`} disabled={busy}>
           {busy ? <InfinityLoader size="xs" showLabel label="Saving…" /> : isEdit ? "Save changes" : "Publish post"}
         </button>
       </div>

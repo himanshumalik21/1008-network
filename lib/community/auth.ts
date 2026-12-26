@@ -2,8 +2,7 @@ import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { after } from "next/server";
 import type { CommunityAccount, Prisma } from "@prisma/client";
 import { sendCommunityCode, sendExistingCommunityAccountNotice } from "../email";
-import { database, day, hour, limit, minute, prismaError, transaction, withDbRetry } from "./db";
-import { cleanupExpiredAuthRows } from "./migration";
+import { cleanupExpiredAuthRows, database, day, hour, limit, minute, prismaError, transaction, withDbRetry } from "./db";
 import { createNotification } from "./notifications";
 import {
   cleanEmail, cleanOptionalUrl, CommunityError, digest, hasSecretKey, idField, localOtpEnabled,

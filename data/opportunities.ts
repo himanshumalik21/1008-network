@@ -1,4 +1,35 @@
-import { Opportunity } from "@/lib/types";
+export interface Opportunity {
+  id: string;
+  title: string;
+  role: string;
+  roleType: string;
+  commitment: string;
+  sector: string;
+  location: string;
+  equityRange: string;
+  stipendOrSalary?: string;
+  stage: string;
+  skills: string[];
+  fundingStatus: string;
+  founderBackground: {
+    name: string;
+    headline: string;
+    priorExperience: string;
+    domainYears: number;
+  };
+  ventureThesis: string;
+  problemStatement: string;
+  idealCandidateProfile: string[];
+  responsibilities: string[];
+  studioBacked: boolean;
+  createdAt: string;
+  expiresInDays: number;
+  applicantsCount: number;
+  featured: boolean;
+  companyName?: string;
+  salaryRange?: string;
+  jobType?: string;
+}
 
 export const initialOpportunities: Opportunity[] = [
   {

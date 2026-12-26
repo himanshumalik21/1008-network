@@ -72,10 +72,6 @@ async function importPosts(tx: Prisma.TransactionClient, posts: typeof websitePo
       intent: "DISCUSSION",
       title,
       body,
-      ...(sealEnabled && {
-        titleCipher: seal(title, `post:${id}:title`),
-        bodyCipher: seal(body, `post:${id}:body`),
-      }),
       fingerprint: contentFingerprint(body),
     })),
   });

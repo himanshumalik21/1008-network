@@ -72,3 +72,18 @@ export async function limit(tx: Prisma.TransactionClient, scope: string, identit
     throw new CommunityError(429, "Too many requests. Wait a while and try again.");
   }
 }
+
+let lastAuthCleanupAt = 0;
+
+export async function cleanupExpiredAuthRows(force = false) {
+  const now = Date.now();
+  if (!force && now - lastAuthCleanupAt < 15 * minute) return;
+  lastAuthCleanupAt = now;
+  const db = database();
+  const cutoff = new Date(now);
+  await Promise.allSettled([
+    db.communitySession.deleteMany({ where: { expiresAt: { lt: cutoff } } }),
+    db.communityOtp.deleteMany({ where: { expiresAt: { lt: cutoff } } }),
+    db.communityRate.deleteMany({ where: { expiresAt: { lt: cutoff } } }),
+  ]);
+}

@@ -532,10 +532,12 @@
   width: min(88vw, 330px);
   height: 100%;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-inline-end: 1px solid var(--line);
   background: var(--paper);
   color: var(--ink);
   padding: 16px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
   box-shadow: 0 24px 70px -24px rgba(15, 23, 42, 0.45);
 }
 
@@ -686,19 +688,6 @@
 .titleField { font-size: 1.15rem; font-weight: 700; }
 .bodyField { resize: vertical; line-height: 1.5; }
 .titleField::placeholder, .bodyField::placeholder, .tagField input::placeholder { color: var(--muted); }
-
-.topicSelect {
-  appearance: none;
-  max-width: min(100%, 230px);
-  height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0 32px 0 12px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: .85rem;
-  font-weight: 650;
-}
 
 .tagField {
   display: flex;

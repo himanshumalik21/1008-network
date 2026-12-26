@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Download, Lock, Mail, Settings as SettingsIcon, ShieldAlert, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { InfinityLoader } from "@/components/brand/InfinityLoader";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import { profileCompletionPercent, type SessionItem, type Viewer } from "@/lib/community/shared";
 import { CommunityShell } from "./CommunityShell";
 import { api, errorText } from "./client";
@@ -370,13 +371,19 @@ export function SettingsView({ initialViewer }: { initialViewer: Viewer | null }
                   <div className="space-y-6">
                     <form className="grid gap-4 rounded-2xl border p-4" onSubmit={savePreferences}>
                       <h2 className="text-base font-bold">Profile visibility & notifications</h2>
-                      <label className="grid gap-1 text-xs font-semibold">Who can view your full profile details?
-                        <select className={styles.field} value={profileVisibility}
-                          onChange={e => setProfileVisibility(e.target.value === "MEMBERS_ONLY" ? "MEMBERS_ONLY" : "PUBLIC")}>
-                          <option value="PUBLIC">Public (visible in member directory & search)</option>
-                          <option value="MEMBERS_ONLY">Members only (hidden from logged-out visitors)</option>
-                        </select>
-                      </label>
+                      <div className="grid gap-1.5 text-xs font-semibold">
+                        <span>Who can view your full profile details?</span>
+                        <CustomSelect
+                          ariaLabel="Profile visibility"
+                          value={profileVisibility}
+                          variant="field"
+                          options={[
+                            { value: "PUBLIC", label: "Public (visible in member directory & search)" },
+                            { value: "MEMBERS_ONLY", label: "Members only (hidden from logged-out visitors)" },
+                          ]}
+                          onChange={val => setProfileVisibility(val === "MEMBERS_ONLY" ? "MEMBERS_ONLY" : "PUBLIC")}
+                        />
+                      </div>
                       <label className="flex items-center gap-2.5 text-sm">
                         <input type="checkbox" checked={notifyReplies} onChange={e => setNotifyReplies(e.target.checked)} />
                         Notify me when someone comments on my posts or replies to me

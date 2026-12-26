@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { getDb } from "./db";
 import { sendContactAlert } from "./email";
+import { limit, transaction } from "./community/db";
 import { requestAddress } from "./community/security";
 import { sanitizeInput, isValidEmail, isBotHoneypot } from "./validation";
 
@@ -23,8 +24,13 @@ export interface ActionResult<T = unknown> {
 
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
 
-function checkServerRateLimit(identifier: string, maxRequests = 5, windowMs = 60000): boolean {
+function checkMemoryRateLimit(identifier: string, maxRequests = 5, windowMs = 60000): boolean {
   const now = Date.now();
+  if (rateLimitMap.size > 500) {
+    for (const [key, entry] of rateLimitMap) {
+      if (now > entry.resetTime) rateLimitMap.delete(key);
+    }
+  }
   const userRate = rateLimitMap.get(identifier);
 
   if (!userRate || now > userRate.resetTime) {
@@ -78,7 +84,26 @@ export async function submitContactInquiry(payload: {
     }
 
     const ip = requestAddress(await headers());
-    if (!checkServerRateLimit(`contact:ip:${ip}`, 10, 60000) || !checkServerRateLimit(`contact:${email.toLowerCase()}`, 5, 60000)) {
+    const db = getDb();
+    let rateLimited = false;
+    if (db) {
+      try {
+        await transaction(async (tx) => {
+          await limit(tx, "contact-ip", ip, ip === "shared" ? 20 : 10, 60_000);
+          await limit(tx, "contact-email", email.toLowerCase(), 5, 3_600_000);
+        });
+      } catch (err) {
+        if (err && typeof err === "object" && "status" in err && (err as { status?: number }).status === 429) {
+          rateLimited = true;
+        } else if (!checkMemoryRateLimit(`contact:ip:${ip}`, 10, 60000) || !checkMemoryRateLimit(`contact:${email.toLowerCase()}`, 5, 60000)) {
+          rateLimited = true;
+        }
+      }
+    } else if (!checkMemoryRateLimit(`contact:ip:${ip}`, 10, 60000) || !checkMemoryRateLimit(`contact:${email.toLowerCase()}`, 5, 60000)) {
+      rateLimited = true;
+    }
+
+    if (rateLimited) {
       return {
         success: false,
         message: "Too many requests. Please wait a minute before submitting again.",
@@ -95,7 +120,6 @@ export async function submitContactInquiry(payload: {
       message,
     };
 
-    const db = getDb();
     let recordId = `inq-${Date.now()}`;
     if (db) {
       const created = await db.contactInquiry.create({
