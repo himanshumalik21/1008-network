@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Globe, Info, Pencil, Search, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Pencil, X } from "lucide-react";
 import { InfinityLoader } from "@/components/brand/InfinityLoader";
-import { isIntent, pillars, postIntents, type Page, type Pillar, type Post, type PostIntent, type Viewer } from "@/lib/community/shared";
+import { pillars, type Page, type Pillar, type Post, type PostIntent, type Viewer } from "@/lib/community/shared";
 import { CommunityShell } from "./CommunityShell";
 import { PostCard } from "./PostCard";
 import { PostComposer } from "./PostComposer";
@@ -43,25 +43,27 @@ export function CommunityBoard({
   const [authModalMode, setAuthModalMode] = useState<"signin" | "signup" | "reset" | null>(
     initialReset ? "reset" : !initialViewer?.username && initialAuth ? initialAuth : null,
   );
-  const [guidelinesOpen, setGuidelinesOpen] = useState(false);
 
   const [pillar, setPillar] = useState<Filter>(initialPillar);
   const [tag, setTag] = useState(initialTag);
-  const [intent, setIntent] = useState<PostIntent | "">(initialIntent);
-  const [sort, setSort] = useState<Sort>(initialSort);
   const [view, setView] = useState<FeedView>(initialView);
-  const [searchDraft, setSearchDraft] = useState(initialSearch);
   const [search, setSearch] = useState(initialSearch);
 
   const [posts, setPosts] = useState<Post[]>(initialFeed.items);
   const [next, setNext] = useState<string | null>(initialFeed.next);
-  const [trendingTags, setTrendingTags] = useState(initialFeed.trendingTags ?? []);
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [reload, setReload] = useState(0);
   const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    setPillar(initialPillar);
+    setTag(initialTag);
+    setView(initialView);
+    setSearch(initialSearch);
+  }, [initialPillar, initialTag, initialView, initialSearch]);
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -78,10 +80,10 @@ export function CommunityBoard({
     api<Page<Post>>({
       query: {
         pillar,
-        sort,
+        sort: initialSort,
         ...(view !== "home" && { view }),
         ...(tag && { tag }),
-        ...(intent && { intent }),
+        ...(initialIntent && { intent: initialIntent }),
         ...(search && { q: search }),
       },
       signal: controller.signal,
@@ -90,7 +92,6 @@ export function CommunityBoard({
         if (controller.signal.aborted) return;
         setPosts(data.items);
         setNext(data.next);
-        if (data.trendingTags) setTrendingTags(data.trendingTags);
       })
       .catch(err => {
         if (!controller.signal.aborted) setError(errorText(err));
@@ -99,7 +100,7 @@ export function CommunityBoard({
         if (!controller.signal.aborted) setBusy(false);
       });
     return () => controller.abort();
-  }, [viewer?.username, view, pillar, sort, tag, intent, search, reload]);
+  }, [viewer?.username, view, pillar, initialSort, tag, initialIntent, search, reload]);
 
   function updateUrl(params: Record<string, string | null>) {
     const url = new URL(window.location.href);
@@ -114,14 +115,6 @@ export function CommunityBoard({
     window.history.replaceState(null, "", url);
   }
 
-  function handleSearch(event: FormEvent) {
-    event.preventDefault();
-    const cleaned = searchDraft.trim();
-    if (cleaned.length > 0 && cleaned.length < 2) return;
-    setSearch(cleaned);
-    updateUrl({ q: cleaned || null });
-  }
-
   async function loadMore() {
     if (!next || more) return;
     setMore(true);
@@ -130,11 +123,11 @@ export function CommunityBoard({
       const data = await api<Page<Post>>({
         query: {
           pillar,
-          sort,
+          sort: initialSort,
           cursor: next,
           ...(view !== "home" && { view }),
           ...(tag && { tag }),
-          ...(intent && { intent }),
+          ...(initialIntent && { intent: initialIntent }),
           ...(search && { q: search }),
         },
       });
@@ -147,7 +140,10 @@ export function CommunityBoard({
     }
   }
 
-  const selectedPillar = pillars.find(p => p.id === pillar);
+  const topicTabs: { id: Filter; name: string }[] = [
+    { id: "all", name: "All topics" },
+    ...pillars.map(item => ({ id: item.id, name: item.name })),
+  ];
 
   return (
     <CommunityShell
@@ -162,123 +158,67 @@ export function CommunityBoard({
     >
       {({ viewer: shellViewer, openAuth }) => (
         <>
-          <header className={styles.section}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                    {view === "saved" ? "Saved posts" : view === "mine" ? "My posts" : "1008 Network Community"}
-                  </h1>
-                  <span className={styles.badge}><Globe size={12} aria-hidden="true" /> Public portal</span>
-                </div>
-                <p className={`mt-1 text-sm ${styles.muted}`}>
-                  Connect with founders, co-founders, investors, and operators across India.
-                </p>
-              </div>
-              <button type="button" className={styles.action} onClick={() => setGuidelinesOpen(true)}>
-                <Info size={15} aria-hidden="true" /> Community guidelines
-              </button>
+          <h1 className="sr-only">1008 Network Community Feed</h1>
+
+          {/* X.com-style sticky Topics tab bar at top of discussion panel */}
+          <div className={styles.topicBar}>
+            <div role="tablist" aria-label="Community topics" className={`${styles.topicTabs} no-scrollbar`}>
+              {topicTabs.map(tab => {
+                const selected = pillar === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    className={styles.topicTab}
+                    onClick={() => {
+                      setPillar(tab.id);
+                      updateUrl({ pillar: tab.id });
+                    }}
+                  >
+                    <span>{tab.name}</span>
+                    {selected && <span aria-hidden="true" className={styles.topicIndicator} />}
+                  </button>
+                );
+              })}
             </div>
+          </div>
 
-            {!shellViewer?.username && (
-              <div className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 ${styles.line}`} style={{ background: "var(--surface)" }}>
-                <p className="max-w-xl text-sm leading-relaxed">
-                  <strong>Browse freely.</strong> Read discussions, explore co-founder needs, and check funding & operations threads. Create a free member account to post, reply, or save threads.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" className={styles.button} onClick={() => openAuth("signup")}>Join community</button>
-                  <button type="button" className={styles.buttonSecondary} onClick={() => openAuth("signin")}>Sign in</button>
-                </div>
-              </div>
-            )}
-
-            <form className="mt-4 flex flex-wrap items-center gap-2" onSubmit={handleSearch}>
-              <label className="relative min-w-[14rem] flex-1">
-                <span className="sr-only">Search discussions</span>
-                <Search size={16} aria-hidden="true" className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ${styles.muted}`} />
-                <input
-                  type="search"
-                  className={`${styles.field} ${styles.fieldIcon}`}
-                  placeholder="Search posts, @username, #tags, city or role…"
-                  maxLength={100}
-                  value={searchDraft}
-                  onChange={e => setSearchDraft(e.target.value)}
-                />
-              </label>
-              <button type="submit" className={styles.buttonSecondary}>Search</button>
-              {search && (
-                <button type="button" className={styles.action} onClick={() => { setSearchDraft(""); setSearch(""); updateUrl({ q: null }); }}>
-                  Clear search
+          {/* Active sidebar/tag filter pill only when deep-linked from Saved, My posts, or #tag */}
+          {(view !== "home" || tag || search) && (
+            <div className={`flex flex-wrap items-center gap-2 border-b px-4 py-2 text-xs sm:px-6 ${styles.line}`}>
+              {view !== "home" && (
+                <button
+                  type="button"
+                  className={styles.tagLink}
+                  onClick={() => { setView("home"); updateUrl({ view: null }); }}
+                >
+                  {view === "saved" ? "Saved posts" : "My posts"} <X size={12} aria-hidden="true" />
                 </button>
               )}
-            </form>
-
-            <nav aria-label="Filter discussions by topic" className="mt-3 flex flex-wrap gap-1.5">
-              <button type="button" className={styles.filter} aria-pressed={pillar === "all"}
-                onClick={() => { setPillar("all"); updateUrl({ pillar: null }); }}>All topics</button>
-              {pillars.map(item => (
-                <button key={item.id} type="button" className={styles.filter} aria-pressed={pillar === item.id}
-                  onClick={() => { setPillar(item.id); updateUrl({ pillar: item.id }); }}>{item.name}</button>
-              ))}
-            </nav>
-
-            <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-1.5 text-xs font-semibold">
-                <span className={styles.muted}>Type:</span>
-                <select className="rounded-lg border border-slate-300/60 bg-transparent px-2 py-1 text-xs font-semibold" value={intent}
-                  onChange={e => {
-                    const nextIntent = isIntent(e.target.value) ? e.target.value : "";
-                    setIntent(nextIntent);
-                    updateUrl({ intent: nextIntent || null });
-                  }}>
-                  <option value="">All types</option>
-                  {postIntents.map(i => <option key={i.id} value={i.id}>{i.label}</option>)}
-                </select>
-              </label>
-
-              {shellViewer?.username && (
-                <div className="flex flex-wrap gap-1" role="group" aria-label="Feed view">
-                  {(["home", "saved", "mine"] as const).map(v => (
-                    <button key={v} type="button" className={styles.action} aria-pressed={view === v}
-                      onClick={() => { setView(v); updateUrl({ view: v }); }}>
-                      {v === "home" ? "All feed" : v === "saved" ? "Saved" : "My posts"}
-                    </button>
-                  ))}
-                </div>
+              {tag && (
+                <button
+                  type="button"
+                  className={styles.tagLink}
+                  onClick={() => { setTag(""); updateUrl({ tag: null }); }}
+                >
+                  #{tag} <X size={12} aria-hidden="true" />
+                </button>
               )}
-
-              <div className="ml-auto flex gap-1" role="group" aria-label="Sort discussions">
-                {(["latest", "active", "top"] as const).map(value => (
-                  <button key={value} type="button" className={styles.action} aria-pressed={sort === value}
-                    onClick={() => { setSort(value); updateUrl({ sort: value }); }}>
-                    {value === "latest" ? "Latest" : value === "active" ? "Active" : "Top"}
-                  </button>
-                ))}
-              </div>
+              {search && (
+                <button
+                  type="button"
+                  className={styles.tagLink}
+                  onClick={() => { setSearch(""); updateUrl({ q: null }); }}
+                >
+                  “{search}” <X size={12} aria-hidden="true" />
+                </button>
+              )}
             </div>
+          )}
 
-            {trendingTags.length > 0 && (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <span className={`text-xs font-semibold ${styles.muted}`}>Tags:</span>
-                {tag && (
-                  <button type="button" className={styles.tagLink} onClick={() => { setTag(""); updateUrl({ tag: null }); }}>
-                    Clear #{tag} <X size={12} aria-hidden="true" />
-                  </button>
-                )}
-                {trendingTags.map(item => (
-                  <button key={item.tag} type="button" className={styles.tagLink} aria-pressed={tag === item.tag}
-                    onClick={() => {
-                      const nextTag = tag === item.tag ? "" : item.tag;
-                      setTag(nextTag);
-                      updateUrl({ tag: nextTag || null });
-                    }}>
-                    #{item.tag}
-                  </button>
-                ))}
-              </div>
-            )}
-          </header>
-
+          {/* Compact X.com-style quick composer strip */}
           {view === "home" && (
             <section className={styles.section} aria-label="Create a post">
               {shellViewer?.suspendedUntil ? (
@@ -292,7 +232,6 @@ export function CommunityBoard({
                   initialPillar={pillar === "all" ? "" : pillar}
                   initiallyOpen={initialCompose}
                   onPublished={() => {
-                    setSort("latest");
                     setNotice("Post shared with the community.");
                     setReload(r => r + 1);
                   }}
@@ -300,26 +239,23 @@ export function CommunityBoard({
                 />
               ) : (
                 <button type="button" className={styles.composeTrigger} onClick={() => openAuth("signup")}>
-                  <Pencil size={18} aria-hidden="true" />
-                  <span>Start a discussion, ask for a co-founder, or post a gig brief…</span>
-                  <span className={styles.button}>Sign in to post</span>
+                  <span className="inline-grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ background: "var(--surface)" }}>
+                    <Pencil size={17} aria-hidden="true" />
+                  </span>
+                  <span>Start a discussion, ask a question, or share an opportunity…</span>
+                  <span className={`${styles.button} rounded-full px-5 min-h-[36px]`}>Post</span>
                 </button>
               )}
             </section>
           )}
 
-          <section aria-labelledby="community-feed">
-            <div className={`flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-7 ${styles.line}`}>
-              <h2 id="community-feed" className="text-base font-bold tracking-tight sm:text-lg">
-                {search ? `Results for “${search}”` : tag ? `#${tag}` : view === "saved" ? "Saved posts" : view === "mine" ? "Your published posts" : selectedPillar?.name ?? "Recent discussions"}
-              </h2>
-            </div>
-
-            {notice && <p role="status" className={`px-4 py-3 text-sm sm:px-7 ${styles.success}`}>{notice}</p>}
+          {/* Discussions feed below */}
+          <section aria-label="Community discussions">
+            {notice && <p role="status" className={`border-b px-4 py-3 text-sm sm:px-6 ${styles.line} ${styles.success}`}>{notice}</p>}
             {error && (
               <div role="alert" className={styles.section}>
                 <p className={`text-sm ${styles.error}`}>{error}</p>
-                <button type="button" className={styles.buttonSecondary} onClick={() => setReload(r => r + 1)}>Try again</button>
+                <button type="button" className={`${styles.buttonSecondary} mt-2`} onClick={() => setReload(r => r + 1)}>Try again</button>
               </div>
             )}
 
@@ -328,10 +264,11 @@ export function CommunityBoard({
                 <InfinityLoader size="lg" layout="center" showLabel label="Loading discussions…" />
               </div>
             )}
+
             {!busy && !error && posts.length === 0 && (
               <div className={styles.section}>
                 <p className={`text-sm ${styles.muted}`}>
-                  {search || tag || intent ? "No discussions matched these filters." :
+                  {search || tag ? "No discussions matched these filters." :
                     view === "saved" ? "You haven’t saved any posts yet." :
                     view === "mine" ? "You haven’t published any posts yet." :
                     "No posts in this topic yet. Start the first discussion."}
@@ -339,7 +276,7 @@ export function CommunityBoard({
               </div>
             )}
 
-            {posts.map(post => (
+            {!busy && posts.map(post => (
               <PostCard
                 key={`${post.id}:${shellViewer?.id ?? "guest"}`}
                 post={post}
@@ -350,31 +287,14 @@ export function CommunityBoard({
               />
             ))}
 
-            {next && (
-              <div className="px-4 py-4 sm:px-7">
+            {next && !busy && (
+              <div className="px-4 py-4 sm:px-6">
                 <button className={styles.buttonSecondary} type="button" disabled={more} onClick={() => void loadMore()}>
                   {more ? <InfinityLoader size="xs" showLabel label="Loading…" /> : "Load more discussions"}
                 </button>
               </div>
             )}
           </section>
-
-          {guidelinesOpen && (
-            <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-labelledby="guidelines-title"
-              onClick={e => { if (e.target === e.currentTarget) setGuidelinesOpen(false); }}>
-              <div className={styles.modalCard}>
-                <button type="button" aria-label="Close guidelines" className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
-                  onClick={() => setGuidelinesOpen(false)}><X size={18} aria-hidden="true" /></button>
-                <h2 id="guidelines-title" className="text-xl font-bold text-[#0A2540]">1008 Network Community Guidelines</h2>
-                <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-slate-700">
-                  <li><strong>1. Be specific & constructive:</strong> Share real context on ventures, hiring needs, capital readiness, or operational hurdles.</li>
-                  <li><strong>2. No spam or deceptive promotion:</strong> Do not post guaranteed-return claims, registration fees to apply, or shortened phishing links.</li>
-                  <li><strong>3. Protect private data:</strong> Never share personal phone numbers, client confidential records, or passwords publicly.</li>
-                  <li><strong>4. Safety & moderation:</strong> Any member can report content. Moderators review queues and audit every action server-side.</li>
-                </ul>
-              </div>
-            </div>
-          )}
         </>
       )}
     </CommunityShell>

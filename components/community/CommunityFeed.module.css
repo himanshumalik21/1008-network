@@ -105,12 +105,87 @@
   outline-offset: 2px;
 }
 
-.section { border-bottom: 1px solid var(--line); padding: 22px 28px; }
+.section { border-bottom: 1px solid var(--line); padding: 18px 24px; }
 .line { border-color: var(--line); }
 .muted { color: var(--muted); }
 .accent { color: var(--accent); }
 .error { color: var(--danger); }
 .success { color: var(--success); }
+
+.topicBar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.topicTabs {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+}
+
+.topicTab {
+  position: relative;
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 18px;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.topicTab:hover { background: var(--surface); color: var(--ink); }
+.topicTab[aria-selected="true"] { color: var(--ink); font-weight: 700; }
+
+.topicIndicator {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(64%, 76px);
+  height: 3.5px;
+  border-radius: 9999px;
+  background: var(--accent);
+}
+
+.postMenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  width: 180px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 6px;
+  box-shadow: 0 12px 32px -8px rgba(10, 18, 36, 0.24);
+}
+
+.postMenuItem {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.postMenuItem:hover:not(:disabled) { background: var(--surface); }
 
 .field {
   width: 100%;
@@ -222,20 +297,19 @@
 .composeTrigger {
   display: flex;
   width: 100%;
-  min-height: 60px;
+  min-height: 52px;
   align-items: center;
   gap: 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  padding: 4px 0;
+  border: 0;
   color: var(--muted);
-  background: var(--surface);
+  background: transparent;
   text-align: left;
   cursor: pointer;
 }
-.composeTrigger span:nth-child(2) { flex: 1; font-weight: 650; }
+.composeTrigger span:nth-child(2) { flex: 1; font-size: .975rem; font-weight: 500; }
 .composeTrigger svg { color: var(--accent); flex-shrink: 0; }
-.composeTrigger:hover { border-color: var(--accent); }
+.composeTrigger:hover span:nth-child(2) { color: var(--ink); }
 
 .composeEditor {
   border: 1px solid var(--line);

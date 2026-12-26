@@ -1,12 +1,12 @@
 "use client";
 
-import { Fragment, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  Bookmark, Check, Flag, HeartHandshake, Lightbulb, LockKeyhole, MapPin, MessageSquare,
-  Pencil, Pin, Share2, Star, Trash2,
+  Bookmark, Check, Flag, Heart, LockKeyhole, MapPin, MessageCircle, MoreHorizontal,
+  Pencil, Pin, Share2, Trash2,
 } from "lucide-react";
 import Link from "next/link";
-import { pillars, postIntents, reactions, reportReasons, type Post, type Reaction, type Viewer } from "@/lib/community/shared";
+import { pillars, postIntents, reportReasons, type Post, type Viewer } from "@/lib/community/shared";
 import { api, errorText } from "./client";
 import { CommentThread } from "./CommentThread";
 import { CommunityAvatar } from "./CommunityAvatar";
@@ -15,7 +15,6 @@ import styles from "./CommunityFeed.module.css";
 
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "always" });
 const fullDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
-const reactionIcons = { helpful: Lightbulb, interested: Star, support: HeartHandshake };
 
 function PostTime({ value }: { value: string }) {
   const date = new Date(value);
@@ -63,24 +62,46 @@ export function PostCard({
   const [post, setPost] = useState<Post>(initialPost);
   const [editing, setEditing] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(defaultCommentsOpen);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("");
   const [reported, setReported] = useState(false);
   const [copied, setCopied] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onPointerDown(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   const suspended = Boolean(viewer?.suspendedUntil);
   const topic = pillars.find(p => p.id === post.pillar);
   const intentMeta = postIntents.find(i => i.id === post.intent);
+  const totalLikes = post.counts.helpful + post.counts.interested + post.counts.support;
+  const liked = Boolean(post.myReaction);
 
-  async function react(kind: Reaction) {
+  async function toggleLike() {
     if (!viewer?.username) { onRequireAuth(); return; }
     setPending(true);
     setError("");
     try {
       const result = await api<Pick<Post, "counts" | "myReaction">>({
-        payload: { action: "react", postId: post.id, kind: post.myReaction === kind ? null : kind },
+        payload: { action: "react", postId: post.id, kind: post.myReaction ? null : "helpful" },
       });
       setPost(prev => ({ ...prev, ...result }));
     } catch (err) {
@@ -91,12 +112,13 @@ export function PostCard({
   }
 
   async function toggleBookmark() {
-    if (!viewer?.username) { onRequireAuth(); return; }
+    if (!viewer?.username) { setMenuOpen(false); onRequireAuth(); return; }
     setPending(true);
     setError("");
     try {
       const res = await api<{ bookmarked: boolean }>({ payload: { action: "bookmark", postId: post.id } });
       setPost(prev => ({ ...prev, bookmarked: res.bookmarked }));
+      setMenuOpen(false);
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -105,6 +127,7 @@ export function PostCard({
   }
 
   async function handleDelete() {
+    setMenuOpen(false);
     if (!window.confirm("Delete this post? This removes the discussion from the community.")) return;
     setPending(true);
     setError("");
@@ -138,9 +161,12 @@ export function PostCard({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => {
+        setCopied(false);
+        setMenuOpen(false);
+      }, 900);
     } catch {
-      // Fallback ignored
+      setMenuOpen(false);
     }
   }
 
@@ -162,24 +188,95 @@ export function PostCard({
   }
 
   return (
-    <article className={styles.section} aria-labelledby={`post-${post.id}`}>
+    <article className={`${styles.section} transition-colors hover:bg-[color-mix(in_srgb,var(--surface)_35%,transparent)]`} aria-labelledby={`post-${post.id}`}>
       <div className="flex items-start gap-3">
         <CommunityAvatar username={post.username} official={post.official} />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <Link href={`/community/u/${post.username}`} className="text-sm font-bold hover:underline">
-              {post.official ? "1008 Network" : post.displayName}
-            </Link>
-            <Link href={`/community/u/${post.username}`} className={`text-xs hover:underline ${styles.muted}`}>
-              @{post.username}
-            </Link>
-            <span aria-hidden="true" className={styles.muted}>·</span>
-            <PostTime value={post.createdAt} />
-            {post.editedAt && <span className={`text-xs ${styles.muted}`}>· Edited</span>}
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <Link href={`/community/u/${post.username}`} className="text-sm font-bold hover:underline">
+                  {post.official ? "1008 Network" : post.displayName}
+                </Link>
+                <Link href={`/community/u/${post.username}`} className={`text-xs hover:underline ${styles.muted}`}>
+                  @{post.username}
+                </Link>
+                <span aria-hidden="true" className={styles.muted}>·</span>
+                <PostTime value={post.createdAt} />
+                {post.editedAt && <span className={`text-xs ${styles.muted}`}>· Edited</span>}
+              </div>
+              {post.authorHeadline && !post.official && (
+                <p className={`mt-0.5 truncate text-xs ${styles.muted}`}>{post.authorHeadline}</p>
+              )}
+            </div>
+
+            {/* Top-right three-dots menu: Save, Share, Report (+ Edit/Delete for owner/mod) */}
+            <div ref={menuRef} className="relative shrink-0">
+              <button
+                type="button"
+                aria-label="Post options"
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                onClick={() => setMenuOpen(v => !v)}
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-[var(--surface)] ${styles.muted}`}
+              >
+                <MoreHorizontal size={17} aria-hidden="true" />
+              </button>
+
+              {menuOpen && (
+                <div role="menu" aria-label="Post actions" className={styles.postMenu}>
+                  <button type="button" role="menuitem" disabled={pending} className={styles.postMenuItem} onClick={() => void toggleBookmark()}>
+                    <Bookmark size={15} aria-hidden="true" className={post.bookmarked ? "fill-current" : undefined} />
+                    <span>{post.bookmarked ? "Saved" : "Save"}</span>
+                  </button>
+
+                  <button type="button" role="menuitem" className={styles.postMenuItem} onClick={() => void copyShareLink()}>
+                    {copied ? <Check size={15} aria-hidden="true" /> : <Share2 size={15} aria-hidden="true" />}
+                    <span>{copied ? "Link copied" : "Share"}</span>
+                  </button>
+
+                  {reported ? (
+                    <span role="status" className={`flex items-center gap-2 px-3 py-2 text-xs font-medium ${styles.muted}`}>
+                      <Flag size={14} aria-hidden="true" /> Report sent
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={styles.postMenuItem}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        if (!viewer?.username) onRequireAuth();
+                        else setReportOpen(v => !v);
+                      }}
+                    >
+                      <Flag size={15} aria-hidden="true" />
+                      <span>Report</span>
+                    </button>
+                  )}
+
+                  {(post.canEdit || post.canDelete) && (
+                    <div className={`my-1 border-t ${styles.line}`} />
+                  )}
+
+                  {post.canEdit && (
+                    <button type="button" role="menuitem" className={styles.postMenuItem} onClick={() => { setMenuOpen(false); setEditing(true); }}>
+                      <Pencil size={15} aria-hidden="true" />
+                      <span>Edit post</span>
+                    </button>
+                  )}
+
+                  {post.canDelete && (
+                    <button type="button" role="menuitem" disabled={pending} className={`${styles.postMenuItem} ${styles.error}`} onClick={() => void handleDelete()}>
+                      <Trash2 size={15} aria-hidden="true" />
+                      <span>Delete post</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-          {post.authorHeadline && !post.official && (
-            <p className={`mt-0.5 truncate text-xs ${styles.muted}`}>{post.authorHeadline}</p>
-          )}
+
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {post.pinnedAt && <span className={styles.badge}><Pin size={11} aria-hidden="true" /> Pinned</span>}
             {topic && <span className={styles.pillar}>{topic.name}</span>}
@@ -192,108 +289,91 @@ export function PostCard({
             )}
             {post.roleLabel && <span className={styles.badge}>{post.roleLabel}</span>}
           </div>
-        </div>
-      </div>
 
-      <div className="mt-3 sm:pl-[52px]">
-        <h3 id={`post-${post.id}`} className="break-words text-lg font-bold leading-snug tracking-tight sm:text-xl">
-          <Link href={`/community/post/${post.id}`} className="hover:underline">
-            {post.title}
-          </Link>
-        </h3>
-        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed sm:text-base">
-          <LinkedText text={post.body} />
-        </p>
+          <div className="mt-2.5">
+            <h3 id={`post-${post.id}`} className="break-words text-base font-bold leading-snug tracking-tight sm:text-[17px]">
+              <Link href={`/community/post/${post.id}`} className="hover:underline">
+                {post.title}
+              </Link>
+            </h3>
+            <p className="mt-1.5 whitespace-pre-wrap break-words text-[15px] leading-relaxed">
+              <LinkedText text={post.body} />
+            </p>
 
-        {post.source && (
-          <p className={`mt-3 text-xs ${styles.muted}`}>
-            Source · <a className="underline underline-offset-2" href={post.source.url} target="_blank" rel="noopener noreferrer">{post.source.name}</a> · {post.source.date}
-          </p>
-        )}
+            {post.source && (
+              <p className={`mt-2.5 text-xs ${styles.muted}`}>
+                Source · <a className="underline underline-offset-2" href={post.source.url} target="_blank" rel="noopener noreferrer">{post.source.name}</a> · {post.source.date}
+              </p>
+            )}
 
-        {(post.hashtags.length > 0 || post.skills.length > 0) && (
-          <ul aria-label="Topics and skills" className="mt-3 flex flex-wrap gap-1.5">
-            {post.hashtags.map(tag => (
-              <li key={tag}>
-                {onHashtag ? (
-                  <button type="button" className={styles.tagLink} onClick={() => onHashtag(tag)}>#{tag}</button>
-                ) : (
-                  <Link href={`/community?tag=${encodeURIComponent(tag)}`} className={styles.tagLink}>#{tag}</Link>
-                )}
-              </li>
-            ))}
-            {post.skills.map(skill => (
-              <li key={skill} className={styles.badge}>{skill}</li>
-            ))}
-          </ul>
-        )}
+            {(post.hashtags.length > 0 || post.skills.length > 0) && (
+              <ul aria-label="Topics and skills" className="mt-2.5 flex flex-wrap gap-1.5">
+                {post.hashtags.map(tag => (
+                  <li key={tag}>
+                    {onHashtag ? (
+                      <button type="button" className={styles.tagLink} onClick={() => onHashtag(tag)}>#{tag}</button>
+                    ) : (
+                      <Link href={`/community?tag=${encodeURIComponent(tag)}`} className={styles.tagLink}>#{tag}</Link>
+                    )}
+                  </li>
+                ))}
+                {post.skills.map(skill => (
+                  <li key={skill} className={styles.badge}>{skill}</li>
+                ))}
+              </ul>
+            )}
 
-        <div className="mt-3 flex flex-wrap items-center gap-1">
-          <button type="button" aria-expanded={commentsOpen} className={styles.action} onClick={() => setCommentsOpen(v => !v)}>
-            <MessageSquare size={16} aria-hidden="true" /> Reply <span className="tabular-nums">{post.commentCount}</span>
-          </button>
-
-          {reactions.map(({ id, label }) => {
-            const Icon = reactionIcons[id];
-            return (
-              <button key={id} type="button" aria-pressed={post.myReaction === id} className={styles.action}
-                disabled={pending || suspended} onClick={() => void react(id)}>
-                <Icon size={15} aria-hidden="true" /> {label} <span className="tabular-nums">{post.counts[id]}</span>
+            {/* Clean X.com-style Action Row: Reply & Like */}
+            <div className="-ml-2 mt-2.5 flex items-center gap-6">
+              <button
+                type="button"
+                aria-expanded={commentsOpen}
+                className={styles.action}
+                onClick={() => setCommentsOpen(v => !v)}
+              >
+                <MessageCircle size={17} aria-hidden="true" />
+                <span>Reply</span>
+                <span className="tabular-nums">{post.commentCount}</span>
               </button>
-            );
-          })}
 
-          <button type="button" aria-pressed={post.bookmarked} className={styles.action} disabled={pending} onClick={() => void toggleBookmark()}>
-            <Bookmark size={15} aria-hidden="true" /> {post.bookmarked ? "Saved" : "Save"}
-          </button>
+              <button
+                type="button"
+                aria-pressed={liked}
+                className={styles.action}
+                disabled={pending || suspended}
+                onClick={() => void toggleLike()}
+              >
+                <Heart size={17} aria-hidden="true" className={liked ? "fill-current" : undefined} />
+                <span>Like</span>
+                <span className="tabular-nums">{totalLikes}</span>
+              </button>
+            </div>
 
-          <button type="button" className={styles.action} onClick={() => void copyShareLink()}>
-            {copied ? <><Check size={15} aria-hidden="true" /> Copied</> : <><Share2 size={15} aria-hidden="true" /> Share</>}
-          </button>
+            {reportOpen && (
+              <form className="mt-2.5 flex flex-wrap items-end gap-2" onSubmit={handleReport}>
+                <select className={styles.field} required value={reportReason} onChange={e => setReportReason(e.target.value)}>
+                  <option value="">Choose a report reason</option>
+                  {reportReasons.map(r => <option key={r}>{r}</option>)}
+                </select>
+                <button className={styles.button} disabled={pending}>Send report</button>
+                <button type="button" className={styles.buttonSecondary} onClick={() => setReportOpen(false)}>Cancel</button>
+              </form>
+            )}
 
-          {post.canEdit && (
-            <button type="button" className={styles.action} onClick={() => setEditing(true)}>
-              <Pencil size={15} aria-hidden="true" /> Edit
-            </button>
-          )}
-          {post.canDelete && (
-            <button type="button" className={styles.action} disabled={pending} onClick={() => void handleDelete()}>
-              <Trash2 size={15} aria-hidden="true" /> Delete
-            </button>
-          )}
+            {error && <p role="alert" className={`mt-2 text-sm ${styles.error}`}>{error}</p>}
 
-          {reported ? (
-            <span role="status" className={`px-2 text-xs ${styles.muted}`}>Report sent</span>
-          ) : (
-            <button type="button" className={styles.action} aria-expanded={reportOpen}
-              onClick={() => { if (!viewer?.username) onRequireAuth(); else setReportOpen(v => !v); }}>
-              <Flag size={14} aria-hidden="true" /> Report
-            </button>
-          )}
-        </div>
-
-        {reportOpen && (
-          <form className="mt-2 flex flex-wrap items-end gap-2" onSubmit={handleReport}>
-            <select className={styles.field} required value={reportReason} onChange={e => setReportReason(e.target.value)}>
-              <option value="">Choose a report reason</option>
-              {reportReasons.map(r => <option key={r}>{r}</option>)}
-            </select>
-            <button className={styles.button} disabled={pending}>Send report</button>
-          </form>
-        )}
-
-        {error && <p role="alert" className={`mt-2 text-sm ${styles.error}`}>{error}</p>}
-
-        {commentsOpen && (
-          <div className={`mt-4 border-t pt-4 ${styles.line}`}>
-            <CommentThread
-              postId={post.id}
-              viewer={viewer}
-              onRequireAuth={onRequireAuth}
-              onCountDelta={delta => setPost(prev => ({ ...prev, commentCount: Math.max(0, prev.commentCount + delta) }))}
-            />
+            {commentsOpen && (
+              <div className={`mt-3 border-t pt-3 ${styles.line}`}>
+                <CommentThread
+                  postId={post.id}
+                  viewer={viewer}
+                  onRequireAuth={onRequireAuth}
+                  onCountDelta={delta => setPost(prev => ({ ...prev, commentCount: Math.max(0, prev.commentCount + delta) }))}
+                />
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </article>
   );

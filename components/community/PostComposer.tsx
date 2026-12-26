@@ -172,7 +172,7 @@ export function PostComposer({
       <button type="button" className={styles.composeTrigger} onClick={() => setOpen(true)}>
         <CommunityAvatar username={username} />
         <span>{title || body ? "Continue your saved draft…" : "Start a discussion, ask a question, or share an opportunity…"}</span>
-        <Pencil size={18} aria-hidden="true" />
+        <span className={`${styles.button} rounded-full px-5 min-h-[36px]`}>Post</span>
       </button>
     );
   }
