@@ -126,11 +126,11 @@ export function CommunityShell({
   return (
     <div data-community-board className={styles.shell} data-theme={resolvedTheme}>
       <div className={styles.grid}>
-        <aside className={styles.side} aria-label="Community controls">
+        <aside className={styles.side} aria-label="Community navigation bar">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 min-[821px]:block">
               <Link href="/community" aria-label="1008 Network Community" className="inline-flex items-baseline rounded-lg">
-                <Logo size="lg" asLink={false} className="whitespace-nowrap [&>span]:text-[25px]" />
+                <Logo size="lg" asLink={false} className="whitespace-nowrap [&>span]:text-[23px]" />
               </Link>
             </div>
 
