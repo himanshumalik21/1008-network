@@ -1,22 +1,33 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Viewer } from "@/lib/community/shared";
-import { api, errorText, input, panel, primary, secondary } from "./client";
+import { api, ApiError, errorText, input, panel, primary, secondary } from "./client";
 
 export function AccountForm({ viewer, onChange }: { viewer: Viewer; onChange: (viewer: Viewer | null) => void }) {
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [usernameError, setUsernameError] = useState("");
+  const usernameInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (usernameError && !busy) usernameInput.current?.focus();
+  }, [usernameError, busy]);
 
   async function run(operation: () => Promise<void>) {
     setBusy(true);
     setError("");
+    setUsernameError("");
     try {
       await operation();
     } catch (error) {
-      setError(errorText(error));
+      if (error instanceof ApiError && error.status === 409) {
+        setUsernameError(error.message);
+      } else {
+        setError(errorText(error));
+      }
     } finally {
       setBusy(false);
     }
@@ -53,8 +64,12 @@ export function AccountForm({ viewer, onChange }: { viewer: Viewer; onChange: (v
             <input className={input} autoComplete="name" required minLength={2} maxLength={80} value={name} onChange={event => setName(event.target.value)} />
           </label>
           <label className="grid gap-1.5 text-sm font-medium">Community username
-            <input className={input} autoComplete="nickname" required pattern="[A-Za-z][A-Za-z0-9_]{2,23}" maxLength={24} value={username} onChange={event => setUsername(event.target.value)} aria-describedby="username-note" />
-            <span id="username-note" className="text-xs font-normal text-slate-600">3–24 characters. Start with a letter. This appears on posts and comments.</span>
+            <input ref={usernameInput} className={`${input} ${usernameError ? "border-red-600" : ""}`}
+              autoComplete="nickname" required pattern="[A-Za-z][A-Za-z0-9_]{2,23}" maxLength={24}
+              value={username} onChange={event => { setUsername(event.target.value); setUsernameError(""); }}
+              aria-invalid={Boolean(usernameError)} aria-describedby={usernameError ? "username-note username-error" : "username-note"} />
+            <span id="username-note" className="text-xs font-normal text-slate-600">Choose a unique username of 3–24 characters. Start with a letter. It appears on posts and comments.</span>
+            {usernameError && <span id="username-error" role="alert" className="text-sm font-normal text-red-800">{usernameError} Choose another.</span>}
           </label>
           <div className="flex flex-wrap gap-2">
             <button className={primary} disabled={busy}>Save profile</button>
