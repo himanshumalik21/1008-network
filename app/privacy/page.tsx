@@ -239,6 +239,7 @@ export default function PrivacyPage() {
               We enforce strict data minimization principles under Indian law:
             </p>
             <ul className="space-y-2 pl-4 list-disc text-xs text-[#425466]">
+              <li><strong>Community Post Lifecycle (45-Day Auto-Purge):</strong> To ensure the portal surfaces only current requirements and discussions, all community posts (including pinned or official posts), comments, replies, reactions, bookmarks, post reports, and post-linked notifications are automatically hidden and permanently deleted 45 days after creation.</li>
               <li><strong>Active Partner Postings:</strong> Public opportunity listings are curated with active lifecycles to eliminate stale listings.</li>
               <li><strong>Archival Schedule:</strong> Talent and investor registration profiles that remain inactive without active matchmaking engagements are archived and permanently purged within 12 months.</li>
               <li><strong>Right to Immediate Erasure:</strong> Any user may request immediate erasure of their submitted profile at any time by emailing <code>join@1008.network</code>.</li>

@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { sendCommunityAccountEmail } from "../email";
 import { database, transaction } from "./db";
 import { CommunityError, idField, unseal } from "./security";
-import type { NotificationItem, Page } from "./shared";
+import { activePostCutoff, type NotificationItem, type Page } from "./shared";
 
 export type NotificationType =
   | "POST_COMMENT"
@@ -85,10 +85,12 @@ export async function createNotification(tx: Prisma.TransactionClient, input: No
 
 export async function readNotifications(accountId: string, unreadOnly: boolean, cursor: string | null): Promise<Page<NotificationItem>> {
   const size = 24;
+  const cutoff = activePostCutoff();
   const rows = await database().communityNotification.findMany({
     where: {
       accountId,
       ...(unreadOnly && { readAt: null }),
+      OR: [{ postId: null }, { post: { createdAt: { gte: cutoff }, deletedAt: null } }],
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: size + 1,

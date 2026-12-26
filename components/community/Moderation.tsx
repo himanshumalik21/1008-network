@@ -104,8 +104,9 @@ export function Moderation({ isAdmin }: { isAdmin: boolean }) {
           <div>
             <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
               <Shield size={22} aria-hidden="true" className={styles.accent} /> Moderation & Admin
+              <span className={styles.badge}>45-day auto-purge active</span>
             </h1>
-            <p className={`mt-1 text-sm ${styles.muted}`}>Server-verified moderation queue, post pinning, member access control, and audit logs.</p>
+            <p className={`mt-1 text-sm ${styles.muted}`}>Server-verified moderation queue, post pinning, member access control, and audit logs. Posts older than 45 days are automatically purged daily.</p>
           </div>
           <button type="button" className={styles.buttonSecondary} disabled={busy} onClick={() => void importStarterPosts()}>
             Sync starter discussions

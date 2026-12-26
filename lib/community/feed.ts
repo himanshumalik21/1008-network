@@ -10,7 +10,7 @@ import {
 import { recentPostSource } from "./recent-posts";
 import { websiteAuthorId } from "./website-posts";
 import {
-  isIntent, isPillar, isReaction, isVisibility, parseHashtags, postLimits, splitPostText,
+  activePostCutoff, isIntent, isPillar, isReaction, isVisibility, parseHashtags, POST_RETENTION_DAYS, postLimits, splitPostText,
   type Comment, type Page, type Post, type PostIntent, type PostVisibility,
 } from "./shared";
 
@@ -78,7 +78,7 @@ async function recordStrike(tx: Prisma.TransactionClient, accountId: string) {
 
 export async function visiblePost(tx: Prisma.TransactionClient, id: string, viewerId?: string | null) {
   const post = await tx.communityPost.findFirst({
-    where: { id, hiddenAt: null, deletedAt: null },
+    where: { id, hiddenAt: null, deletedAt: null, createdAt: { gte: activePostCutoff() } },
     select: { id: true, authorId: true, visibility: true, title: true, titleCipher: true },
   });
   if (!post) throw new CommunityError(404, "That post is unavailable.");
@@ -140,9 +140,11 @@ export async function readFeed(options: {
     await transaction(tx => limit(tx, "post-search", viewer?.id ?? options.ip ?? "shared", 30, minute));
   }
 
+  const cutoff = activePostCutoff();
   const where: Prisma.CommunityPostWhereInput = {
     hiddenAt: null,
     deletedAt: null,
+    createdAt: { gte: cutoff },
     ...(pillar && { pillar }),
     ...(intent && { intent }),
     ...(location && { location: { contains: location, mode: "insensitive" } }),
@@ -219,7 +221,7 @@ export async function readFeed(options: {
       : Promise.resolve([]),
     options.includeTrendingTags && !options.cursor && view === "home"
       ? db.communityPost.findMany({
-          where: { hiddenAt: null, deletedAt: null, ...(!viewer && { visibility: "PUBLIC" }) },
+          where: { hiddenAt: null, deletedAt: null, createdAt: { gte: cutoff }, ...(!viewer && { visibility: "PUBLIC" }) },
           orderBy: { createdAt: "desc" },
           take: 80,
           select: { hashtags: true },
@@ -303,7 +305,7 @@ export async function readSinglePost(
   const db = database();
 
   const post = await withDbRetry(() => db.communityPost.findFirst({
-    where: { id: postId, hiddenAt: null, deletedAt: null },
+    where: { id: postId, hiddenAt: null, deletedAt: null, createdAt: { gte: activePostCutoff() } },
     select: {
       id: true,
       authorId: true,
@@ -390,7 +392,7 @@ export async function readComments(
   const db = database();
 
   const post = await withDbRetry(() => db.communityPost.findFirst({
-    where: { id: postId, hiddenAt: null, deletedAt: null },
+    where: { id: postId, hiddenAt: null, deletedAt: null, createdAt: { gte: activePostCutoff() } },
     select: { id: true, visibility: true },
   }));
   if (!post) throw new CommunityError(404, "That post is unavailable.");
@@ -585,7 +587,7 @@ export async function editPost(token: string | undefined, rawId: unknown, input:
   await transaction(async tx => {
     const editor = await activeMember(tx, token);
     const post = await tx.communityPost.findFirst({
-      where: { id, hiddenAt: null, deletedAt: null },
+      where: { id, hiddenAt: null, deletedAt: null, createdAt: { gte: activePostCutoff() } },
       select: { id: true, authorId: true, hashtags: true },
     });
     if (!post) throw new CommunityError(404, "That post is unavailable.");
@@ -743,7 +745,7 @@ export async function editComment(token: string | undefined, rawCommentId: unkno
   await transaction(async tx => {
     const actor = await activeMember(tx, token);
     const comment = await tx.communityComment.findFirst({
-      where: { id, hiddenAt: null, deletedAt: null },
+      where: { id, hiddenAt: null, deletedAt: null, post: { hiddenAt: null, deletedAt: null, createdAt: { gte: activePostCutoff() } } },
       select: { id: true, authorId: true },
     });
     if (!comment) throw new CommunityError(404, "That comment is unavailable.");
@@ -766,7 +768,7 @@ export async function deleteComment(token: string | undefined, rawCommentId: unk
   await transaction(async tx => {
     const actor = await activeMember(tx, token);
     const comment = await tx.communityComment.findFirst({
-      where: { id, deletedAt: null },
+      where: { id, deletedAt: null, post: { deletedAt: null, createdAt: { gte: activePostCutoff() } } },
       select: { id: true, authorId: true },
     });
     if (!comment) throw new CommunityError(404, "That comment is already deleted.");
@@ -784,7 +786,7 @@ export async function toggleCommentReaction(token: string | undefined, rawCommen
     const account = await activeMember(tx, token);
     await limit(tx, "comment-reaction", account.id, 40, minute);
     const comment = await tx.communityComment.findFirst({
-      where: { id: commentId, hiddenAt: null, deletedAt: null },
+      where: { id: commentId, hiddenAt: null, deletedAt: null, post: { hiddenAt: null, deletedAt: null, createdAt: { gte: activePostCutoff() } } },
       select: { id: true },
     });
     if (!comment) throw new CommunityError(404, "That comment is unavailable.");
@@ -851,4 +853,47 @@ export async function toggleBookmark(token: string | undefined, rawId: unknown) 
     await tx.communityBookmark.create({ data: key });
     return { bookmarked: true };
   });
+}
+
+/**
+ * Permanently deletes all community posts older than POST_RETENTION_DAYS (45d) in bounded batches.
+ * Attached comments, replies, reactions, bookmarks, reports, and post notifications cascade in Postgres.
+ */
+export async function purgeExpiredCommunityPosts(batchSize = 500): Promise<{ deletedPosts: number; cutoffIso: string }> {
+  const cutoff = activePostCutoff();
+  const db = database();
+  const safeBatchSize = Math.min(Math.max(Math.trunc(batchSize), 50), 1000);
+  let deletedPosts = 0;
+
+  while (true) {
+    const batch = await withDbRetry(() => db.communityPost.findMany({
+      where: { createdAt: { lt: cutoff } },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: safeBatchSize,
+      select: { id: true },
+    }));
+    if (batch.length === 0) break;
+
+    const ids = batch.map(row => row.id);
+    const res = await withDbRetry(() => db.communityPost.deleteMany({
+      where: { id: { in: ids } },
+    }));
+    deletedPosts += res.count;
+    if (batch.length < safeBatchSize) break;
+  }
+
+  if (deletedPosts > 0) {
+    invalidatePublicFeedCache();
+    await withDbRetry(() => db.communityAuditLog.create({
+      data: {
+        actorId: null,
+        action: "RETENTION_PURGE",
+        targetType: "system",
+        targetId: `${POST_RETENTION_DAYS}d-policy`,
+        details: `Deleted ${deletedPosts} post(s) created before ${cutoff.toISOString()}.`,
+      },
+    })).catch(() => {});
+  }
+
+  return { deletedPosts, cutoffIso: cutoff.toISOString() };
 }

@@ -419,6 +419,7 @@ model CommunityPost {
   @@index([visibility, hiddenAt, deletedAt, activityAt, id])
   @@index([authorId, fingerprint, createdAt])
   @@index([authorId, createdAt])
+  @@index([createdAt, id])
 }
 
 model CommunityComment {

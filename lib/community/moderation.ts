@@ -4,7 +4,7 @@ import { invalidatePublicFeedCache, visiblePost } from "./feed";
 import { createNotification } from "./notifications";
 import { CommunityError, hasSecretKey, idField, unseal } from "./security";
 import {
-  isMemberRole, reportReasons,
+  activePostCutoff, isMemberRole, reportReasons,
   type AdminStats, type AuditEntry, type ModPost, type ModUser, type Page, type Report,
 } from "./shared";
 
@@ -51,7 +51,7 @@ export async function readReports(token?: string, cursor: string | null = null):
   await requireModerator(token);
   const size = 24;
   const rows = await withDbRetry(() => database().communityReport.findMany({
-    where: { resolvedAt: null },
+    where: { resolvedAt: null, post: { createdAt: { gte: activePostCutoff() }, deletedAt: null } },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     take: size + 1,
     ...(cursor ? { cursor: { id: idField(cursor) }, skip: 1 } : {}),
@@ -144,12 +144,13 @@ export async function readAdminStats(token?: string): Promise<AdminStats> {
   await requireModerator(token);
   const db = database();
   const now = new Date();
+  const cutoff = activePostCutoff(now.getTime());
   const [members, publicPosts, membersOnlyPosts, comments, openReports, suspendedUsers] = await Promise.all([
     db.communityAccount.count({ where: { bannedAt: null, deactivatedAt: null } }),
-    db.communityPost.count({ where: { visibility: "PUBLIC", hiddenAt: null, deletedAt: null } }),
-    db.communityPost.count({ where: { visibility: "MEMBERS_ONLY", hiddenAt: null, deletedAt: null } }),
-    db.communityComment.count({ where: { hiddenAt: null, deletedAt: null } }),
-    db.communityReport.count({ where: { resolvedAt: null } }),
+    db.communityPost.count({ where: { visibility: "PUBLIC", hiddenAt: null, deletedAt: null, createdAt: { gte: cutoff } } }),
+    db.communityPost.count({ where: { visibility: "MEMBERS_ONLY", hiddenAt: null, deletedAt: null, createdAt: { gte: cutoff } } }),
+    db.communityComment.count({ where: { hiddenAt: null, deletedAt: null, post: { hiddenAt: null, deletedAt: null, createdAt: { gte: cutoff } } } }),
+    db.communityReport.count({ where: { resolvedAt: null, post: { deletedAt: null, createdAt: { gte: cutoff } } } }),
     db.communityAccount.count({ where: { OR: [{ bannedAt: { not: null } }, { suspendedUntil: { gt: now } }] } }),
   ]);
   return { members, publicPosts, membersOnlyPosts, comments, openReports, suspendedUsers };
@@ -159,7 +160,7 @@ export async function readModPosts(token?: string, cursor: string | null = null)
   await requireModerator(token);
   const size = 25;
   const rows = await withDbRetry(() => database().communityPost.findMany({
-    where: { deletedAt: null },
+    where: { deletedAt: null, createdAt: { gte: activePostCutoff() } },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: size + 1,
     ...(cursor ? { cursor: { id: idField(cursor) }, skip: 1 } : {}),
@@ -193,7 +194,7 @@ export async function modUpdatePost(token: string | undefined, rawPostId: unknow
   }
   await transaction(async tx => {
     const moderator = await requireModerator(token);
-    const post = await tx.communityPost.findFirst({ where: { id: postId, deletedAt: null }, select: { id: true, authorId: true } });
+    const post = await tx.communityPost.findFirst({ where: { id: postId, deletedAt: null, createdAt: { gte: activePostCutoff() } }, select: { id: true, authorId: true } });
     if (!post) throw new CommunityError(404, "Post not found.");
     const now = new Date();
     const data =
@@ -224,7 +225,7 @@ export async function readModUsers(token?: string, query?: string | null, cursor
     take: size + 1,
     ...(cursor ? { cursor: { id: idField(cursor) }, skip: 1 } : {}),
     include: {
-      _count: { select: { posts: { where: { deletedAt: null } } } },
+      _count: { select: { posts: { where: { deletedAt: null, createdAt: { gte: activePostCutoff() } } } } },
     },
   }));
   const slice = rows.slice(0, size);

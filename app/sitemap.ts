@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { activePostCutoff } from "@/lib/community/shared";
 import { getDb } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (db) {
     try {
       const publicPosts = await db.communityPost.findMany({
-        where: { visibility: "PUBLIC", hiddenAt: null, deletedAt: null },
+        where: { visibility: "PUBLIC", hiddenAt: null, deletedAt: null, createdAt: { gte: activePostCutoff() } },
         orderBy: [{ createdAt: "desc" }],
         take: 200,
         select: { id: true, activityAt: true },

@@ -398,7 +398,7 @@ export function SettingsView({ initialViewer }: { initialViewer: Viewer | null }
 
                     <div className="rounded-2xl border p-4">
                       <h2 className="text-base font-bold">Export your personal data</h2>
-                      <p className={`mt-1 text-sm ${styles.muted}`}>Download a JSON archive of your profile, published posts, comments, and bookmarks.</p>
+                      <p className={`mt-1 text-sm ${styles.muted}`}>Download a JSON archive of your profile and active posts, comments, and bookmarks from the past 45 days (older posts are permanently purged).</p>
                       <button type="button" className={`${styles.buttonSecondary} mt-3`} disabled={busy} onClick={() => void exportData()}>
                         <Download size={15} aria-hidden="true" /> Export my data (JSON)
                       </button>

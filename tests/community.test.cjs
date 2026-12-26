@@ -120,3 +120,10 @@ test("requestAddress resolves trusted Vercel headers cleanly", () => {
     else process.env.VERCEL = prevVercel;
   }
 });
+
+test("45-day post retention cutoff computes exact boundary", () => {
+  assert.equal(shared.POST_RETENTION_DAYS, 45);
+  const now = Date.UTC(2026, 11, 26, 12, 0, 0);
+  const cutoff = shared.activePostCutoff(now);
+  assert.equal(now - cutoff.getTime(), 45 * 86_400_000);
+});

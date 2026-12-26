@@ -26,6 +26,12 @@ export type MemberRole = typeof roles[number];
 export const isMemberRole = (value: unknown): value is MemberRole => roles.some((item) => item === value);
 
 export const postLimits = { titleMin: 8, titleMax: 120, bodyMin: 20, bodyMax: 3_000, tagCount: 5, tagMax: 24 } as const;
+export const POST_RETENTION_DAYS = 45;
+export const POST_RETENTION_MS = POST_RETENTION_DAYS * 86_400_000;
+
+export function activePostCutoff(now = Date.now()) {
+  return new Date(now - POST_RETENTION_MS);
+}
 
 const hashtag = new RegExp(`^[a-z0-9_]{1,${postLimits.tagMax}}$`, "i");
 

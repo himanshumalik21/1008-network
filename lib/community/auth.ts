@@ -11,7 +11,7 @@ import {
 } from "./security";
 import { hashPassword, passwordInput, verifyPassword } from "./password";
 import {
-  isMemberRole, profileCompletionPercent, type MemberCard, type MemberRole, type Page,
+  activePostCutoff, isMemberRole, profileCompletionPercent, type MemberCard, type MemberRole, type Page,
   type PublicProfile, type SessionItem, type Viewer,
 } from "./shared";
 
@@ -277,7 +277,11 @@ export async function viewerForAccount(account: CommunityAccount | null, tx?: Pr
   if (!account) return null;
   const db = tx ?? database();
   const unread = await db.communityNotification.count({
-    where: { accountId: account.id, readAt: null },
+    where: {
+      accountId: account.id,
+      readAt: null,
+      OR: [{ postId: null }, { post: { createdAt: { gte: activePostCutoff() }, deletedAt: null } }],
+    },
   });
   return publicViewer(account, unread);
 }
@@ -584,19 +588,20 @@ export async function deleteAccount(token: string | undefined, currentPasswordRa
 export async function exportMyData(token: string | undefined) {
   const account = await memberFor(token);
   const db = database();
+  const cutoff = activePostCutoff();
   const [posts, comments, bookmarks] = await Promise.all([
     db.communityPost.findMany({
-      where: { authorId: account.id, deletedAt: null },
+      where: { authorId: account.id, deletedAt: null, createdAt: { gte: cutoff } },
       orderBy: { createdAt: "desc" },
       select: { id: true, pillar: true, visibility: true, intent: true, title: true, body: true, hashtags: true, location: true, createdAt: true },
     }),
     db.communityComment.findMany({
-      where: { authorId: account.id, deletedAt: null },
+      where: { authorId: account.id, deletedAt: null, post: { deletedAt: null, createdAt: { gte: cutoff } } },
       orderBy: { createdAt: "desc" },
       select: { id: true, postId: true, body: true, createdAt: true },
     }),
     db.communityBookmark.findMany({
-      where: { accountId: account.id },
+      where: { accountId: account.id, post: { deletedAt: null, createdAt: { gte: cutoff } } },
       orderBy: { createdAt: "desc" },
       select: { postId: true, createdAt: true },
     }),
@@ -638,6 +643,7 @@ export async function readPublicProfile(
   if (!/^[a-z0-9_-]{3,24}$/.test(username)) return null;
 
   const db = database();
+  const cutoff = activePostCutoff();
   const account = await withDbRetry(() => db.communityAccount.findFirst({
     where: {
       OR: [
@@ -650,8 +656,8 @@ export async function readPublicProfile(
     include: {
       _count: {
         select: {
-          posts: { where: { hiddenAt: null, deletedAt: null, ...(viewer ? {} : { visibility: "PUBLIC" }) } },
-          comments: { where: { hiddenAt: null, deletedAt: null } },
+          posts: { where: { hiddenAt: null, deletedAt: null, createdAt: { gte: cutoff }, ...(viewer ? {} : { visibility: "PUBLIC" }) } },
+          comments: { where: { hiddenAt: null, deletedAt: null, post: { hiddenAt: null, deletedAt: null, createdAt: { gte: cutoff }, ...(viewer ? {} : { visibility: "PUBLIC" }) } } },
         },
       },
     },
@@ -767,7 +773,7 @@ export async function readMembersDirectory(
     ...(cursor ? { cursor: { id: idField(cursor) }, skip: 1 } : {}),
     include: {
       _count: {
-        select: { posts: { where: { hiddenAt: null, deletedAt: null, visibility: "PUBLIC" } } },
+        select: { posts: { where: { hiddenAt: null, deletedAt: null, visibility: "PUBLIC", createdAt: { gte: activePostCutoff() } } } },
       },
     },
   }));

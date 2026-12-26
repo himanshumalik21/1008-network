@@ -259,7 +259,7 @@ export function PostComposer({
               value={body} onChange={e => setBody(e.target.value)} />
           </label>
           <p className={`flex flex-wrap justify-between gap-2 text-xs tabular-nums ${styles.muted}`}>
-            <span>{isEdit ? "Editing post" : "Draft saved locally"}</span>
+            <span>{isEdit ? "Editing post" : "Draft saved locally"} · Posts stay live for 45 days before auto-removal</span>
             <span className="flex gap-3">
               <span>Title {title.length}/{postLimits.titleMax}</span>
               <span>Text {body.length}/{postLimits.bodyMax.toLocaleString("en-US")}</span>

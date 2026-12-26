@@ -280,6 +280,7 @@ export default function TermsPage() {
             <ul className="space-y-2 pl-4 list-disc text-xs text-[#425466]">
               <li><strong>Truthful Information:</strong> All submitted track records, professional experience, cap-table structures, and financial metrics are authentic, accurate, and not misleading.</li>
               <li><strong>Authority:</strong> You possess the legal capacity and authority under Indian law (or your jurisdiction of incorporation) to enter into these binding terms.</li>
+              <li><strong>Community Post Lifecycle (45-Day Auto-Purge):</strong> 1008 Network operates as a live requirements board rather than a permanent content archive. All community posts (including pinned and official threads) and their attached comments, reactions, bookmarks, and post notifications are automatically and permanently deleted 45 days after publication without recovery; members should save or export any needed records beforehand.</li>
               <li><strong>Prohibited Conduct:</strong> You shall not: (a) employ automated scrapers, bots, or data harvesting scripts; (b) submit malicious payloads, spam, or false opportunity postings; (c) poach, harass, or solicit platform users for unauthorized commercial marketing; or (d) violate applicable intellectual property rights.</li>
               <li><strong>Sanctions:</strong> Any violation of these terms will result in immediate termination of platform access, removal of active listings, and legal recourse where appropriate.</li>
             </ul>
