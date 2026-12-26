@@ -1,6 +1,5 @@
 import React from "react";
 import { cn } from "@/lib/utils";
-import { ChevronDown } from "lucide-react";
 
 export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
@@ -33,9 +32,8 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           <select
             id={selectId}
             ref={ref}
-            style={{ WebkitAppearance: "none", appearance: "none" }}
             className={cn(
-              "w-full h-11 rounded-xl bg-white border border-[#E6E8EB] pl-3.5 pr-10 py-2 text-sm leading-normal text-[#0A2540] truncate transition-colors appearance-none focus:border-[#635BFF] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#635BFF] disabled:opacity-50 shadow-xs cursor-pointer",
+              "w-full h-11 rounded-xl bg-white border border-[#E6E8EB] px-3.5 py-2 text-sm leading-normal text-[#0A2540] truncate transition-colors focus:border-[#635BFF] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#635BFF] disabled:opacity-50 shadow-xs cursor-pointer",
               leftIcon && "pl-10",
               error && "border-red-500 focus:border-red-500 focus:ring-red-500",
               className
@@ -44,7 +42,6 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           >
             {children}
           </select>
-          <ChevronDown className="absolute right-3.5 h-4 w-4 text-[#8898AA] pointer-events-none" />
         </div>
         {hint && !error && <p className="text-xs text-[#8898AA]">{hint}</p>}
         {error && <p className="text-xs text-red-500">{error}</p>}
