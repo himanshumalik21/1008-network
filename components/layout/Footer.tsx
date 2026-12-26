@@ -92,9 +92,9 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#64748B] dark:text-slate-400">
+        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#64748B] dark:text-slate-400">
           <div>© {new Date().getFullYear()} 1008 Network (1008.network). All rights reserved.</div>
-          <div className="flex items-center gap-4">
+          <div className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-4">
             <span>Delhi NCR • Operating Pan-India</span>
             <ThemeToggle size="sm" />
           </div>

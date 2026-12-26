@@ -52,7 +52,7 @@ export function DesignTemplateHome() {
     <div className="bg-[#F8FAFC] text-[#0A2540] transition-colors dark:bg-[#090D16] dark:text-slate-100">
       <section
         aria-labelledby="home-title"
-        className="relative isolate overflow-hidden border-b border-slate-200 bg-white px-4 pb-12 pt-6 transition-colors dark:border-slate-800/80 dark:bg-[#0B101B] sm:px-8 sm:pb-16 sm:pt-8 lg:pb-20"
+        className="relative isolate overflow-hidden border-b border-slate-200 bg-white px-4 pb-12 pt-5 transition-colors dark:border-slate-800/80 dark:bg-[#0B101B] sm:px-6 sm:pb-16 sm:pt-7 lg:px-8 lg:pb-20"
       >
         <div
           aria-hidden="true"
@@ -69,17 +69,17 @@ export function DesignTemplateHome() {
         </div>
 
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-12">
-          <div>
+          <div className="min-w-0">
             <h1
               id="home-title"
-              className="max-w-[17ch] text-[clamp(2.5rem,6.2vw,5rem)] font-bold leading-[1.04] tracking-[-0.055em]"
+              className="max-w-[18ch] text-[clamp(2.25rem,6vw,4.75rem)] font-bold leading-[1.06] tracking-[-0.045em]"
             >
               Turn industry expertise into{" "}
               <span className="bg-gradient-to-r from-[#4338CA] to-[#006B59] bg-clip-text text-transparent dark:from-[#818CF8] dark:to-[#2DD4BF]">
                 an operating business.
               </span>
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-700 dark:text-slate-300 sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-700 dark:text-slate-300 sm:mt-6 sm:text-lg">
               1008 Network brings together domain founders, co-founders, investors, and execution specialists in one community to discuss, connect, and build real companies.
             </p>
           </div>
@@ -88,7 +88,7 @@ export function DesignTemplateHome() {
         </div>
       </section>
 
-      <section id="pillars" aria-labelledby="pillars-heading" className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
+      <section id="pillars" aria-labelledby="pillars-heading" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="max-w-2xl">
           <h2 id="pillars-heading" className="text-2xl font-bold tracking-tight sm:text-3xl">
             Four Community Pillars
@@ -103,7 +103,7 @@ export function DesignTemplateHome() {
             <Link
               key={id}
               href={href}
-              className={`group flex min-w-0 flex-col items-start rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:border-indigo-300 hover:shadow-md dark:border-slate-800 dark:bg-[#111827] dark:hover:border-indigo-500/50 ${focusRing}`}
+              className={`group flex min-w-0 flex-col items-start rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:border-indigo-300 hover:shadow-md dark:border-slate-800 dark:bg-[#111827] dark:hover:border-indigo-500/50 sm:p-6 ${focusRing}`}
             >
               <span className={`grid h-11 w-11 place-items-center rounded-xl ${accent}`}>
                 <Icon aria-hidden="true" className="h-5 w-5" />
