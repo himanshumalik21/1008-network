@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { InfinityLoader } from "@/components/brand/InfinityLoader";
 import type { Viewer } from "@/lib/community/shared";
 import { api, ApiError, errorText, input, primary, secondary } from "./client";
 
@@ -140,7 +141,9 @@ export function AccountForm({ viewer, onChange }: { viewer: Viewer; onChange: (v
             <input className={input} placeholder="https://linkedin.com/in/..." maxLength={240} value={linkedinUrl} onChange={e => setLinkedinUrl(e.target.value)} />
           </label>
           <div className="flex flex-wrap items-center gap-2 pt-2">
-            <button type="submit" className={primary} disabled={busy}>{busy ? "Saving…" : "Save & enter community"}</button>
+            <button type="submit" className={primary} disabled={busy}>
+              {busy ? <InfinityLoader size="xs" showLabel label="Saving…" /> : "Save & enter community"}
+            </button>
             <button type="button" className={secondary} disabled={busy} onClick={() => finishSetup(true)}>Skip for now</button>
             <button type="button" className="ml-auto text-xs font-semibold text-slate-600 hover:underline" disabled={busy} onClick={() => setStep(1)}>Back</button>
           </div>

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { InfinityLoader } from "@/components/brand/InfinityLoader";
 import { Logo } from "@/components/brand/Logo";
 import type { Viewer } from "@/lib/community/shared";
 import { saveRememberedProfile } from "@/lib/community/rememberedProfile";
@@ -168,7 +169,7 @@ export function CommunityAccess({
         {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-900">{error}</p>}
         {notice && <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2.5 text-sm text-emerald-900">{notice}</p>}
         <button className={accessButton} disabled={busy}>
-          {busy ? "Working…" : mode === "signin" ? "Sign in" : !challenge ? "Email me a code" :
+          {busy ? <InfinityLoader size="xs" showLabel label="Working…" /> : mode === "signin" ? "Sign in" : !challenge ? "Email me a code" :
             mode === "signup" ? "Verify and create account" : "Save new password"}
         </button>
       </form>

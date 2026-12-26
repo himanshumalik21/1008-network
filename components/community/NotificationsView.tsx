@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { InfinityLoader } from "@/components/brand/InfinityLoader";
 import type { NotificationItem, Page, Viewer } from "@/lib/community/shared";
 import { CommunityShell } from "./CommunityShell";
 import { api, errorText } from "./client";
@@ -99,7 +100,11 @@ export function NotificationsView({ initialViewer }: { initialViewer: Viewer | n
             ) : (
               <>
                 {error && <p role="alert" className={`mb-3 text-sm ${styles.error}`}>{error}</p>}
-                {busy && !data && <p role="status" className={`text-sm ${styles.muted}`}>Loading notifications…</p>}
+                {busy && !data && (
+                  <div className={`py-2 text-sm ${styles.muted}`}>
+                    <InfinityLoader size="sm" showLabel label="Loading notifications…" />
+                  </div>
+                )}
                 {data?.items.length === 0 && <p className={`text-sm ${styles.muted}`}>{unreadOnly ? "No unread notifications." : "You have no notifications yet."}</p>}
                 <ul className="space-y-2.5">
                   {data?.items.map(n => (

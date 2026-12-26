@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { CornerDownRight, Flag, Pencil, ThumbsUp, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { InfinityLoader } from "@/components/brand/InfinityLoader";
 import { reportReasons, type Comment, type Page, type Viewer } from "@/lib/community/shared";
 import { api, errorText } from "./client";
 import { CommunityAvatar } from "./CommunityAvatar";
@@ -307,7 +308,7 @@ export function CommentThread({
           <div className="flex justify-end">
             {viewer?.username ? (
               <button className={styles.button} disabled={pending || body.trim().length < 2}>
-                {pending ? "Posting…" : "Post reply"}
+                {pending ? <InfinityLoader size="xs" showLabel label="Posting…" /> : "Post reply"}
               </button>
             ) : (
               <button type="button" className={styles.button} onClick={onRequireAuth}>
@@ -331,7 +332,11 @@ export function CommentThread({
       </div>
 
       {error && <p role="alert" className={`text-sm ${styles.error}`}>{error}</p>}
-      {loading && !thread && <p role="status" className={`text-sm ${styles.muted}`}>Loading replies…</p>}
+      {loading && !thread && (
+        <div className={`py-2 text-sm ${styles.muted}`}>
+          <InfinityLoader size="sm" showLabel label="Loading replies…" />
+        </div>
+      )}
       {!loading && thread?.items.length === 0 && <p className={`text-sm ${styles.muted}`}>No replies yet. Be the first to contribute.</p>}
 
       <div className="space-y-3">
@@ -349,7 +354,7 @@ export function CommentThread({
 
       {thread?.next && (
         <button className={styles.action} type="button" disabled={loading} onClick={() => void loadComments(sort, thread.next!)}>
-          {loading ? "Loading…" : "Load older replies"}
+          {loading ? <InfinityLoader size="xs" showLabel label="Loading…" /> : "Load older replies"}
         </button>
       )}
     </div>

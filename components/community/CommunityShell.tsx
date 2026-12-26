@@ -2,10 +2,12 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  ArrowLeft, Bell, Bookmark, FileText, House, LogIn, LogOut, Settings, Shield, Users, X,
+  Bell, Bookmark, FileText, House, LogIn, LogOut, Settings, Shield, X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { InfinityLoader } from "@/components/brand/InfinityLoader";
+import { Logo } from "@/components/brand/Logo";
 import type { Viewer } from "@/lib/community/shared";
 import { saveRememberedProfile } from "@/lib/community/rememberedProfile";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -105,24 +107,36 @@ export function CommunityShell({
 
   const username = viewer?.username;
 
+  const minimizedFooter = (
+    <footer
+      aria-label="Community footer"
+      className={`border-t pt-3 text-[11px] leading-relaxed ${styles.line} ${styles.muted}`}
+    >
+      <nav aria-label="Footer links" className="flex flex-wrap gap-x-3 gap-y-1">
+        <Link href="/#about" className="hover:underline">About</Link>
+        <Link href="/terms" className="hover:underline">Terms</Link>
+        <Link href="/privacy" className="hover:underline">Privacy</Link>
+        <Link href="/privacy#cookies" className="hover:underline">Cookies</Link>
+        <Link href="/privacy#accessibility" className="hover:underline">Accessibility</Link>
+      </nav>
+      <p className="mt-2 font-medium">© 2026 1008 Network</p>
+    </footer>
+  );
+
   return (
     <div data-community-board className={styles.shell} data-theme={resolvedTheme}>
       <div className={styles.grid}>
         <aside className={styles.side} aria-label="Community controls">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 min-[821px]:block">
-              <Link href="/community" className={styles.brand}><span>1008</span> <span>Community</span></Link>
-              <Link href="/" className={`inline-flex items-center gap-1 text-xs font-semibold hover:underline min-[821px]:mt-2 min-[821px]:flex ${styles.muted}`}>
-                <ArrowLeft size={13} aria-hidden="true" /> Back to 1008.network
+              <Link href="/community" aria-label="1008 Network Community" className="inline-flex items-baseline rounded-lg">
+                <Logo size="lg" asLink={false} className="whitespace-nowrap [&>span]:text-[25px]" />
               </Link>
             </div>
 
             <nav aria-label="Community navigation" className="mt-4 flex flex-wrap gap-1 min-[821px]:mt-6 min-[821px]:grid">
               <Link href="/community" className={styles.sideAction} aria-current={pathname === "/community" ? "page" : undefined}>
                 <House size={18} aria-hidden="true" /> Feed
-              </Link>
-              <Link href="/community/members" className={styles.sideAction} aria-current={pathname === "/community/members" ? "page" : undefined}>
-                <Users size={18} aria-hidden="true" /> Members
               </Link>
               {viewer && username ? (
                 <>
@@ -153,7 +167,7 @@ export function CommunityShell({
             </nav>
           </div>
 
-          <div className={`flex flex-wrap items-center gap-2 border-t pt-3 min-[821px]:grid min-[821px]:pt-4 ${styles.line}`}>
+          <div className={`flex flex-wrap items-center gap-3 border-t pt-3 min-[821px]:grid min-[821px]:gap-2.5 min-[821px]:pt-4 ${styles.line}`}>
             {viewer && username ? (
               <>
                 <Link href={`/community/u/${username}`} className="flex min-w-0 items-center gap-2.5 rounded-lg py-1.5 hover:opacity-85">
@@ -163,19 +177,17 @@ export function CommunityShell({
                     <p className={`truncate text-xs ${styles.muted}`}>@{username}</p>
                   </div>
                 </Link>
-                <div className="flex items-center justify-between gap-2 px-1 py-1">
-                  <span className={`text-xs font-semibold ${styles.muted}`}>Theme</span>
+                <div className="py-0.5">
                   <ThemeToggle size="sm" />
                 </div>
                 <button type="button" className={styles.sideAction} disabled={signingOut} onClick={() => void handleSignOut()}>
-                  <LogOut size={17} aria-hidden="true" /> {signingOut ? "Signing out…" : "Sign out"}
+                  {signingOut ? <InfinityLoader size="xs" showLabel label="Signing out…" /> : <><LogOut size={17} aria-hidden="true" /> Sign out</>}
                 </button>
                 {signOutError && <p role="alert" className={`text-sm ${styles.error}`}>{signOutError}</p>}
               </>
             ) : (
               <>
-                <div className="flex w-full items-center justify-between gap-2 px-1 py-1">
-                  <span className={`text-xs font-semibold ${styles.muted}`}>Theme</span>
+                <div className="py-0.5">
                   <ThemeToggle size="sm" />
                 </div>
                 <button type="button" className={`${styles.button} w-full`} onClick={() => openAuth("signup")}>
@@ -186,11 +198,17 @@ export function CommunityShell({
                 </button>
               </>
             )}
+            <div className="hidden w-full min-[821px]:block pt-1">
+              {minimizedFooter}
+            </div>
           </div>
         </aside>
 
         <div className={styles.main}>
           {children({ viewer, openAuth, setViewer, refreshViewer })}
+          <div className="px-4 pt-6 min-[821px]:hidden">
+            {minimizedFooter}
+          </div>
         </div>
       </div>
 

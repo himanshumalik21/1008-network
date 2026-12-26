@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Briefcase, MapPin, Search, Users } from "lucide-react";
 import Link from "next/link";
+import { InfinityLoader } from "@/components/brand/InfinityLoader";
 import type { MemberCard, Page, Viewer } from "@/lib/community/shared";
 import { CommunityAvatar } from "./CommunityAvatar";
 import { CommunityShell } from "./CommunityShell";
@@ -108,7 +109,7 @@ export function MembersDirectoryView({
             )}
             {next && (
               <button type="button" className={`${styles.buttonSecondary} mt-5`} disabled={busy} onClick={() => void searchMembers(undefined, next)}>
-                {busy ? "Loading…" : "Load more members"}
+                {busy ? <InfinityLoader size="xs" showLabel label="Loading…" /> : "Load more members"}
               </button>
             )}
           </section>

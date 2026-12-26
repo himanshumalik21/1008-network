@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Globe, Info, Pencil, Search, X } from "lucide-react";
+import { InfinityLoader } from "@/components/brand/InfinityLoader";
 import { isIntent, pillars, postIntents, type Page, type Pillar, type Post, type PostIntent, type Viewer } from "@/lib/community/shared";
 import { CommunityShell } from "./CommunityShell";
 import { PostCard } from "./PostCard";
@@ -322,7 +323,11 @@ export function CommunityBoard({
               </div>
             )}
 
-            {busy && <p role="status" className={`${styles.section} text-sm ${styles.muted}`}>Loading discussions…</p>}
+            {busy && (
+              <div className={`${styles.section} text-sm ${styles.muted}`}>
+                <InfinityLoader size="sm" showLabel label="Loading discussions…" />
+              </div>
+            )}
             {!busy && !error && posts.length === 0 && (
               <div className={styles.section}>
                 <p className={`text-sm ${styles.muted}`}>
@@ -348,7 +353,7 @@ export function CommunityBoard({
             {next && (
               <div className="px-4 py-4 sm:px-7">
                 <button className={styles.buttonSecondary} type="button" disabled={more} onClick={() => void loadMore()}>
-                  {more ? "Loading…" : "Load more discussions"}
+                  {more ? <InfinityLoader size="xs" showLabel label="Loading…" /> : "Load more discussions"}
                 </button>
               </div>
             )}

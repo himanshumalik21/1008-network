@@ -385,6 +385,24 @@ p {
   will-change: transform, opacity, filter;
 }
 
+.loader-zero-left {
+  animation: zeroLeftGlide 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transform-origin: 26px 33px;
+  will-change: transform, opacity, stroke;
+}
+
+.loader-zero-right {
+  animation: zeroRightGlide 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transform-origin: 74px 33px;
+  will-change: transform, opacity, stroke;
+}
+
+.loader-infinity-bloom {
+  animation: infinityPulseMorph 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transform-origin: 50px 33px;
+  will-change: transform, opacity, filter;
+}
+
 /* Reduced motion accessibility standard across all browsers */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Download, Lock, Mail, Settings as SettingsIcon, ShieldAlert, User } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { InfinityLoader } from "@/components/brand/InfinityLoader";
 import { profileCompletionPercent, type SessionItem, type Viewer } from "@/lib/community/shared";
 import { CommunityShell } from "./CommunityShell";
 import { api, errorText } from "./client";
@@ -301,7 +302,7 @@ export function SettingsView({ initialViewer }: { initialViewer: Viewer | null }
                       </label>
                     </div>
                     <button type="submit" className={`${styles.button} justify-self-start`} disabled={busy}>
-                      {busy ? "Saving…" : "Save profile"}
+                      {busy ? <InfinityLoader size="xs" showLabel label="Saving…" /> : "Save profile"}
                     </button>
                   </form>
                 )}

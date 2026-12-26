@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ChevronDown, Eye, Globe, Hash, LockKeyhole, Pencil, SlidersHorizontal, X } from "lucide-react";
+import { InfinityLoader } from "@/components/brand/InfinityLoader";
 import {
   isIntent, isPillar, isVisibility, parseHashtags, pillars, postIntents, postLimits,
   type Pillar, type Post, type PostIntent, type PostVisibility,
@@ -305,7 +306,7 @@ export function PostComposer({
         <span className={`text-xs tabular-nums ${styles.muted}`}>{hashtags.length}/{postLimits.tagCount} tags</span>
 
         <button type="submit" className={`${styles.button} ml-auto rounded-full px-5`} disabled={busy}>
-          {busy ? "Saving…" : isEdit ? "Save changes" : "Publish post"}
+          {busy ? <InfinityLoader size="xs" showLabel label="Saving…" /> : isEdit ? "Save changes" : "Publish post"}
         </button>
       </div>
       {error && <p role="alert" className={`mt-3 text-sm ${styles.error}`}>{error}</p>}

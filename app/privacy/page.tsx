@@ -330,6 +330,40 @@ export default function PrivacyPage() {
             </div>
           </section>
 
+          {/* Section 9: Cookies */}
+          <section id="cookies" className="space-y-3 border-t border-[#F1F4F8] pt-8">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-lg bg-[#635BFF]/10 text-[#635BFF] flex items-center justify-center font-mono font-bold text-xs">
+                9
+              </span>
+              <h2 className="text-lg font-bold text-[#0A2540]">
+                Cookies &amp; Browser Storage
+              </h2>
+            </div>
+            <p>
+              We keep browser cookies and local storage minimal and purpose-bound:
+            </p>
+            <ul className="space-y-2 pl-4 list-disc text-xs text-[#425466]">
+              <li><strong>Essential Session Cookie:</strong> When you sign in, an encrypted HttpOnly session cookie keeps your authenticated session active securely and protects against CSRF and tampering.</li>
+              <li><strong>Interface Preferences:</strong> Optional local browser storage saves your color theme preference (<code>system</code>, <code>light</code>, or <code>dark</code>) and, if you sign in on a personal browser, your display profile preview so you can continue cleanly or remove saved profiles at any time.</li>
+            </ul>
+          </section>
+
+          {/* Section 10: Accessibility */}
+          <section id="accessibility" className="space-y-3 border-t border-[#F1F4F8] pt-8">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-lg bg-[#635BFF]/10 text-[#635BFF] flex items-center justify-center font-mono font-bold text-xs">
+                10
+              </span>
+              <h2 className="text-lg font-bold text-[#0A2540]">
+                Accessibility Commitment
+              </h2>
+            </div>
+            <p>
+              1008 Network is designed for keyboard navigation, visible focus states, screen-reader landmarks, high-contrast Light and Dark themes, and reduced-motion preferences across desktop and mobile devices. If you encounter any accessibility barrier, write to <a href="mailto:join@1008.network" className="text-[#635BFF] font-semibold hover:underline">join@1008.network</a> and we will assist promptly.
+            </p>
+          </section>
+
         </div>
 
         {/* Footer Navigation */}

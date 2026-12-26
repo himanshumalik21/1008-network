@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Pin, Shield } from "lucide-react";
 import Link from "next/link";
+import { InfinityLoader } from "@/components/brand/InfinityLoader";
 import type { AdminStats, AuditEntry, MemberRole, ModPost, ModUser, Page, Report } from "@/lib/community/shared";
 import { api, errorText } from "./client";
 import styles from "./CommunityFeed.module.css";
@@ -146,7 +147,11 @@ export function Moderation({ isAdmin }: { isAdmin: boolean }) {
       <div className="px-4 sm:px-7 space-y-4">
         {notice && <p role="status" className={`text-sm ${styles.success}`}>{notice}</p>}
         {error && <p role="alert" className={`text-sm ${styles.error}`}>{error}</p>}
-        {busy && <p role="status" className={`text-sm ${styles.muted}`}>Loading…</p>}
+        {busy && (
+          <div className={`py-2 text-sm ${styles.muted}`}>
+            <InfinityLoader size="sm" showLabel label="Loading…" />
+          </div>
+        )}
 
         {tab === "reports" && reports && (
           <ul className="space-y-3">

@@ -34,7 +34,7 @@
   min-height: 100svh;
   margin-inline: auto;
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: 260px minmax(0, 1fr);
   align-items: start;
   background: var(--paper);
   border-inline: 1px solid var(--line);
