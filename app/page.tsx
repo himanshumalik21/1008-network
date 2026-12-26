@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
 import { DesignTemplateHome } from "@/components/home/DesignTemplateHome";
-import { readFeed } from "@/lib/community/feed";
-import { getServerToken } from "@/lib/community/server";
-
-export const dynamic = "force-dynamic";
 
 const title = "1008 Network — Founder, Operator & Investor Community in India";
 const description =
@@ -47,8 +43,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function HomePage() {
-  const token = await getServerToken();
-  const feed = await readFeed({ sort: "active", limit: 4, token }).catch(() => ({ items: [] }));
-  return <DesignTemplateHome initialPosts={feed.items} />;
+export default function HomePage() {
+  return <DesignTemplateHome />;
 }
