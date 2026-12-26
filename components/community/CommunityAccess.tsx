@@ -4,6 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import type { Viewer } from "@/lib/community/shared";
+import { saveRememberedProfile } from "@/lib/community/rememberedProfile";
 import { api, errorText, input, primary } from "./client";
 
 type Mode = "signin" | "signup" | "reset";
@@ -29,16 +30,18 @@ export function AccessLayout({ children }: { children: ReactNode }) {
 export function CommunityAccess({
   initialReset = false,
   initialMode = "signin",
+  initialEmail = "",
   embedded = false,
   onSignIn,
 }: {
   initialReset?: boolean;
   initialMode?: Mode;
+  initialEmail?: string;
   embedded?: boolean;
   onSignIn: (viewer: Viewer | null) => void;
 }) {
   const [mode, setMode] = useState<Mode>(initialReset ? "reset" : initialMode);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [challenge, setChallenge] = useState("");
   const [delivery, setDelivery] = useState<"local-log" | "email">("email");
   const [code, setCode] = useState("");
@@ -85,6 +88,12 @@ export function CommunityAccess({
     void run(async () => {
       if (mode === "signin") {
         const result = await api<{ viewer: Viewer }>({ payload: { action: "signInWithPassword", email, password } });
+        saveRememberedProfile({
+          name: result.viewer.name,
+          username: result.viewer.username,
+          headline: result.viewer.headline,
+          email,
+        });
         onSignIn(result.viewer);
         return;
       }
@@ -92,8 +101,15 @@ export function CommunityAccess({
       const { viewer } = await api<{ viewer: Viewer | null }>({
         payload: { action: "completePassword", purpose: mode, email, challenge, code, password },
       });
-      if (viewer) onSignIn(viewer);
-      else {
+      if (viewer) {
+        saveRememberedProfile({
+          name: viewer.name,
+          username: viewer.username,
+          headline: viewer.headline,
+          email,
+        });
+        onSignIn(viewer);
+      } else {
         changeMode("signin");
         setNotice("Password updated. Sign in with your new password.");
       }

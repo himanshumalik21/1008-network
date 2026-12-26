@@ -7,6 +7,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Viewer } from "@/lib/community/shared";
+import { saveRememberedProfile } from "@/lib/community/rememberedProfile";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { AccountForm } from "./AccountForm";
@@ -46,6 +47,13 @@ export function CommunityShell({
 
   useEffect(() => {
     setViewerState(initialViewer);
+    if (initialViewer && (initialViewer.username || initialViewer.name)) {
+      saveRememberedProfile({
+        name: initialViewer.name,
+        username: initialViewer.username,
+        headline: initialViewer.headline,
+      });
+    }
   }, [initialViewer]);
 
   const activeAuthMode = authModalMode ?? internalAuthMode;
@@ -53,6 +61,13 @@ export function CommunityShell({
 
   function setViewer(next: Viewer | null) {
     setViewerState(next);
+    if (next && (next.username || next.name)) {
+      saveRememberedProfile({
+        name: next.name,
+        username: next.username,
+        headline: next.headline,
+      });
+    }
     onViewerChange?.(next);
   }
 
