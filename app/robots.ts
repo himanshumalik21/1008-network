@@ -6,13 +6,6 @@ export default function robots(): MetadataRoute.Robots {
     "/community/settings",
     "/community/notifications",
     "/community/mod",
-    "/get-started",
-    "/network/join",
-    "/network/post",
-    "/network/register",
-    "/capital/join",
-    "/capital/post",
-    "/gigs/post",
   ];
   return {
     rules: [

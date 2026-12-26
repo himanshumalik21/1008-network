@@ -101,12 +101,12 @@ export function StudioSprintTimeline() {
             </Badge>
           </div>
           
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0A2540] font-sans leading-[1.12]">
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0A2540] font-sans leading-[1.12]">
             Work with 1008 Network to{" "}
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#635BFF] via-[#00A389] to-[#059669]">
               navigate your operations challenges.
             </span>
-          </h1>
+          </h2>
 
           <p className="text-[#425466] text-sm sm:text-base lg:text-[17px] leading-relaxed max-w-2xl mx-auto font-normal">
             1008 acts as your hands-on outsourced operations partner. We take ownership of your production software, supply chain, cloud ERPs, and compliance systems for shared equity upside.

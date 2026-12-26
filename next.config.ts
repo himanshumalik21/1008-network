@@ -80,19 +80,20 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...[
-        ["/get-started", "/community"],
+        ["/get-started", "/community?auth=signup"],
+        ["/studio", "/about#venture-studio"],
+        ["/build", "/about#venture-studio"],
+        ["/network", "/community?pillar=network"],
         ["/network/post", "/community?pillar=network&compose=1"],
         ["/network/join", "/community?pillar=network&compose=1"],
-        ["/network/register", "/community?pillar=network&account=1"],
+        ["/network/register", "/community?auth=signup"],
+        ["/network/opp-:slug", "/community?pillar=network"],
+        ["/capital", "/community?pillar=capital"],
         ["/capital/post", "/community?pillar=capital&compose=1"],
         ["/capital/join", "/community?pillar=capital&compose=1"],
+        ["/gigs", "/community?pillar=gigs"],
         ["/gigs/post", "/community?pillar=gigs&compose=1"],
-      ].map(([source, destination]) => ({ source, destination, permanent: false })),
-      {
-        source: "/build",
-        destination: "/studio",
-        permanent: true,
-      },
+      ].map(([source, destination]) => ({ source, destination, permanent: true })),
     ];
   },
 };

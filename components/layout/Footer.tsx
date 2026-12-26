@@ -10,11 +10,10 @@ export function Footer() {
     <footer className="bg-[#F8FAFC] border-t border-[#E2E8F0] text-[#0A2540] pt-12 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-6 gap-8 lg:gap-12 pb-10 border-b border-[#E2E8F0]">
-          {/* Brand & Mission Statement */}
           <div className="col-span-2 space-y-3">
             <Logo size="md" />
             <p className="text-sm text-[#475569] font-medium leading-relaxed max-w-sm">
-              Hands-on business building, co-founder and capital introductions, project specialists, and practical research for founders in India.
+              A public community connecting founders, operators, investors, and specialists across India to build enduring businesses.
             </p>
             <div className="pt-2 flex flex-col gap-2.5 text-xs text-[#64748B]">
               <a
@@ -61,106 +60,49 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Ecosystem / Community */}
           <div className="space-y-3">
-            <h4 className="text-xs uppercase tracking-wider text-[#0A2540] font-bold">
-              Community
-            </h4>
+            <h4 className="text-xs uppercase tracking-wider text-[#0A2540] font-bold">Community</h4>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/community" className="text-[#64748B] hover:text-[#635BFF] transition-colors">
-                  Discussion board
-                </Link>
-              </li>
-              <li>
-                <Link href="/network" className="text-[#64748B] hover:text-[#635BFF] transition-colors">
-                  Co-Founders & Talent
-                </Link>
-              </li>
-              <li>
-                <Link href="/capital" className="text-[#64748B] hover:text-[#635BFF] transition-colors">
-                  Funding & Investors
-                </Link>
-              </li>
-              <li>
-                <Link href="/studio" className="text-[#64748B] hover:text-[#635BFF] transition-colors">
-                  Outsource Operations
-                </Link>
-              </li>
-              <li>
-                <Link href="/gigs" className="text-[#64748B] hover:text-[#635BFF] transition-colors">
-                  Gigs & Sprints
-                </Link>
-              </li>
+              <li><Link href="/community" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Discussion feed</Link></li>
+              <li><Link href="/community?pillar=network" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Co-Founders & Talent</Link></li>
+              <li><Link href="/community?pillar=capital" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Funding & Investors</Link></li>
+              <li><Link href="/community?pillar=studio" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Outsource Operations</Link></li>
+              <li><Link href="/community?pillar=gigs" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Gigs & Sprints</Link></li>
+              <li><Link href="/community/members" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Member directory</Link></li>
             </ul>
           </div>
 
-          {/* Learn */}
           <div className="space-y-3">
-            <h4 className="text-xs uppercase tracking-wider text-[#0A2540] font-bold">
-              Learn
-            </h4>
+            <h4 className="text-xs uppercase tracking-wider text-[#0A2540] font-bold">Learn</h4>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/knowledge" className="text-[#64748B] hover:text-[#635BFF] transition-colors">
-                  Playbook
-                </Link>
-              </li>
+              <li><Link href="/knowledge" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Founder Playbooks</Link></li>
+              <li><Link href="/network/find-a-co-founder-india" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Co-Founder Guide</Link></li>
+              <li><Link href="/network/startup-jobs-india" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Founding Roles</Link></li>
             </ul>
           </div>
 
-          {/* Company */}
           <div className="space-y-3">
-            <h4 className="text-xs uppercase tracking-wider text-[#0A2540] font-bold">
-              Company
-            </h4>
+            <h4 className="text-xs uppercase tracking-wider text-[#0A2540] font-bold">Company</h4>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/about" className="text-[#64748B] hover:text-[#635BFF] transition-colors">
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-[#64748B] hover:text-[#635BFF] transition-colors">
-                  Contact
-                </Link>
-              </li>
+              <li><Link href="/about" className="text-[#64748B] hover:text-[#635BFF] transition-colors">About 1008 Network</Link></li>
+              <li><Link href="/about#venture-studio" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Venture Studio</Link></li>
+              <li><Link href="/contact" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Contact</Link></li>
             </ul>
           </div>
 
-          {/* Legal */}
           <div className="space-y-3">
-            <h4 className="text-xs uppercase tracking-wider text-[#0A2540] font-bold">
-              Legal
-            </h4>
+            <h4 className="text-xs uppercase tracking-wider text-[#0A2540] font-bold">Legal</h4>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/privacy" className="text-[#64748B] hover:text-[#635BFF] transition-colors">
-                  Privacy
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="text-[#64748B] hover:text-[#635BFF] transition-colors">
-                  Terms
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms#regulatory-disclaimer" className="text-[#64748B] hover:text-[#635BFF] transition-colors">
-                  Disclaimer
-                </Link>
-              </li>
+              <li><Link href="/privacy" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Privacy</Link></li>
+              <li><Link href="/terms" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Terms</Link></li>
+              <li><Link href="/terms#regulatory-disclaimer" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Disclaimer</Link></li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748B]">
-          <div>
-            © {new Date().getFullYear()} 1008 Network (1008.network). All rights reserved.
-          </div>
-          <div className="flex items-center gap-4">
-            <span>Delhi NCR • Operating Pan-India</span>
-          </div>
+          <div>© {new Date().getFullYear()} 1008 Network (1008.network). All rights reserved.</div>
+          <div>Delhi NCR • Operating Pan-India</div>
         </div>
       </div>
     </footer>
