@@ -30,11 +30,11 @@
 }
 
 .grid {
-  width: min(100%, 1112px);
+  width: min(100%, 1160px);
   min-height: 100svh;
   margin-inline: auto;
   display: grid;
-  grid-template-columns: 238px minmax(0, 1fr);
+  grid-template-columns: 248px minmax(0, 1fr);
   align-items: start;
   background: var(--paper);
   border-inline: 1px solid var(--line);
@@ -47,8 +47,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 24px;
-  padding: 32px 20px 24px;
+  gap: 20px;
+  padding: 28px 18px 22px;
   border-inline-end: 1px solid var(--line);
 }
 
@@ -67,7 +67,7 @@
 
 .brand span:first-child { color: var(--accent); }
 
-.sideAction, .action, .button, .filter, .tagLink {
+.sideAction, .action, .button, .buttonSecondary, .filter, .tagLink {
   display: inline-flex;
   align-items: center;
   gap: .5rem;
@@ -76,24 +76,31 @@
   padding: .5rem .75rem;
   font-weight: 650;
   text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.sideAction { color: var(--ink); width: 100%; }
+.sideAction { color: var(--ink); width: 100%; font-size: .925rem; }
 .action { color: var(--muted); font-size: .8125rem; }
-.button { justify-content: center; color: white; background: #4932bb; }
+.button { justify-content: center; color: #fff; background: #4932bb; font-size: .875rem; }
 .button:hover:not(:disabled) { background: #3a269b; }
+.buttonSecondary { justify-content: center; color: var(--ink); border: 1px solid var(--line); background: var(--paper); font-size: .875rem; }
+.buttonSecondary:hover:not(:disabled) { background: var(--surface); }
 .filter { flex: 0 0 auto; color: var(--muted); font-size: .875rem; }
-.tagLink { color: var(--accent); background: var(--accent-soft); min-height: 44px; font-size: .8125rem; }
+.tagLink { color: var(--accent); background: var(--accent-soft); min-height: 36px; padding: .35rem .65rem; font-size: .8125rem; }
 .sideAction:hover:not(:disabled), .action:hover:not(:disabled), .filter:hover:not(:disabled) { background: var(--surface); }
-.sideAction[aria-pressed="true"], .action[aria-pressed="true"], .filter[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+.sideAction[aria-current="page"], .sideAction[aria-pressed="true"], .action[aria-pressed="true"], .filter[aria-pressed="true"], .filter[aria-selected="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
 .shell button:disabled { cursor: not-allowed; opacity: .55; }
 
 .shell :is(a, button, input, textarea, select):focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-.section { border-bottom: 1px solid var(--line); padding: 24px 32px; }
+.section { border-bottom: 1px solid var(--line); padding: 22px 28px; }
 .line { border-color: var(--line); }
 .muted { color: var(--muted); }
 .accent { color: var(--accent); }
@@ -110,18 +117,49 @@
   color: var(--ink);
   font-weight: 450;
 }
+.fieldIcon {
+  padding-inline-start: 2.35rem;
+}
 .field::placeholder { color: var(--muted); }
 .composer { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
 
 .pillar {
   display: inline-flex;
   align-items: center;
-  border-radius: 5px;
-  padding: .25rem .5rem;
+  border-radius: 6px;
+  padding: .2rem .55rem;
   color: var(--accent);
   background: var(--accent-soft);
-  font-size: .6875rem;
+  font-size: .725rem;
   font-weight: 700;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  padding: .18rem .5rem;
+  font-size: .725rem;
+  font-weight: 600;
+}
+
+.navBadge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 6px;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .avatar {
@@ -145,18 +183,41 @@
 .shell[data-theme="dark"] .avatar[data-tone="3"] { background: #293e58; }
 .avatar[data-official] { font-size: .7rem; font-weight: 850; }
 
-@media (max-width: 760px) {
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 18, 36, 0.58);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+}
+
+.modalCard {
+  position: relative;
+  width: min(100%, 460px);
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: #0A2540;
+  padding: 28px;
+  box-shadow: 0 24px 70px -24px rgba(15, 23, 42, 0.45);
+}
+
+@media (max-width: 820px) {
   .grid { display: block; border-inline: 0; }
-  .side { position: static; min-height: auto; padding: 14px 16px; gap: 8px; border-inline-end: 0; border-bottom: 1px solid var(--line); }
+  .side { position: static; min-height: auto; padding: 14px 16px; gap: 10px; border-inline-end: 0; border-bottom: 1px solid var(--line); }
   .sideAction { width: auto; }
-  .section { padding: 20px 16px; }
+  .section { padding: 18px 16px; }
   .composer { padding: 12px; }
 }
 
 .composeTrigger {
   display: flex;
   width: 100%;
-  min-height: 64px;
+  min-height: 60px;
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
@@ -165,6 +226,7 @@
   color: var(--muted);
   background: var(--surface);
   text-align: left;
+  cursor: pointer;
 }
 .composeTrigger span:nth-child(2) { flex: 1; font-weight: 650; }
 .composeTrigger svg { color: var(--accent); flex-shrink: 0; }
@@ -202,19 +264,19 @@
 .topicSelect {
   appearance: none;
   max-width: min(100%, 230px);
-  height: 44px;
+  height: 40px;
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0 32px 0 12px;
   background: var(--surface);
   color: var(--ink);
-  font-size: .875rem;
+  font-size: .85rem;
   font-weight: 650;
 }
 
 .tagField {
   display: flex;
-  min-height: 44px;
+  min-height: 42px;
   min-width: 0;
   align-items: center;
   gap: 6px;
@@ -223,5 +285,5 @@
   color: var(--muted);
   padding-inline: 10px;
 }
-.tagField input { width: 7.5rem; min-height: 40px; background: transparent; color: var(--ink); font-size: .875rem; }
+.tagField input { width: 8rem; min-height: 38px; background: transparent; color: var(--ink); font-size: .875rem; }
 .tagField input:focus-visible { border-radius: 5px; }

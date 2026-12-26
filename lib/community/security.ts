@@ -11,6 +11,10 @@ export class CommunityError extends Error {
 
 let keys: { encryption: Buffer; index: Buffer } | undefined;
 
+export function hasSecretKey() {
+  return /^[a-f0-9]{64}$/i.test(process.env.COMMUNITY_SECRET ?? "");
+}
+
 function secretKeys() {
   if (keys) return keys;
   const secret = process.env.COMMUNITY_SECRET ?? "";
@@ -64,6 +68,62 @@ export function textField(value: unknown, min: number, max: number, label: strin
   return cleaned;
 }
 
+export function optionalTextField(value: unknown, max: number, label: string, multiline = false): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string") throw new CommunityError(400, `Invalid ${label.toLowerCase()}.`);
+  const cleaned = value.normalize("NFKC").replace(/\r\n?/g, "\n").trim();
+  if (!cleaned) return null;
+  const invalid = /[\x00-\x08\x0b-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(cleaned);
+  if (invalid || (!multiline && /[\n\t]/.test(cleaned)) || cleaned.length > max) {
+    throw new CommunityError(400, `${label} must be at most ${max} characters.`);
+  }
+  return cleaned;
+}
+
+export function cleanOptionalUrl(value: unknown, label: string): string | null {
+  const raw = optionalTextField(value, 240, label);
+  if (!raw) return null;
+  const candidate = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  let parsed: URL;
+  try {
+    parsed = new URL(candidate);
+  } catch {
+    throw new CommunityError(400, `Enter a valid ${label} URL.`);
+  }
+  if ((parsed.protocol !== "https:" && parsed.protocol !== "http:") || !parsed.hostname.includes(".")) {
+    throw new CommunityError(400, `Enter a valid ${label} URL.`);
+  }
+  return parsed.toString();
+}
+
+export function parseTagList(value: unknown, maxCount = 8, maxLen = 36, label = "Items"): string[] {
+  if (value === undefined || value === null) return [];
+  const rawItems = Array.isArray(value)
+    ? value.map(v => (typeof v === "string" ? v : ""))
+    : typeof value === "string"
+      ? value.split(/[\n,]+/)
+      : null;
+  if (!rawItems) throw new CommunityError(400, `Invalid ${label.toLowerCase()}.`);
+  const seen = new Set<string>();
+  const cleaned: string[] = [];
+  for (const item of rawItems) {
+    const val = item.normalize("NFKC").trim().replace(/\s+/g, " ");
+    if (!val) continue;
+    if (/[\x00-\x1f\x7f]/.test(val) || val.length > maxLen) {
+      throw new CommunityError(400, `Each item in ${label} must be at most ${maxLen} characters.`);
+    }
+    const key = val.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      cleaned.push(val);
+    }
+    if (cleaned.length > maxCount) {
+      throw new CommunityError(400, `Select up to ${maxCount} items for ${label}.`);
+    }
+  }
+  return cleaned;
+}
+
 export function idField(value: unknown) {
   if (typeof value !== "string" || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)) {
     throw new CommunityError(400, "Invalid request identifier.");
@@ -113,15 +173,28 @@ export function contentFingerprint(text: string) {
   return digest("content", text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim());
 }
 
-export function moderationReason(text: string) {
+export function extractMentions(text: string): string[] {
+  const matches = text.match(/(?:^|\s)@([a-z][a-z0-9_]{2,23})\b/gi) ?? [];
+  return [...new Set(matches.map(m => m.trim().slice(1).toLowerCase()))].slice(0, 5);
+}
+
+export function moderationCheck(text: string): { reason: string; strike: boolean } | null {
   const normalized = text.toLowerCase().replace(/[\u200b-\u200f\ufeff]/g, "");
-  if (!/[\p{L}\p{N}]/u.test(normalized)) return "Use words to describe what you want to discuss.";
-  if (/(?:https?:\s*\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|in|io|ai|ly|me|xyz)(?:\b|\/))/i.test(normalized)) {
-    return "External links are blocked. Remove the link and try again.";
+  if (!/[\p{L}\p{N}]/u.test(normalized)) {
+    return { reason: "Use words to describe what you want to discuss.", strike: false };
   }
-  if (/(.)\1{11,}/u.test(normalized) ||
-      /\b(?:guaranteed returns?|double your money|send (?:me|us) your (?:password|otp)|pay (?:a |the )?registration fee to apply|casino bonus)\b/i.test(normalized)) {
-    return "This text looks like spam or unsafe promotion. Revise it before posting.";
+  if (/\b(?:https?:\/\/)?(?:bit\.ly|tinyurl\.com|t\.co|goo\.gl|rb\.gy|is\.gd|cutt\.ly)\/\S+/i.test(normalized)) {
+    return { reason: "Shortened links (such as bit.ly or tinyurl) are not permitted. Use the full direct URL instead.", strike: false };
+  }
+  if (/(.)\1{14,}/u.test(normalized)) {
+    return { reason: "This text looks like repetitive spam. Revise it before posting.", strike: true };
+  }
+  if (/\b(?:guaranteed returns?|double your money|send (?:me|us) your (?:password|otp)|pay (?:a |the )?registration fee to apply|casino bonus|telegram signal group|crypto airdrop)\b/i.test(normalized)) {
+    return { reason: "This content violates community safety guidelines.", strike: true };
   }
   return null;
+}
+
+export function moderationReason(text: string) {
+  return moderationCheck(text)?.reason ?? null;
 }

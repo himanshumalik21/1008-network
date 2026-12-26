@@ -1,0 +1,53 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
+
+process.env.COMMUNITY_SECRET = crypto.randomBytes(32).toString("hex");
+process.env.COMMUNITY_ORIGIN = "https://www.1008.network";
+
+const shared = require("../.tmp-test/shared.js");
+const security = require("../.tmp-test/security.js");
+const password = require("../.tmp-test/password.js");
+
+test("password validation & scrypt hashing work cleanly", async () => {
+  assert.throws(() => password.passwordInput("short9chr", true, "a@b.com"), /10–256/);
+  assert.throws(() => password.passwordInput("password1234", true, "a@b.com"), /10–256/);
+  assert.throws(() => password.passwordInput("founder@1008.in", true, "founder@1008.in"), /10–256/);
+
+  const valid = password.passwordInput("strong-founder-pass", true, "founder@1008.in");
+  const hash = await password.hashPassword(valid);
+  assert.equal(await password.verifyPassword(valid, hash), true);
+  assert.equal(await password.verifyPassword("wrong-password-123", hash), false);
+});
+
+test("AES-GCM seal and unseal verify context and detect tampering", () => {
+  const sealed = security.seal("Secret founder note", "post:123:body");
+  assert.equal(security.unseal(sealed, "post:123:body"), "Secret founder note");
+  assert.throws(() => security.unseal(sealed, "post:999:body"));
+  const tampered = sealed.slice(0, -4) + "AAAA";
+  assert.throws(() => security.unseal(tampered, "post:123:body"));
+});
+
+test("moderation allows legitimate business links and avoids unfair strikes", () => {
+  assert.equal(security.moderationCheck("Check out our SaaS tool at https://example.in and our AI demo."), null);
+  assert.equal(security.moderationCheck("Mentioning Perplexity.ai or Node.js in technical hiring."), null);
+
+  const shortener = security.moderationCheck("Apply here bit.ly/my-link right now");
+  assert.ok(shortener);
+  assert.equal(shortener.strike, false);
+
+  const scam = security.moderationCheck("Guaranteed returns 10x crypto airdrop join now");
+  assert.ok(scam);
+  assert.equal(scam.strike, true);
+});
+
+test("mentions, hashtags, URLs, and profile completion helpers", () => {
+  assert.deepEqual(security.extractMentions("Thanks @founder_one and @cto2 for helping @founder_one"), ["founder_one", "cto2"]);
+  assert.deepEqual(shared.parseHashtags("#SaaS fintech, GTM"), ["saas", "fintech", "gtm"]);
+  assert.equal(security.cleanOptionalUrl("linkedin.com/in/test", "LinkedIn"), "https://linkedin.com/in/test");
+  assert.throws(() => security.cleanOptionalUrl("javascript:alert(1)", "Website"));
+  assert.equal(shared.profileCompletionPercent({ name: "Test", username: "test_1", skills: ["GTM"] }), 38);
+  assert.equal(shared.isMemberRole("ADMIN"), true);
+  assert.equal(shared.isIntent("SEEKING"), true);
+  assert.equal(shared.isVisibility("MEMBERS_ONLY"), true);
+});

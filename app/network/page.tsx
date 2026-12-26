@@ -9,6 +9,7 @@ import { networkFaqs } from "@/data/faqs";
 import { HowWeWorkSection } from "@/components/network/HowWeWorkSection";
 import { BusinessRequirementsCarousel } from "@/components/network/BusinessRequirementsCarousel";
 import { TalentArchetypesCarousel } from "@/components/network/TalentArchetypesCarousel";
+import { PillarDiscussions } from "@/components/community/PillarDiscussions";
 import {
   Users,
   ArrowRight,
@@ -250,6 +251,8 @@ export default function NetworkPage() {
           </div>
         </div>
       </section>
+
+      <PillarDiscussions pillar="network" />
     </div>
   );
 }

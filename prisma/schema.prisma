@@ -304,26 +304,62 @@ model GetStartedSubmission {
 }
 
 model CommunityAccount {
-  id                String               @id @default(uuid()) @db.Uuid
-  emailKey          String               @unique
-  emailCipher       String
-  passwordHash      String?
-  nameCipher        String?
-  usernameKey       String?              @unique
-  usernameCipher    String?
-  suspendedUntil    DateTime?
-  createdAt         DateTime             @default(now())
-  sessions          CommunitySession[]
-  posts             CommunityPost[]
-  comments          CommunityComment[]
-  reactions         CommunityReaction[]
-  reports           CommunityReport[]
+  id                    String                    @id @default(uuid()) @db.Uuid
+  emailKey              String                    @unique
+  emailCipher           String
+  passwordHash          String?
+  nameCipher            String?
+  usernameKey           String?                   @unique
+  usernameCipher        String?
+  username              String?                   @unique
+  displayName           String?
+  headline              String?
+  bio                   String?
+  location              String?
+  industry              String?
+  roleTitle             String?
+  company               String?
+  websiteUrl            String?
+  linkedinUrl           String?
+  skills                String[]                  @default([])
+  seekingHelp           String[]                  @default([])
+  offeringHelp          String[]                  @default([])
+  profileVisibility     String                    @default("PUBLIC")
+  role                  String                    @default("MEMBER")
+  suspendedUntil        DateTime?
+  bannedAt              DateTime?
+  deactivatedAt         DateTime?
+  onboardingCompletedAt DateTime?
+  notifyReplies         Boolean                   @default(true)
+  notifyMentions        Boolean                   @default(true)
+  notifyModeration      Boolean                   @default(true)
+  notifyDigest          Boolean                   @default(false)
+  pendingEmailKey       String?
+  pendingEmailCipher    String?
+  createdAt             DateTime                  @default(now())
+  sessions              CommunitySession[]
+  posts                 CommunityPost[]
+  comments              CommunityComment[]
+  reactions             CommunityReaction[]
+  commentReactions      CommunityCommentReaction[]
+  bookmarks             CommunityBookmark[]
+  reports               CommunityReport[]
+  notifications         CommunityNotification[]   @relation("NotificationRecipient")
+  actorNotifications    CommunityNotification[]   @relation("NotificationActor")
+  auditLogs             CommunityAuditLog[]       @relation("AuditActor")
+
+  @@index([role])
+  @@index([location])
+  @@index([industry])
 }
 
 model CommunitySession {
-  tokenKey   String           @id
+  id         String           @id @default(uuid()) @db.Uuid
+  tokenKey   String           @unique
   accountId  String           @db.Uuid
   account    CommunityAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt  DateTime         @default(now())
+  lastSeenAt DateTime         @default(now())
   expiresAt  DateTime
 
   @@index([expiresAt])
@@ -350,38 +386,63 @@ model CommunityRate {
 }
 
 model CommunityPost {
-  id           String              @id @default(uuid()) @db.Uuid
-  authorId     String              @db.Uuid
-  author       CommunityAccount    @relation(fields: [authorId], references: [id])
+  id           String                  @id @default(uuid()) @db.Uuid
+  authorId     String                  @db.Uuid
+  author       CommunityAccount        @relation(fields: [authorId], references: [id])
   pillar       String
-  titleCipher  String
-  bodyCipher   String
+  titleCipher  String?
+  bodyCipher   String?
+  title        String?
+  body         String?
+  visibility   String                  @default("PUBLIC")
+  intent       String                  @default("DISCUSSION")
+  location     String?
+  roleLabel    String?
+  skills       String[]                @default([])
+  hashtags     String[]                @default([])
   fingerprint  String
-  createdAt    DateTime            @default(now())
-  activityAt   DateTime            @default(now())
+  createdAt    DateTime                @default(now())
+  activityAt   DateTime                @default(now())
+  editedAt     DateTime?
+  pinnedAt     DateTime?
   hiddenAt     DateTime?
+  deletedAt    DateTime?
   comments     CommunityComment[]
   reactions    CommunityReaction[]
+  bookmarks    CommunityBookmark[]
   reports      CommunityReport[]
+  notifications CommunityNotification[]
 
   @@index([pillar, hiddenAt, createdAt, id])
   @@index([pillar, hiddenAt, activityAt, id])
+  @@index([visibility, hiddenAt, deletedAt, pinnedAt, createdAt, id])
+  @@index([visibility, hiddenAt, deletedAt, activityAt, id])
   @@index([authorId, fingerprint, createdAt])
+  @@index([authorId, createdAt])
 }
 
 model CommunityComment {
-  id           String           @id @default(uuid()) @db.Uuid
-  authorId     String           @db.Uuid
-  author       CommunityAccount @relation(fields: [authorId], references: [id])
-  postId       String           @db.Uuid
-  post         CommunityPost    @relation(fields: [postId], references: [id], onDelete: Cascade)
-  bodyCipher   String
-  fingerprint  String
-  createdAt    DateTime         @default(now())
-  hiddenAt     DateTime?
-  reports      CommunityReport[]
+  id               String                    @id @default(uuid()) @db.Uuid
+  authorId         String                    @db.Uuid
+  author           CommunityAccount          @relation(fields: [authorId], references: [id])
+  postId           String                    @db.Uuid
+  post             CommunityPost             @relation(fields: [postId], references: [id], onDelete: Cascade)
+  parentId         String?                   @db.Uuid
+  parent           CommunityComment?         @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies          CommunityComment[]        @relation("CommentReplies")
+  bodyCipher       String?
+  body             String?
+  fingerprint      String
+  createdAt        DateTime                  @default(now())
+  editedAt         DateTime?
+  hiddenAt         DateTime?
+  deletedAt        DateTime?
+  reactions        CommunityCommentReaction[]
+  reports          CommunityReport[]
+  notifications    CommunityNotification[]
 
   @@index([postId, hiddenAt, createdAt, id])
+  @@index([postId, parentId, hiddenAt, deletedAt, createdAt, id])
   @@index([authorId, fingerprint, createdAt])
 }
 
@@ -393,6 +454,27 @@ model CommunityReaction {
   kind       String
 
   @@id([postId, accountId])
+}
+
+model CommunityCommentReaction {
+  commentId  String           @db.Uuid
+  comment    CommunityComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  accountId  String           @db.Uuid
+  account    CommunityAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  kind       String           @default("helpful")
+
+  @@id([commentId, accountId])
+}
+
+model CommunityBookmark {
+  postId     String           @db.Uuid
+  post       CommunityPost    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  accountId  String           @db.Uuid
+  account    CommunityAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt  DateTime         @default(now())
+
+  @@id([postId, accountId])
+  @@index([accountId, createdAt])
 }
 
 model CommunityReport {
@@ -413,4 +495,37 @@ model CommunityReport {
   @@index([targetKey])
   @@index([postId])
   @@index([commentId])
+}
+
+model CommunityNotification {
+  id         String            @id @default(uuid()) @db.Uuid
+  accountId  String            @db.Uuid
+  account    CommunityAccount  @relation("NotificationRecipient", fields: [accountId], references: [id], onDelete: Cascade)
+  actorId    String?           @db.Uuid
+  actor      CommunityAccount? @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+  type       String
+  postId     String?           @db.Uuid
+  post       CommunityPost?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commentId  String?           @db.Uuid
+  comment    CommunityComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  message    String
+  readAt     DateTime?
+  createdAt  DateTime          @default(now())
+
+  @@index([accountId, readAt, createdAt, id])
+  @@index([accountId, createdAt, id])
+}
+
+model CommunityAuditLog {
+  id         String            @id @default(uuid()) @db.Uuid
+  actorId    String?           @db.Uuid
+  actor      CommunityAccount? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  targetType String
+  targetId   String
+  details    String?
+  createdAt  DateTime          @default(now())
+
+  @@index([createdAt, id])
+  @@index([targetType, targetId])
 }

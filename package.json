@@ -10,13 +10,15 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test": "rm -rf .tmp-test && ./node_modules/.bin/tsc --outDir .tmp-test --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck lib/community/shared.ts lib/community/security.ts lib/community/password.ts && node --test tests/community.test.cjs && rm -rf .tmp-test",
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:community": "prisma db execute --schema prisma/schema.prisma --file prisma/community.sql",
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
     "db:community-password": "prisma db execute --schema prisma/schema.prisma --file prisma/community-password.sql",
-    "db:phase1": "prisma db execute --schema prisma/schema.prisma --file prisma/phase1-intake.sql"
+    "db:phase1": "prisma db execute --schema prisma/schema.prisma --file prisma/phase1-intake.sql",
+    "db:community-v2": "prisma db execute --schema prisma/schema.prisma --file prisma/community-v2.sql"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",
