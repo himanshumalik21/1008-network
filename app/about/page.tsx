@@ -34,7 +34,7 @@ export default function AboutPage() {
     {
       icon: <Users className="h-5 w-5 text-[#059669]" />,
       title: "Co-Founder & Talent Matchmaking",
-      desc: "Through our open community, domain founders connect directly with technical CTOs, GTM leaders, and operations managers.",
+      desc: "Through our community, domain founders connect directly with technical CTOs, GTM leaders, and operations managers.",
     },
     {
       icon: <ShieldCheck className="h-5 w-5 text-[#FF7043]" />,
@@ -80,7 +80,7 @@ export default function AboutPage() {
             Helping builders turn industry expertise into enduring companies.
           </h1>
           <p className="text-base sm:text-lg text-[#425466] max-w-2xl mx-auto leading-relaxed">
-            1008 Network is a public founder and operator community in India alongside a hands-on Venture Studio execution arm—connecting domain experts with co-founders, capital partners, outsourced operations, and specialized sprints.
+            1008 Network is a founder and operator community in India alongside a hands-on Venture Studio execution arm—connecting domain experts with co-founders, capital partners, outsourced operations, and specialized sprints.
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <Button href="/community?auth=signup" variant="primary" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
@@ -184,7 +184,7 @@ export default function AboutPage() {
         <div className="rounded-2xl bg-[#F6F9FC] border border-[#E6E8EB] p-6 sm:p-8 space-y-3">
           <h2 className="text-xl font-bold text-[#0A2540]">Our Operational Philosophy</h2>
           <p className="text-sm text-[#425466] leading-relaxed">
-            The most successful companies are often built by professionals with deep domain expertise—people who know customers, suppliers, and bottlenecks firsthand. Launching requires execution capabilities they may not want to build alone: software architecture, ERPs, supplier contracts, compliance, and initial hiring. 1008 pairs an open founder community with an operational co-building arm.
+            The most successful companies are often built by professionals with deep domain expertise—people who know customers, suppliers, and bottlenecks firsthand. Launching requires execution capabilities they may not want to build alone: software architecture, ERPs, supplier contracts, compliance, and initial hiring. 1008 pairs a founder community with an operational co-building arm.
           </p>
         </div>
       </div>
