@@ -84,6 +84,8 @@ export function PostDetailView({
               <section className={styles.section} aria-label="Full discussion thread">
                 <CommentThread
                   postId={post.id}
+                  postAuthorUsername={post.username}
+                  totalCommentCount={post.commentCount}
                   viewer={viewer}
                   initialThread={initialComments}
                   onRequireAuth={() => openAuth("signin")}

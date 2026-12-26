@@ -260,8 +260,23 @@ export function CommunityBoard({
             )}
 
             {busy && (
-              <div className={`grid min-h-[55dvh] place-items-center border-b px-6 py-12 ${styles.line} ${styles.muted}`}>
-                <InfinityLoader size="lg" layout="center" showLabel label="Loading discussions…" />
+              <div role="status" aria-live="polite">
+                <div className={`grid min-h-[38dvh] place-items-center border-b px-6 py-10 ${styles.line} ${styles.muted}`}>
+                  <InfinityLoader size="lg" layout="center" showLabel label="Loading posts…" />
+                </div>
+                {[0, 1].map(idx => (
+                  <div key={idx} className={styles.section} aria-hidden="true">
+                    <div className="flex items-start gap-3">
+                      <div className={`${styles.avatar} ${styles.skeletonBar}`} />
+                      <div className="min-w-0 flex-1 space-y-2.5">
+                        <div className={`${styles.skeletonBar} h-3.5 w-44`} />
+                        <div className={`${styles.skeletonBar} h-4 w-3/4`} />
+                        <div className={`${styles.skeletonBar} h-3.5 w-full`} />
+                        <div className={`${styles.skeletonBar} h-3.5 w-2/3`} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
 
@@ -287,10 +302,18 @@ export function CommunityBoard({
               />
             ))}
 
+            {more && (
+              <div className={styles.section} role="status" aria-live="polite">
+                <div className="flex items-center justify-center py-4">
+                  <InfinityLoader size="md" layout="center" showLabel label="Loading more posts…" />
+                </div>
+              </div>
+            )}
+
             {next && !busy && (
               <div className="px-4 py-4 sm:px-6">
                 <button className={styles.buttonSecondary} type="button" disabled={more} onClick={() => void loadMore()}>
-                  {more ? <InfinityLoader size="xs" showLabel label="Loading…" /> : "Load more discussions"}
+                  {more ? <InfinityLoader size="xs" showLabel label="Loading posts…" /> : "Load more discussions"}
                 </button>
               </div>
             )}

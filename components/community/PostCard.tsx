@@ -6,6 +6,7 @@ import {
   Pencil, Pin, Share2, Trash2,
 } from "lucide-react";
 import Link from "next/link";
+import { InfinityLoader } from "@/components/brand/InfinityLoader";
 import { pillars, postIntents, reportReasons, type Post, type Viewer } from "@/lib/community/shared";
 import { api, errorText } from "./client";
 import { CommentThread } from "./CommentThread";
@@ -347,6 +348,7 @@ export function PostCard({
                 <span>Reply</span>
                 <span className="tabular-nums">{post.commentCount}</span>
               </button>
+              {pending && <InfinityLoader size="xs" label="Updating post…" />}
             </div>
 
             {reportOpen && (
@@ -366,6 +368,8 @@ export function PostCard({
               <div className={`mt-3 border-t pt-3 ${styles.line}`}>
                 <CommentThread
                   postId={post.id}
+                  postAuthorUsername={post.username}
+                  totalCommentCount={post.commentCount}
                   viewer={viewer}
                   onRequireAuth={onRequireAuth}
                   onCountDelta={delta => setPost(prev => ({ ...prev, commentCount: Math.max(0, prev.commentCount + delta) }))}
