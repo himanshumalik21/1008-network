@@ -13,7 +13,7 @@ const textButton = "inline-flex min-h-11 items-center font-semibold text-indigo-
 
 export function AccessLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative isolate grid min-h-[100svh] place-items-center overflow-hidden bg-[#eff1fb] px-4 pb-12 pt-28 text-[#0A2540] sm:pt-32">
+    <div className="relative isolate grid min-h-[100svh] place-items-center overflow-hidden bg-[#eff1fb] px-4 py-12 text-[#0A2540] sm:py-16">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_12%_85%,#c8f4eb,transparent_42%),radial-gradient(ellipse_at_92%_12%,#ddd7ff,transparent_45%)]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-35 [background-image:radial-gradient(#8583b8_1px,transparent_1px)] [background-size:24px_24px] [mask-image:linear-gradient(120deg,#000,transparent_60%)]" />
       <div className="w-full max-w-[440px]">

@@ -81,8 +81,9 @@ const nextConfig: NextConfig = {
     return [
       ...[
         ["/get-started", "/community?auth=signup"],
-        ["/studio", "/about#venture-studio"],
-        ["/build", "/about#venture-studio"],
+        ["/about", "/"],
+        ["/studio", "/#venture-studio"],
+        ["/build", "/#venture-studio"],
         ["/network", "/community?pillar=network"],
         ["/network/post", "/community?pillar=network&compose=1"],
         ["/network/join", "/community?pillar=network&compose=1"],

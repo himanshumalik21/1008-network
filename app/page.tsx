@@ -3,7 +3,7 @@ import { DesignTemplateHome } from "@/components/home/DesignTemplateHome";
 
 const title = "1008 Network — Founder, Operator & Investor Community in India";
 const description =
-  "Join the 1008 Network community to find co-founders, connect with capital partners, outsource operations, and share gigs and business playbooks in India.";
+  "Join the 1008 Network community to find co-founders, connect with capital partners, outsource operations, and find specialists for short projects in India.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -15,7 +15,6 @@ export const metadata: Metadata = {
     "Angel Investors India",
     "Outsource Operations",
     "Gigs and Sprints",
-    "Startup Playbooks",
     "Venture Studio India",
   ],
   alternates: { canonical: "https://www.1008.network" },

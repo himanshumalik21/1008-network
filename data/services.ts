@@ -1,6 +1,6 @@
 export interface ServiceItem {
   id: string;
-  category: "talent" | "capital" | "studio" | "gigs" | "playbooks";
+  category: "talent" | "capital" | "studio" | "gigs";
   categoryLabel: string;
   categoryColor: string;
   categoryBg: string;
@@ -367,58 +367,5 @@ export const servicesData: ServiceItem[] = [
     actionLabel: "Post Gig Request",
     actionHref: "/gigs/post",
     iconName: "briefcase",
-  },
-
-  // 5. Venture Blueprints & Playbooks
-  {
-    id: "service-playbook-battery",
-    category: "playbooks",
-    categoryLabel: "Venture Playbooks",
-    categoryColor: "#635BFF",
-    categoryBg: "bg-[#F0F0FF] text-[#635BFF] border-[#E0E0FF]",
-    title: "Lithium Battery Pack Assembly Opportunity Blueprint",
-    tagline: "Comprehensive 2026 commercial blueprint: capital requirements, machinery lists, BOM costs, and vendor contacts in India.",
-    rating: 5.0,
-    reviewsCount: 64,
-    deliveryTime: "Instant Free Access",
-    pricingModel: "100% Free Playbook",
-    badge: "Top Resource",
-    imageUrl: "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=800&q=80",
-    imageAlt: "Lithium battery cell assembly and modern EV cleanroom facility",
-    photoSuggestion: "EV battery pack assembly or clean energy battery storage factory",
-    deliverables: [
-      "Detailed Plant CAPEX & OPEX Financial Projections",
-      "Equipment Specification & Sourcing Roster",
-      "BMS, Cell Chemistry & Safety SOP Frameworks",
-      "EV & Energy Storage Off-Take Customer Models",
-    ],
-    actionLabel: "Read Free Blueprint",
-    actionHref: "/knowledge/business-opportunity-lithium-battery-pack-assembly-india",
-    iconName: "book",
-  },
-  {
-    id: "service-playbook-cofounder",
-    category: "playbooks",
-    categoryLabel: "Venture Playbooks",
-    categoryColor: "#00A389",
-    categoryBg: "bg-[#E6FFFA] text-[#007A66] border-[#B2F5EA]",
-    title: "How to Find a Co-Founder & Reverse-Vesting Guide",
-    tagline: "Definitive guide on legal agreements, 1-year cliffs, 4-year vesting, and how to structure equity split between partners.",
-    rating: 4.9,
-    reviewsCount: 78,
-    deliveryTime: "Instant Free Access",
-    pricingModel: "100% Free Playbook",
-    imageUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80",
-    imageAlt: "Co-founders signing term sheet and reverse-vesting agreement in executive office",
-    photoSuggestion: "Founders signing partnership contract or term sheet with lawyer",
-    deliverables: [
-      "Milestone-Gated Equity Splitting Frameworks",
-      "1-Year Cliff & 4-Year Reverse-Vesting Template",
-      "Trial Period Evaluation Checklist",
-      "Common Founder Dispute Pitfalls in India",
-    ],
-    actionLabel: "Read Co-Founder Guide",
-    actionHref: "/knowledge/how-to-find-a-cofounder-and-join-early-startup-india",
-    iconName: "book",
   },
 ];

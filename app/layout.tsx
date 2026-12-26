@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 
@@ -35,7 +34,6 @@ export const metadata: Metadata = {
     "Fractional CXO Network",
     "Operations as a Service India",
     "Venture Builder India",
-    "Startup Playbook India",
     "Delhi NCR Venture Studio",
   ],
   authors: [{ name: "1008 Network", url: "https://www.1008.network" }],
@@ -105,7 +103,7 @@ export default function RootLayout({
     url: "https://www.1008.network",
     logo: "https://www.1008.network/1008-network-logo.png",
     description:
-      "1008 Network is an integrated venture ecosystem in India delivering Venture Studio operational infrastructure for equity, Partner Network co-founder matching, Capital syndicate allocation, and Playbook intelligence.",
+      "1008 Network is an integrated venture ecosystem in India delivering Venture Studio operational infrastructure for equity, Partner Network co-founder matching, capital introductions, and short-term specialist projects.",
     sameAs: [
       "https://www.linkedin.com/company/1008-network/",
       "https://www.instagram.com/1008_network/",
@@ -151,7 +149,7 @@ export default function RootLayout({
             "@type": "Service",
             name: "Outsource Operations & Venture Studio",
             description: "Partner to run day-to-day operations, supply chain, and tech for shared equity.",
-            url: "https://www.1008.network/about#venture-studio",
+            url: "https://www.1008.network/#venture-studio",
           },
         },
         {
@@ -161,15 +159,6 @@ export default function RootLayout({
             name: "Gigs & Sprints",
             description: "Scope short-term 1–4 week projects and connect with verified specialists.",
             url: "https://www.1008.network/community?pillar=gigs",
-          },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: "Playbooks & Business Opportunities",
-            description: "Daily market research, validated business ideas, and practical guides on cash flow, legal setups, and fundraising.",
-            url: "https://www.1008.network/knowledge",
           },
         },
       ],
@@ -182,19 +171,11 @@ export default function RootLayout({
     "@id": "https://www.1008.network/#website",
     url: "https://www.1008.network",
     name: "1008 Network",
-    description: "Venture Studio, Co-Founder Matching, Startup Capital & Tactical Playbooks in India",
+    description: "Venture Studio, Co-Founder Matching, Startup Capital & Specialist Projects in India",
     publisher: {
       "@id": "https://www.1008.network/#organization",
     },
     inLanguage: "en-IN",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: "https://www.1008.network/knowledge?q={search_term_string}",
-      },
-      "query-input": "required name=search_term_string",
-    },
   };
 
   return (
@@ -211,7 +192,6 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         <GoogleAnalytics />
-        <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
       </body>

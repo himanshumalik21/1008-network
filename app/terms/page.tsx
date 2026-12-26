@@ -5,7 +5,6 @@ import { Badge } from "@/components/brand/Badge";
 import {
   ShieldCheck,
   Lock,
-  FileText,
   Scale,
   CheckCircle2,
   AlertTriangle,
@@ -56,7 +55,7 @@ export default function TermsPage() {
   ];
 
   return (
-    <div className="pt-28 pb-20 bg-[#FDFDFE] min-h-screen">
+    <div className="pt-12 pb-20 sm:pt-16 bg-[#FDFDFE] min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Navigation Breadcrumb */}
         <div className="mb-6">
@@ -153,10 +152,10 @@ export default function TermsPage() {
 
               <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E6E8EB] space-y-1">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#0A2540]">
-                  <FileText className="h-3.5 w-3.5 text-[#FF7043]" />
-                  <span>4. Playbook & Knowledge</span>
+                  <Briefcase className="h-3.5 w-3.5 text-[#FF7043]" />
+                  <span>4. Gigs & Sprints</span>
                 </div>
-                <p className="text-[11px] text-[#627D98]">Actionable, open-access founder playbooks on zero-retainer building, working capital architectures, and cashflow models.</p>
+                <p className="text-[11px] text-[#627D98]">Short project briefs connecting founders with specialists for defined deliverables.</p>
               </div>
             </div>
           </section>
@@ -192,7 +191,7 @@ export default function TermsPage() {
                 <li>An Investment Fund or Asset Management Co.</li>
               </ul>
               <p>
-                Nothing contained on <code>1008.network</code>, in our operational playbooks, or in any platform communications constitutes financial, investment, legal, tax, or securities advice, nor does it constitute an offer, public solicitation, or invitation to subscribe to or purchase securities, debentures, or financial instruments.
+                Nothing contained on <code>1008.network</code> or in any platform communications constitutes financial, investment, legal, tax, or securities advice, nor does it constitute an offer, public solicitation, or invitation to subscribe to or purchase securities, debentures, or financial instruments.
               </p>
               <p>
                 1008 Network does not manage pooled investment funds, hold custodial capital, maintain escrow accounts, execute financial trades on behalf of users, or offer any guaranteed financial returns. Any angel co-investment, equity vesting, or partnership arrangements are private commercial contracts negotiated and executed directly between the respective founders, investors, and incorporated legal entities following independent due diligence.
@@ -312,7 +311,7 @@ export default function TermsPage() {
               </h2>
             </div>
             <p>
-              The platform and all playbooks are provided strictly on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis without warranties of any kind. 
+              The platform is provided strictly on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis without warranties of any kind.
             </p>
             <p>
               To the maximum extent permitted under Section 79 of the Information Technology Act, 2000 and applicable Indian law: (i) 1008 Network shall not be liable for any direct, indirect, incidental, special, consequential, or punitive damages; (ii) 1008 Network does not warrant commercial success, revenue generation, candidate suitability, or investor fulfillment; and (iii) all users are solely responsible for conducting independent background checks, legal audits, and technical verification before signing definitive agreements.

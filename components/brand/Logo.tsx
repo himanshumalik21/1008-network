@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 interface LogoProps {
   className?: string;
   showDomain?: boolean;
-  size?: "sm" | "md" | "lg" | "xl" | "hero";
+  size?: "sm" | "md" | "lg" | "xl" | "hero" | "landing";
   asLink?: boolean;
   monochrome?: boolean;
   animated?: boolean;
@@ -38,6 +38,10 @@ export function Logo({
     xl: {
       text: "text-3xl sm:text-4xl",
       domain: "text-sm sm:text-base",
+    },
+    landing: {
+      text: "text-[36px] sm:text-[45px]",
+      domain: "text-[18px] sm:text-[19.5px]",
     },
     hero: {
       text: "text-5xl sm:text-6xl",

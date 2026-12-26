@@ -55,7 +55,7 @@ export default function PrivacyPage() {
   ];
 
   return (
-    <div className="pt-28 pb-20 bg-[#FDFDFE] min-h-screen">
+    <div className="pt-12 pb-20 sm:pt-16 bg-[#FDFDFE] min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Navigation Breadcrumb */}
         <div className="mb-6">

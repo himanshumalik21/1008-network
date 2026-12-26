@@ -9,7 +9,7 @@ export function Footer() {
   return (
     <footer className="bg-[#F8FAFC] border-t border-[#E2E8F0] text-[#0A2540] pt-12 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-8 lg:gap-12 pb-10 border-b border-[#E2E8F0]">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 lg:gap-12 pb-10 border-b border-[#E2E8F0]">
           <div className="col-span-2 space-y-3">
             <Logo size="md" />
             <p className="text-sm text-[#475569] font-medium leading-relaxed max-w-sm">
@@ -73,19 +73,10 @@ export function Footer() {
           </div>
 
           <div className="space-y-3">
-            <h4 className="text-xs uppercase tracking-wider text-[#0A2540] font-bold">Learn</h4>
-            <ul className="space-y-2 text-sm">
-              <li><Link href="/knowledge" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Founder Playbooks</Link></li>
-              <li><Link href="/network/find-a-co-founder-india" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Co-Founder Guide</Link></li>
-              <li><Link href="/network/startup-jobs-india" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Founding Roles</Link></li>
-            </ul>
-          </div>
-
-          <div className="space-y-3">
             <h4 className="text-xs uppercase tracking-wider text-[#0A2540] font-bold">Company</h4>
             <ul className="space-y-2 text-sm">
-              <li><Link href="/about" className="text-[#64748B] hover:text-[#635BFF] transition-colors">About 1008 Network</Link></li>
-              <li><Link href="/about#venture-studio" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Venture Studio</Link></li>
+              <li><Link href="/#about" className="text-[#64748B] hover:text-[#635BFF] transition-colors">About 1008 Network</Link></li>
+              <li><Link href="/#venture-studio" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Venture Studio</Link></li>
               <li><Link href="/contact" className="text-[#64748B] hover:text-[#635BFF] transition-colors">Contact</Link></li>
             </ul>
           </div>

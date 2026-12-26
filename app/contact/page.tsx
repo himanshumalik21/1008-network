@@ -54,7 +54,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="pt-28 pb-20 bg-white">
+    <div className="pt-12 pb-20 sm:pt-16 bg-white">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="space-y-3 text-center mb-12">
           <Badge variant="indigo" size="sm">Get in Touch</Badge>

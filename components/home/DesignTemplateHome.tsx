@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Briefcase, Coins, Settings2, Users } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
+import { ArrowRight, Briefcase, Coins, Settings2, Users } from "lucide-react";
 
 const pillarCards = [
   {
@@ -43,7 +44,7 @@ export function DesignTemplateHome() {
     <div className="bg-[#F8FAFC] text-[#0A2540]">
       <section
         aria-labelledby="home-title"
-        className="relative isolate overflow-hidden border-b border-slate-200 bg-white px-4 pb-12 pt-24 sm:px-8 sm:pb-16 sm:pt-28"
+        className="relative isolate overflow-hidden border-b border-slate-200 bg-white px-4 py-12 sm:px-8 sm:py-16 lg:py-20"
       >
         <div
           aria-hidden="true"
@@ -51,10 +52,9 @@ export function DesignTemplateHome() {
         />
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-12">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700">
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#007F6C]" />
-              Community for founders, operators &amp; investors
-            </p>
+            <div role="img" aria-label="1008 Network">
+              <Logo size="landing" asLink={false} />
+            </div>
             <h1 id="home-title" className="mt-6 max-w-[17ch] text-[clamp(2.5rem,6.2vw,5rem)] font-bold leading-[1.04] tracking-[-0.055em]">
               Turn industry expertise into{" "}
               <span className="bg-gradient-to-r from-[#4338CA] to-[#006B59] bg-clip-text text-transparent">
@@ -64,20 +64,12 @@ export function DesignTemplateHome() {
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-700 sm:text-lg">
               1008 Network brings together domain founders, co-founders, investors, and execution specialists in one community to discuss, connect, and build real companies.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/community?auth=signup"
-                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#4338CA] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#3730A3] ${focusRing}`}
-              >
-                Join the Community <ArrowRight aria-hidden="true" className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/community"
-                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-[#0A2540] transition-colors hover:bg-slate-50 ${focusRing}`}
-              >
-                Browse Live Discussions
-              </Link>
-            </div>
+            <Link
+              href="/community"
+              className={`mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#4338CA] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#3730A3] ${focusRing}`}
+            >
+              Access Community <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
           </div>
 
           <div className="relative mx-auto flex w-full max-w-[460px] flex-col justify-center sm:max-w-[500px] lg:max-w-none">
@@ -126,41 +118,32 @@ export function DesignTemplateHome() {
             </Link>
           ))}
         </div>
+      </section>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 md:col-span-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#007F6C]">About 1008 Network</p>
-            <h2 className="mt-1 text-xl font-bold">Operational Co-Building, Founder Matching &amp; Community Trust</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Learn about the 1008 Founder Covenant, why we reject upfront agency retainers, and how our Venture Studio model helps domain experts build independent businesses from feasibility to handover.
+      <section id="about" aria-labelledby="about-heading" className="border-t border-slate-200 bg-white px-4 py-12 sm:px-8 sm:py-16">
+        <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-2 lg:gap-8">
+          <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+            <h2 id="about-heading" className="text-2xl font-bold tracking-tight sm:text-3xl">About 1008 Network</h2>
+            <p className="mt-4 leading-relaxed text-slate-700">
+              Based in Delhi NCR and working across India, 1008 Network connects people who know an industry with the co-founders, investors, and specialists who can help them build a company in it.
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/about" className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#0A2540] px-4 py-2 text-sm font-semibold text-white hover:bg-[#193F63] ${focusRing}`}>
-                Read Company Profile <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link href="/contact" className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#0A2540] hover:bg-slate-50 ${focusRing}`}>
-                Contact Us
-              </Link>
-            </div>
+            <p className="mt-4 leading-relaxed text-slate-700">
+              In Indian tradition, 1008 evokes completeness. We chose the name to reflect our commitment to seeing a venture through from the first customer problem to a business its founding team can run.
+            </p>
           </div>
 
-          <Link
-            href="/knowledge"
-            className={`group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 transition-colors hover:border-indigo-300 ${focusRing}`}
-          >
-            <div>
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-                <BookOpen className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h3 className="mt-3 text-lg font-bold">Playbooks &amp; Research</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                Practical guides on startup validation, co-founder equity, and real business opportunities across India.
-              </p>
-            </div>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#4338CA]">
-              Browse playbooks <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </span>
-          </Link>
+          <div id="venture-studio" className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-teal-50 p-6 sm:p-8">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Venture Studio</h2>
+            <p className="mt-4 leading-relaxed text-slate-700">
+              We work alongside selected founders to validate the business, build the software and supplier operations, and bring the first product or service to market.
+            </p>
+            <p className="mt-4 leading-relaxed text-slate-700">
+              Studio partnerships align incentives through shared equity and agreed milestones, with zero upfront consulting retainers. The venture owns its intellectual property and receives its systems and operating processes at handover.
+            </p>
+            <Link href="/contact" className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold text-[#4338CA] hover:underline ${focusRing}`}>
+              Contact us <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
     </div>

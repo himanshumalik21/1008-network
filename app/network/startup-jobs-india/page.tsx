@@ -43,7 +43,7 @@ export default function StartupJobsIndiaPage() {
   ];
 
   return (
-    <div className="pt-28 pb-20 bg-[#FDFDFE] min-h-screen">
+    <div className="pt-12 pb-20 sm:pt-16 bg-[#FDFDFE] min-h-screen">
       {/* 1. Header Banner */}
       <section className="relative py-14 sm:py-20 overflow-hidden border-b border-[#E6E8EB] bg-[#F6F9FC]">
         <div className="absolute inset-0 bg-grid-boxes mask-radial-fade opacity-40 pointer-events-none" />
