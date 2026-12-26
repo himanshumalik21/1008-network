@@ -184,11 +184,11 @@ export default function ContactPage() {
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value })}
                   >
-                    <option value="Studio Inquiry">Venture Studio (Build with 1008)</option>
-                    <option value="Partner Network">1008 Network Partner Inquiry</option>
-                    <option value="Investor / Syndicate">Venture Capital / Co-Investment</option>
-                    <option value="Media / General">Media & General Partnerships</option>
-                    <option value="Other">Other / General Inquiry</option>
+                    <option value="Studio Inquiry">Venture Studio Inquiry</option>
+                    <option value="Partner Network">Co-Founders &amp; Talent</option>
+                    <option value="Investor / Syndicate">Funding &amp; Investors</option>
+                    <option value="Media / General">Partnerships &amp; Media</option>
+                    <option value="Other">Other / General</option>
                   </Select>
                 </div>
 

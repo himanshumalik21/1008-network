@@ -83,7 +83,7 @@ export function DesignTemplateHome({ initialPosts }: { initialPosts: Post[] }) {
 
           <div className="relative mx-auto flex w-full max-w-[460px] flex-col justify-center sm:max-w-[500px] lg:max-w-none">
             <div aria-hidden="true" className="pointer-events-none absolute -inset-3 -z-10 rounded-[36px] bg-gradient-to-tr from-indigo-400/20 via-teal-300/10 to-teal-300/20 blur-2xl" />
-            <div className="relative isolate h-[320px] w-full overflow-hidden rounded-[24px] border border-zinc-200 bg-zinc-950 shadow-xl sm:h-[380px] sm:rounded-[32px] md:h-[440px] lg:h-[500px]">
+            <div className="relative isolate h-[320px] w-full overflow-hidden rounded-[24px] border border-zinc-200 bg-slate-100 shadow-xl sm:h-[380px] sm:rounded-[32px] md:h-[440px] lg:h-[500px]">
               <video
                 src="/videos/hero_video.mp4"
                 autoPlay
