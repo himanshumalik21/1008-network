@@ -129,6 +129,7 @@ export function PostCard({ post, suspended, onHashtag }: { post: Post; suspended
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="break-all text-sm font-bold">{post.official ? "1008 Network" : `@${post.username}`}</span>
+            {post.official && <span className={`text-xs ${styles.muted}`}>@{post.username}</span>}
             <span aria-hidden="true" className={styles.muted}>·</span>
             <PostTime value={post.createdAt} />
           </div>
@@ -139,6 +140,9 @@ export function PostCard({ post, suspended, onHashtag }: { post: Post; suspended
       <div className="mt-3 sm:pl-[52px]">
         <h3 id={`post-${post.id}`} className="break-words text-lg font-bold leading-snug tracking-tight sm:text-xl">{post.title}</h3>
         <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed sm:text-base">{post.body}</p>
+        {post.source && <p className={`mt-3 text-xs ${styles.muted}`}>
+          Source · <a className="underline underline-offset-2" href={post.source.url} target="_blank" rel="noopener noreferrer">{post.source.name}</a> · {post.source.date}
+        </p>}
         {post.hashtags.length > 0 && <ul aria-label="Hashtags" className="mt-3 flex flex-wrap gap-1.5">
           {post.hashtags.map(tag => <li key={tag}><button type="button" className={styles.tagLink} onClick={() => onHashtag(tag)}>#{tag}</button></li>)}
         </ul>}

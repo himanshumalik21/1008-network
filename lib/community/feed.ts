@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { accountFor, activeMember, handle, isModerator, memberFor, publicViewer } from "./auth";
 import { database, day, hour, increment, limit, minute, transaction } from "./db";
 import { CommunityError, contentFingerprint, idField, moderationReason, seal, textField, unseal } from "./security";
+import { recentPostSource } from "./recent-posts";
 import { websiteAuthorId } from "./website-posts";
 import { isPillar, isReaction, parseHashtags, postLimits, reportReasons, splitPostText, type Comment, type Page, type Post, type Report } from "./shared";
 
@@ -21,7 +22,7 @@ function pageOf<T extends { id: string }>(items: T[], size: number): Page<T> {
 
 const searchScanSize = 120;
 
-export async function readFeed(rawPillar: string | null, sort: string | null, cursor: string | null, token?: string, rawSearch?: string | null) {
+export async function readFeed(rawPillar: string | null, sort: string | null, cursor: string | null, token?: string, rawSearch?: string | null, ownOnly = false) {
   const account = await memberFor(token);
   const pillar = isPillar(rawPillar) ? rawPillar : undefined;
   if (rawPillar !== "all" && !pillar) throw new CommunityError(400, "Choose a community pillar.");
@@ -29,8 +30,8 @@ export async function readFeed(rawPillar: string | null, sort: string | null, cu
   const db = database();
   if (terms.length) await transaction(tx => limit(tx, "post-search", account.id, 30, minute));
   const candidates = await db.communityPost.findMany({
-    where: { pillar, hiddenAt: null },
-    orderBy: terms.length || sort === "latest" ? [{ createdAt: "desc" }, { id: "desc" }] : [{ activityAt: "desc" }, { id: "desc" }],
+    where: { pillar, hiddenAt: null, ...(ownOnly && { authorId: account.id }) },
+    orderBy: ownOnly || terms.length || sort === "latest" ? [{ createdAt: "desc" }, { id: "desc" }] : [{ activityAt: "desc" }, { id: "desc" }],
     take: terms.length ? searchScanSize + 1 : postSize + 1,
     ...cursorFor(cursor),
     select: {
@@ -48,10 +49,11 @@ export async function readFeed(rawPillar: string | null, sort: string | null, cu
     if (!isPillar(post.pillar)) return [];
     const title = unseal(post.titleCipher, `post:${post.id}:title`);
     const { body, hashtags } = splitPostText(unseal(post.bodyCipher, `post:${post.id}:body`));
-    const username = handle(post.author);
+    const official = post.author.id === websiteAuthorId;
+    const username = official ? "1008-network" : handle(post.author);
     const searchable = `${title}\n${body}\n@${username}\n${hashtags.map(tag => `#${tag}`).join(" ")}`.normalize("NFKC").toLowerCase();
     if (terms.length && !terms.every(term => searchable.includes(term))) return [];
-    return [{ ...post, pillar: post.pillar, title, body, hashtags, username }];
+    return [{ ...post, pillar: post.pillar, title, body, hashtags, username, official }];
   });
   const page = pageOf(readable, postSize);
   const posts = page.items;
@@ -74,7 +76,8 @@ export async function readFeed(rawPillar: string | null, sort: string | null, cu
       pillar: post.pillar,
       hashtags: post.hashtags,
       username: post.username,
-      official: post.author.id === websiteAuthorId,
+      official: post.official,
+      source: post.official ? recentPostSource(post.id) : undefined,
       createdAt: post.createdAt.toISOString(),
       commentCount: post._count.comments,
       myReaction: isReaction(reaction) ? reaction : null,

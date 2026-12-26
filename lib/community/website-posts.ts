@@ -1,6 +1,8 @@
+import type { Prisma } from "@prisma/client";
 import { activeMember, isModerator } from "./auth";
 import { transaction } from "./db";
 import { CommunityError, contentFingerprint, digest, seal } from "./security";
+import { recentPosts } from "./recent-posts";
 import type { Pillar } from "./shared";
 
 export const websiteAuthorId = "bc600074-5fd6-4a28-85cc-6d56ce818c76";
@@ -89,33 +91,44 @@ const websitePosts: Array<{ id: string; pillar: Pillar; title: string; body: str
   },
 ];
 
+async function importPosts(tx: Prisma.TransactionClient, posts: typeof websitePosts) {
+  const username = "1008-network";
+  const usernameCipher = seal(username, `account:${websiteAuthorId}:username`);
+  const usernameKey = digest("username", username);
+
+  await tx.communityAccount.upsert({
+    where: { id: websiteAuthorId },
+    update: { usernameKey, usernameCipher },
+    create: {
+      id: websiteAuthorId,
+      emailKey: digest("community-system", websiteAuthorId),
+      emailCipher: seal("", `account:${websiteAuthorId}:email`),
+      nameCipher: seal("1008 Network", `account:${websiteAuthorId}:name`),
+      usernameKey,
+      usernameCipher,
+    },
+  });
+
+  const result = await tx.communityPost.createMany({
+    skipDuplicates: true,
+    data: posts.map(({ id, pillar, title, body }) => ({
+      id, pillar, authorId: websiteAuthorId,
+      titleCipher: seal(title, `post:${id}:title`),
+      bodyCipher: seal(body, `post:${id}:body`),
+      fingerprint: contentFingerprint(body),
+    })),
+  });
+  return { added: result.count };
+}
+
 export async function addWebsitePosts(token?: string) {
   return transaction(async tx => {
     const moderator = await activeMember(tx, token);
     if (!isModerator(moderator)) throw new CommunityError(403, "Moderator access is required.");
-
-    await tx.communityAccount.upsert({
-      where: { id: websiteAuthorId },
-      update: {},
-      create: {
-        id: websiteAuthorId,
-        emailKey: digest("community-system", websiteAuthorId),
-        emailCipher: seal("", `account:${websiteAuthorId}:email`),
-        nameCipher: seal("1008 Network", `account:${websiteAuthorId}:name`),
-        usernameKey: digest("username", "1008_network"),
-        usernameCipher: seal("1008_network", `account:${websiteAuthorId}:username`),
-      },
-    });
-
-    const result = await tx.communityPost.createMany({
-      skipDuplicates: true,
-      data: websitePosts.map(({ id, pillar, title, body }) => ({
-        id, pillar, authorId: websiteAuthorId,
-        titleCipher: seal(title, `post:${id}:title`),
-        bodyCipher: seal(body, `post:${id}:body`),
-        fingerprint: contentFingerprint(body),
-      })),
-    });
-    return { added: result.count };
+    return importPosts(tx, websitePosts);
   });
+}
+
+export async function publishRecentPosts() {
+  return transaction(tx => importPosts(tx, recentPosts));
 }

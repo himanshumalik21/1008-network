@@ -41,6 +41,8 @@ export type Viewer = {
   moderator: boolean;
 };
 
+export type PostSource = { name: string; date: string; url: string };
+
 export type Post = {
   id: string;
   title: string;
@@ -50,6 +52,7 @@ export type Post = {
   username: string;
   createdAt: string;
   official: boolean;
+  source?: PostSource;
   commentCount: number;
   counts: Record<Reaction, number>;
   myReaction: Reaction | null;

@@ -5,7 +5,7 @@
   "description": "1008 Network (1008.network) — Venture Studio, Partner Network & Knowledge Hub for India's Business Builders",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/publish-recent-community-posts.cjs",
     "build:full": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",

@@ -152,3 +152,76 @@
   .section { padding: 20px 16px; }
   .composer { padding: 12px; }
 }
+
+.composeTrigger {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--muted);
+  background: var(--surface);
+  text-align: left;
+}
+.composeTrigger span:nth-child(2) { flex: 1; font-weight: 650; }
+.composeTrigger svg { color: var(--accent); flex-shrink: 0; }
+.composeTrigger:hover { border-color: var(--accent); }
+
+.composeEditor {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  padding: 16px;
+}
+
+.composeFields {
+  display: grid;
+  gap: 6px;
+  margin-block-start: 12px;
+  padding-block: 8px;
+  border-block: 1px solid var(--line);
+}
+
+.titleField, .bodyField {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 6px;
+  color: var(--ink);
+  background: transparent;
+  font-size: 1rem;
+}
+.titleField { font-size: 1.15rem; font-weight: 700; }
+.bodyField { resize: vertical; line-height: 1.5; }
+.titleField::placeholder, .bodyField::placeholder, .tagField input::placeholder { color: var(--muted); }
+
+.topicSelect {
+  appearance: none;
+  max-width: min(100%, 230px);
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 32px 0 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.tagField {
+  display: flex;
+  min-height: 44px;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding-inline: 10px;
+}
+.tagField input { width: 7.5rem; min-height: 40px; background: transparent; color: var(--ink); font-size: .875rem; }
+.tagField input:focus-visible { border-radius: 5px; }

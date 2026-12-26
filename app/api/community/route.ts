@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
     if (query.get("view") === "session") return json({ viewer: publicViewer(await accountFor(token)) });
     if (query.get("view") === "comments") return json(await readComments(query.get("post"), cursor, token));
     if (query.get("view") === "reports") return json(await readReports(token, cursor));
-    return json(await readFeed(query.get("pillar"), query.get("sort"), cursor, token, query.get("q")));
+    return json(await readFeed(query.get("pillar"), query.get("sort"), cursor, token, query.get("q"), query.get("view") === "mine"));
   } catch (error) {
     return failure(error);
   }
