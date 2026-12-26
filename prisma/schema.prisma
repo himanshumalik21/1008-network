@@ -181,6 +181,7 @@ model CommunityAccount {
   id                String               @id @default(uuid()) @db.Uuid
   emailKey          String               @unique
   emailCipher       String
+  passwordHash      String?
   nameCipher        String?
   usernameKey       String?              @unique
   usernameCipher    String?

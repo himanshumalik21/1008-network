@@ -1,8 +1,10 @@
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
+import { after } from "next/server";
 import type { CommunityAccount, Prisma } from "@prisma/client";
 import { sendCommunityCode } from "../email";
 import { database, day, hour, limit, minute, prismaError, transaction } from "./db";
 import { cleanEmail, CommunityError, digest, idField, localOtpEnabled, matchesDigest, seal, textField, unseal } from "./security";
+import { hashPassword, passwordInput, verifyPassword } from "./password";
 import type { Viewer } from "./shared";
 
 export const sessionAge = 7 * day;
@@ -11,79 +13,133 @@ const otpAge = 10 * minute;
 const sessionPattern = /^[A-Za-z0-9_-]{43}$/;
 const reserved = /^(?:admin|administrator|moderator|mod|support|staff|official|1008|1008_?network)(?:_|$)/;
 
-export async function requestCode(rawEmail: unknown, ip: string) {
+type PasswordPurpose = "signup" | "reset";
+
+function passwordPurpose(value: unknown): PasswordPurpose {
+  if (value === "signup" || value === "reset") return value;
+  throw new CommunityError(400, "Invalid verification request.");
+}
+
+export async function requestPasswordCode(rawEmail: unknown, rawPurpose: unknown, ip: string) {
+  const purpose = passwordPurpose(rawPurpose);
   const email = cleanEmail(rawEmail);
   const emailKey = digest("email", email);
+  const challengeKey = digest("password-challenge", `${purpose}:${emailKey}`);
   const id = randomUUID();
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   const codeKey = digest("otp", `${id}:${code}`);
 
-  await transaction(async tx => {
+  const deliver = await transaction(async tx => {
     await limit(tx, "otp-send-ip", ip, ip === "shared" ? 40 : 15, hour);
     await limit(tx, "otp-send-address", emailKey, 5, hour);
-    const previous = await tx.communityOtp.findUnique({ where: { emailKey } });
+    await limit(tx, "otp-send-daily", emailKey, 12, day);
+    await limit(tx, "otp-send-global", "all", 350, hour);
+    const previous = await tx.communityOtp.findUnique({ where: { emailKey: challengeKey } });
     if (previous && previous.expiresAt.getTime() > Date.now() + otpAge - minute) {
       throw new CommunityError(429, "Wait one minute before requesting another code.");
     }
+    const account = await tx.communityAccount.findUnique({ where: { emailKey }, select: { passwordHash: true } });
+    const eligible = purpose === "reset" ? Boolean(account) : !account?.passwordHash;
     const expiresAt = new Date(Date.now() + otpAge);
+    const details = { id, codeKey, expiresAt, attempts: 0, consumedAt: eligible ? null : new Date() };
     await tx.communityOtp.upsert({
-      where: { emailKey },
-      create: { id, emailKey, codeKey, expiresAt },
-      update: { id, codeKey, expiresAt, attempts: 0, consumedAt: null },
+      where: { emailKey: challengeKey },
+      create: { ...details, emailKey: challengeKey },
+      update: details,
     });
+    return eligible;
   });
 
-  const localDelivery = localOtpEnabled();
-  if (localDelivery) {
-    console.info(`[Community local verification] ${email} → ${code}`);
-  } else {
-    try {
-      await sendCommunityCode(email, code);
-    } catch {
-      await database().communityOtp.updateMany({ where: { id }, data: { consumedAt: new Date() } });
-      throw new CommunityError(503, "Verification email could not be sent. Try again in a minute.");
+  const local = localOtpEnabled();
+  after(async () => {
+    if (!deliver) return;
+    if (local) {
+      console.info(`[Community local verification] ${email} → ${code}`);
+      return;
     }
-  }
-
-  return { challenge: id, delivery: localDelivery ? "local-log" : "email" } as const;
+    try {
+      await sendCommunityCode(email, code, purpose);
+    } catch {
+      console.error("[community] account email delivery failed");
+    }
+  });
+  return { challenge: id, delivery: local ? "local-log" : "email" } as const;
 }
 
-export async function verifyCode(rawEmail: unknown, rawChallenge: unknown, code: unknown, ip: string, priorToken?: string) {
+async function createSession(tx: Prisma.TransactionClient, account: CommunityAccount, priorToken?: string) {
+  if (priorToken && sessionPattern.test(priorToken)) {
+    await tx.communitySession.deleteMany({ where: { tokenKey: digest("session", priorToken) } });
+  }
+  const token = randomBytes(32).toString("base64url");
+  const age = account.usernameCipher ? sessionAge : setupAge;
+  await tx.communitySession.create({
+    data: { accountId: account.id, tokenKey: digest("session", token), expiresAt: new Date(Date.now() + age) },
+  });
+  return { viewer: publicViewer(account), age, token };
+}
+
+export async function signInWithPassword(rawEmail: unknown, rawPassword: unknown, ip: string, priorToken?: string) {
+  const emailKey = digest("email", cleanEmail(rawEmail));
+  const password = passwordInput(rawPassword);
+  const account = await transaction(async tx => {
+    await limit(tx, "password-login-ip", ip, ip === "shared" ? 60 : 24, 15 * minute);
+    await limit(tx, "password-login-address", emailKey, 12, 15 * minute);
+    await limit(tx, "password-login-global", "all", 400, minute);
+    return tx.communityAccount.findUnique({ where: { emailKey } });
+  });
+  const valid = await verifyPassword(password, account?.passwordHash);
+  const incorrect = "Email or password is incorrect.";
+  if (!valid || !account) throw new CommunityError(401, incorrect);
+
+  return transaction(async tx => {
+    const current = await tx.communityAccount.findUnique({ where: { id: account.id } });
+    if (!current || current.passwordHash !== account.passwordHash) throw new CommunityError(401, incorrect);
+    return createSession(tx, current, priorToken);
+  });
+}
+
+export async function completePassword(
+  rawEmail: unknown, rawPurpose: unknown, rawChallenge: unknown, code: unknown,
+  rawPassword: unknown, ip: string, priorToken?: string,
+) {
+  const purpose = passwordPurpose(rawPurpose);
   const email = cleanEmail(rawEmail);
   const emailKey = digest("email", email);
+  const challengeKey = digest("password-challenge", `${purpose}:${emailKey}`);
   const id = idField(rawChallenge);
   if (typeof code !== "string" || !/^\d{6}$/.test(code)) throw new CommunityError(400, "Enter the six-digit email code.");
-  const token = randomBytes(32).toString("base64url");
+  const password = passwordInput(rawPassword, true, email);
 
   const result = await transaction(async tx => {
     await limit(tx, "otp-verify-ip", ip, ip === "shared" ? 160 : 45, 15 * minute);
     await limit(tx, "otp-verify-address", emailKey, 18, hour);
     const otp = await tx.communityOtp.findUnique({ where: { id } });
-    if (!otp || otp.emailKey !== emailKey || otp.consumedAt || otp.expiresAt <= new Date() || otp.attempts >= 5) return null;
+    if (!otp || otp.emailKey !== challengeKey || otp.consumedAt || otp.expiresAt <= new Date() || otp.attempts >= 5) return null;
     if (!matchesDigest(digest("otp", `${id}:${code}`), otp.codeKey)) {
       await tx.communityOtp.update({ where: { id }, data: { attempts: { increment: 1 } } });
       return null;
     }
 
+    const account = await tx.communityAccount.findUnique({ where: { emailKey } });
+    if (purpose === "reset" ? !account : Boolean(account?.passwordHash)) return null;
+    const passwordHash = await hashPassword(password);
     await tx.communityOtp.update({ where: { id }, data: { consumedAt: new Date() } });
-    const accountId = randomUUID();
-    const account = await tx.communityAccount.upsert({
-      where: { emailKey },
-      create: { id: accountId, emailKey, emailCipher: seal(email, `account:${accountId}:email`) },
-      update: {},
-    });
-    if (priorToken && sessionPattern.test(priorToken)) {
-      await tx.communitySession.deleteMany({ where: { tokenKey: digest("session", priorToken) } });
+    if (account) {
+      await tx.communitySession.deleteMany({ where: { accountId: account.id } });
+      const updated = await tx.communityAccount.update({ where: { id: account.id }, data: { passwordHash } });
+      if (purpose === "signup") return { session: await createSession(tx, updated, priorToken) };
+      return { session: null };
     }
-    const age = account.usernameCipher ? sessionAge : setupAge;
-    await tx.communitySession.create({
-      data: { accountId: account.id, tokenKey: digest("session", token), expiresAt: new Date(Date.now() + age) },
+
+    const accountId = randomUUID();
+    const created = await tx.communityAccount.create({
+      data: { id: accountId, emailKey, emailCipher: seal(email, `account:${accountId}:email`), passwordHash },
     });
-    return { viewer: publicViewer(account), age };
+    return { session: await createSession(tx, created, priorToken) };
   });
 
   if (!result) throw new CommunityError(400, "That code is invalid, expired, or has too many attempts. Request a new code if needed.");
-  return { ...result, token };
+  return result;
 }
 
 export async function accountFor(token?: string, tx?: Prisma.TransactionClient) {

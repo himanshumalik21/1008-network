@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { accountFor, publicViewer, requestCode, sessionAge, setupProfile, signOut, verifyCode } from "@/lib/community/auth";
+import { accountFor, completePassword, publicViewer, requestPasswordCode, sessionAge, setupProfile, signInWithPassword, signOut } from "@/lib/community/auth";
 import { addComment, createPost, readComments, readFeed, readReports, reportContent, resolveReport, setReaction } from "@/lib/community/feed";
 import { addWebsitePosts } from "@/lib/community/website-posts";
 import { checkOrigin, CommunityError, requestAddress } from "@/lib/community/security";
@@ -73,12 +73,20 @@ export async function POST(request: NextRequest) {
     const input = await readInput(request);
     const token = request.cookies.get(cookieName)?.value;
     switch (input.action) {
-      case "requestCode":
-        return json(await requestCode(input.email, requestAddress(request.headers)));
-      case "verifyCode": {
-        const verified = await verifyCode(input.email, input.challenge, input.code, requestAddress(request.headers), token);
-        const response = json({ viewer: verified.viewer });
-        response.cookies.set(cookieName, verified.token, { ...cookieOptions, maxAge: verified.age / 1000 });
+      case "requestPasswordCode":
+        return json(await requestPasswordCode(input.email, input.purpose, requestAddress(request.headers)));
+      case "signInWithPassword": {
+        const session = await signInWithPassword(input.email, input.password, requestAddress(request.headers), token);
+        const response = json({ viewer: session.viewer });
+        response.cookies.set(cookieName, session.token, { ...cookieOptions, maxAge: session.age / 1000 });
+        return response;
+      }
+      case "completePassword": {
+        const { session } = await completePassword(
+          input.email, input.purpose, input.challenge, input.code, input.password, requestAddress(request.headers), token,
+        );
+        const response = json({ viewer: session?.viewer ?? null });
+        if (session) response.cookies.set(cookieName, session.token, { ...cookieOptions, maxAge: session.age / 1000 });
         return response;
       }
       case "setupProfile": {

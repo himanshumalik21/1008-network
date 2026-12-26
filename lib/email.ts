@@ -534,9 +534,10 @@ export async function sendStudioInvestmentAlert(data: {
 
 
 /** Verification email must go directly to the address being verified. */
-export async function sendCommunityCode(to: string, code: string) {
-  const subject = "Your 1008 Network sign-in code";
-  const text = `Your 1008 Network code is ${code}. It expires in 10 minutes. If you did not request it, ignore this email.`;
+export async function sendCommunityCode(to: string, code: string, purpose: "signup" | "reset") {
+  const action = purpose === "reset" ? "reset your password" : "verify your account";
+  const subject = purpose === "reset" ? "Reset your 1008 Network password" : "Verify your 1008 Network account";
+  const text = `Your code to ${action} is ${code}. It expires in 10 minutes. If you did not request it, ignore this email.`;
   if (resend) {
     const { error } = await resend.emails.send({ from: `1008 Network <${SENDER_EMAIL}>`, to, subject, text });
     if (error) throw new Error("Verification mail could not be delivered");

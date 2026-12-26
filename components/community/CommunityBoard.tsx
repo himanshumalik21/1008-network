@@ -5,6 +5,7 @@ import { ArrowUpRight, BookOpen, Briefcase, Coins, LockKeyhole, Plus, Settings2,
 import Link from "next/link";
 import { pillars, type Page, type Pillar, type Post, type Viewer } from "@/lib/community/shared";
 import { AccountForm } from "./AccountForm";
+import { AccessLayout, CommunityAccess } from "./CommunityAccess";
 import { Moderation } from "./Moderation";
 import { PostCard } from "./PostCard";
 import { api, ApiError, errorText, input, panel, primary, secondary } from "./client";
@@ -156,6 +157,16 @@ export function CommunityBoard({ initialPillar, initialCompose, initialAccount }
     }
   }
 
+  if (sessionLoading) return <AccessLayout><p role="status" className="text-center text-sm text-slate-600">Checking membership…</p></AccessLayout>;
+  if (sessionError) return (
+    <AccessLayout>
+      <p role="alert" className="text-sm text-red-800">{sessionError}</p>
+      <button className={`${secondary} mt-3`} type="button" onClick={() => setSessionAttempt(attempt => attempt + 1)}>Try again</button>
+    </AccessLayout>
+  );
+  if (!viewer) return <CommunityAccess onSignIn={changeViewer} />;
+  if (!viewer.username) return <AccessLayout><AccountForm viewer={viewer} onChange={changeViewer} /></AccessLayout>;
+
   return (
     <div className="min-h-screen bg-slate-50 pb-16 pt-24 text-[#0A2540] sm:pt-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -180,17 +191,7 @@ export function CommunityBoard({ initialPillar, initialCompose, initialAccount }
           </div>
         </header>
 
-        {sessionLoading ? <p role="status" className={`${panel} mt-5 text-sm text-slate-600`}>Checking membership…</p> : sessionError ? (
-          <div role="alert" className={`${panel} mt-5`}>
-            <p className="text-sm text-red-800">{sessionError}</p>
-            <button className={`${secondary} mt-3`} type="button" onClick={() => setSessionAttempt(attempt => attempt + 1)}>Try again</button>
-          </div>
-        ) : !memberUsername ? (
-          <div className="mx-auto mt-5 max-w-xl space-y-3">
-            <p className="text-sm text-slate-700">Sign in and choose a username to read the discussion board.</p>
-            <AccountForm viewer={viewer} onChange={changeViewer} />
-          </div>
-        ) : <div className="mt-5 grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="mt-5 grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <aside>
             <nav aria-label="Community pillars" className="grid grid-cols-2 gap-2 lg:sticky lg:top-24 lg:grid-cols-1">
               {pillars.map(item => {
@@ -208,8 +209,8 @@ export function CommunityBoard({ initialPillar, initialCompose, initialAccount }
           </aside>
 
           <div className="min-w-0 space-y-4">
-            <div ref={accountArea} className="scroll-mt-24" hidden={!accountOpen && (!viewer || Boolean(viewer.username))}>
-              {(accountOpen || (viewer && !viewer.username)) && <AccountForm viewer={viewer} onChange={changeViewer} />}
+            <div ref={accountArea} className="scroll-mt-24" hidden={!accountOpen}>
+              {accountOpen && <AccountForm viewer={viewer} onChange={changeViewer} />}
             </div>
             {viewer?.suspendedUntil && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
               This account can read discussions. Posting and interactions are paused until {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(viewer.suspendedUntil))} IST.
@@ -261,7 +262,7 @@ export function CommunityBoard({ initialPillar, initialCompose, initialAccount }
               {next && <button type="button" className={secondary} disabled={more} onClick={() => void loadMore()}>{more ? "Loading…" : "More posts"}</button>}
             </section>
           </div>
-        </div>}
+        </div>
       </div>
     </div>
   );
