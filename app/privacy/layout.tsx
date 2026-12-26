@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import React from "react";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | 1008 Network",
+  title: "Privacy Policy",
   description: "Privacy policy and data protection terms for 1008 Network and associated venture portals.",
   alternates: {
     canonical: "https://www.1008.network/privacy",

@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | 1008 Network",
+  title: "Privacy Policy",
   description:
     "Privacy Policy and Data Protection Notice for 1008 Network. Learn how we safeguard founder theses, talent credentials, and operational data under Indian DPDP Act 2023 and global standards.",
   alternates: {

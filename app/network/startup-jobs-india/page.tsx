@@ -66,7 +66,7 @@ export default function StartupJobsIndiaPage() {
           </h1>
 
           <p className="text-base sm:text-lg text-[#425466] leading-relaxed max-w-3xl mx-auto font-normal">
-            We don't post low-signal job boards. 1008 Network directly matches experienced domain entrepreneurs with battle-tested technical CTOs, GTM commercial heads, and founding operators under structured milestone equity contracts.
+            We don&apos;t post low-signal job boards. 1008 Network directly matches experienced domain entrepreneurs with battle-tested technical CTOs, GTM commercial heads, and founding operators under structured milestone equity contracts.
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">

@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { submitContactInquiry } from "@/lib/actions";
-import { submitToWeb3Forms } from "@/lib/client-submit";
 import { trackContactSubmit } from "@/lib/analytics";
 import {
   Mail,
@@ -38,22 +37,6 @@ export default function ContactPage() {
     setStatus("submitting");
 
     try {
-      // 1. Dispatch directly via Web3Forms
-      submitToWeb3Forms({
-        subject: `📩 [CONTACT INQUIRY]: ${formData.type} - ${formData.name}`,
-        name: formData.name,
-        email: formData.email,
-        replyTo: formData.email,
-        data: {
-          name: formData.name,
-          email: formData.email,
-          company: formData.company || "Independent",
-          inquiryType: formData.type,
-          message: formData.message,
-        },
-      }).catch((err) => console.warn("Web3Forms background dispatch:", err));
-
-      // 2. Server Action
       const res = await submitContactInquiry(formData);
       if (res.success) {
         setStatus("success");
@@ -169,7 +152,7 @@ export default function ContactPage() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <Input
                     label="Your Name"
                     required
@@ -187,9 +170,9 @@ export default function ContactPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <Input
-                    label="Company / Organisation (Optional)"
+                    label="Company (Optional)"
                     placeholder="e.g. Apollo Hospitals / TCS"
                     value={formData.company}
                     onChange={(e) => setFormData({ ...formData, company: e.target.value })}
@@ -201,7 +184,7 @@ export default function ContactPage() {
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value })}
                   >
-                    <option value="Studio Inquiry">Build With 1008 Network (Venture Studio)</option>
+                    <option value="Studio Inquiry">Venture Studio (Build with 1008)</option>
                     <option value="Partner Network">1008 Network Partner Inquiry</option>
                     <option value="Investor / Syndicate">Venture Capital / Co-Investment</option>
                     <option value="Media / General">Media & General Partnerships</option>

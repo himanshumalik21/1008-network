@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import React from "react";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | 1008 Network",
+  title: "Terms of Service",
   description: "Terms of service and platform agreements for 1008 Network operations and portal services.",
   alternates: {
     canonical: "https://www.1008.network/terms",

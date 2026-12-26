@@ -28,6 +28,7 @@ import {
   Scale,
   Palette,
   Megaphone,
+  Settings2,
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
@@ -77,6 +78,7 @@ export default function GigsPage() {
     { id: "Legal, Contracts & Cap Table", label: "Legal & Cap Table", icon: Scale },
     { id: "UI/UX & Product Design", label: "UI/UX Design", icon: Palette },
     { id: "Digital Marketing & Performance", label: "Growth & Marketing", icon: Megaphone },
+    { id: "Operations & Process Automation", label: "Ops & Automation", icon: Settings2 },
   ];
 
   // Client-side filtering
@@ -177,6 +179,7 @@ export default function GigsPage() {
               <Search className="h-5 w-5 text-[#94A3B8] ml-4 shrink-0" />
               <input
                 type="text"
+                aria-label="Search gigs and sprints by skill, scope, or tech"
                 placeholder="Search by skill, scope, or tech (e.g. ERPNext, Apollo, Next.js, BIS, GST...)"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -184,6 +187,8 @@ export default function GigsPage() {
               />
               {searchQuery && (
                 <button
+                  type="button"
+                  aria-label="Clear search"
                   onClick={() => setSearchQuery("")}
                   className="p-1.5 mr-2 rounded-full text-[#94A3B8] hover:text-[#0A2540] hover:bg-[#F1F5F9] transition-colors"
                 >
@@ -220,7 +225,7 @@ export default function GigsPage() {
       {/* 2. Category Pill Filter Ribbon (Fiverr Style) */}
       <section className="bg-white border-b border-[#E2E8F0] sticky top-[65px] z-30 shadow-xs backdrop-blur-md bg-white/95">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-3">
+          <div className="flex items-center gap-2 overflow-x-auto md:flex-wrap no-scrollbar py-3">
             {categoryFilters.map((cat) => {
               const Icon = cat.icon;
               const isActive = selectedCategory === cat.id;
@@ -272,8 +277,10 @@ export default function GigsPage() {
           <div className="flex flex-wrap items-center gap-3">
             {/* Work Mode Filter */}
             <div className="flex items-center gap-1.5 text-xs text-[#64748B]">
-              <span>Mode:</span>
+              <label htmlFor="gigs-work-mode">Mode:</label>
               <select
+                id="gigs-work-mode"
+                aria-label="Filter by work mode"
                 value={selectedWorkMode}
                 onChange={(e) => setSelectedWorkMode(e.target.value)}
                 className="bg-white border border-[#CBD5E1] rounded-lg px-2.5 py-1.5 text-xs text-[#0A2540] font-medium focus:outline-none focus:border-[#635BFF]"
@@ -287,8 +294,10 @@ export default function GigsPage() {
 
             {/* Duration Filter */}
             <div className="flex items-center gap-1.5 text-xs text-[#64748B]">
-              <span>Timeline:</span>
+              <label htmlFor="gigs-timeline">Timeline:</label>
               <select
+                id="gigs-timeline"
+                aria-label="Filter by timeline"
                 value={selectedDuration}
                 onChange={(e) => setSelectedDuration(e.target.value)}
                 className="bg-white border border-[#CBD5E1] rounded-lg px-2.5 py-1.5 text-xs text-[#0A2540] font-medium focus:outline-none focus:border-[#635BFF]"

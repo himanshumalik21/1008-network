@@ -3,7 +3,7 @@ import React from "react";
 import { capitalFaqs } from "@/data/faqs";
 
 export const metadata: Metadata = {
-  title: "Capital for Businesses Worth Building | 1008 Capital Network",
+  title: "Capital for Businesses Worth Building | Capital Network",
   description:
     "1008 connects entrepreneurs building promising businesses with a curated network of capital partners. Founders bring the opportunity. Capital partners bring resources. 1008 helps create the connection.",
   keywords: [
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     "Venture Studio Capital",
   ],
   openGraph: {
-    title: "Capital for Businesses Worth Building | 1008 Capital Network",
+    title: "Capital for Businesses Worth Building | Capital Network",
     description:
       "1008 connects founders building promising businesses with a curated network of angels, family offices and other eligible capital partners.",
     url: "https://www.1008.network/capital",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Capital for Businesses Worth Building | 1008 Capital Network",
+    title: "Capital for Businesses Worth Building | Capital Network",
     description:
       "1008 connects founders building promising businesses with a curated network of angels, family offices and other eligible capital partners.",
   },

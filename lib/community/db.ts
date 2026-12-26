@@ -1,11 +1,11 @@
-import { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma } from "@prisma/client";
+import { getDb } from "../db";
 import { CommunityError, digest } from "./security";
 
-const runtime = globalThis as typeof globalThis & { communityDb?: PrismaClient };
-
 export function database() {
-  if (!process.env.DATABASE_URL) throw new CommunityError(503, "Community setup is incomplete.");
-  return runtime.communityDb ??= new PrismaClient();
+  const client = getDb();
+  if (!client) throw new CommunityError(503, "Community setup is incomplete.");
+  return client;
 }
 
 export function prismaError(error: unknown, code: string) {

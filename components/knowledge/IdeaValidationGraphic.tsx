@@ -50,7 +50,7 @@ export function IdeaValidationGraphic() {
               </div>
 
               <h4 className="text-base font-extrabold text-[#0A2540]">
-                "Great Concept! Let me know when you launch."
+                &quot;Great Concept! Let me know when you launch.&quot;
               </h4>
               <p className="text-xs text-[#627D98] leading-relaxed">
                 Founders pitch future hypothetical ideas to friends and industry contacts, mistaking polite praise for genuine commercial demand.

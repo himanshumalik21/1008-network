@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import React from "react";
 
 export const metadata: Metadata = {
-  title: "Get Started | 1008 Network — Five Growth Pathways",
+  title: "Get Started — Five Growth Pathways",
   description:
     "Connect with 1008 Network. Tell us which growth pathway you want to explore — Co-Founders & Talent, Funding & Investors, Outsource Operations, Gigs & Sprints, or Knowledge Playbooks.",
   keywords: [

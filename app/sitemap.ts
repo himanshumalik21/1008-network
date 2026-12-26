@@ -40,31 +40,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  // Tier 2: Interactive Intake Portals & Knowledge Resources (Priority 0.8)
+  // Tier 2: Interactive Portals & Knowledge Resources (Priority 0.8 - 0.9)
   const portalRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${baseUrl}/network/join`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/network/post`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
     {
       url: `${baseUrl}/gigs`,
       lastModified: now,
       changeFrequency: "daily",
       priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/gigs/post`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
     },
     {
       url: `${baseUrl}/knowledge`,
@@ -77,18 +59,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: "daily",
       priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/capital/post`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/capital/join`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
     },
   ];
 

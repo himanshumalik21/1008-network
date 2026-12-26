@@ -3,7 +3,7 @@ import React from "react";
 import { networkFaqs } from "@/data/faqs";
 
 export const metadata: Metadata = {
-  title: "Find a Co-Founder in India | Startup Talent & Executive Matching | 1008 Network",
+  title: "Find a Co-Founder in India | Startup Talent & Executive Matching",
   description:
     "Connect directly with Technical Co-Founders (CTO), Operations Leads, and B2B Sales Partners in India. Algorithmic matching for business owners and verified startup operators.",
   keywords: [

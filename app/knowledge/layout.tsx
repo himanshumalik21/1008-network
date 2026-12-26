@@ -3,7 +3,7 @@ import React from "react";
 import { initialKnowledgeResources } from "@/data/knowledgeResources";
 
 export const metadata: Metadata = {
-  title: "The 1008 Playbook — Practical Frameworks for Turning Ideas into Operating Businesses | 1008 Network",
+  title: "The 1008 Playbook — Practical Frameworks for Operating Businesses",
   description:
     "Practical playbooks, cash-flow architectures, working capital frameworks, and founder governance guides for building businesses in India.",
   keywords: [

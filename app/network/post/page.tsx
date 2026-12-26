@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { submitNetworkOpportunity } from "@/lib/actions";
-import { submitToWeb3Forms } from "@/lib/client-submit";
 import { isValidEmail, isValidUrl, sanitizeInput, checkClientRateLimit } from "@/lib/validation";
 import { RoleCategory, SectorCategory, LocationType, RoleType, CommitmentType, VentureStage } from "@/lib/types";
 import {
@@ -151,36 +150,6 @@ export default function PostOpportunityPage() {
     setMessage("");
 
     try {
-      // 1. Dispatch directly to join@1008.network via Web3Forms
-      await submitToWeb3Forms({
-        subject: `🤝 [MANUAL REVIEW REQUIRED - NETWORK POSTING]: ${formData.roleNeeded} in ${formData.sector} — ${formData.founderName}`,
-        name: sanitizeInput(formData.founderName),
-        email: sanitizeInput(formData.founderEmail),
-        replyTo: sanitizeInput(formData.founderEmail),
-        botcheck: formData._hp_trap,
-        data: {
-          actionRequired: "Manual editorial review and publishing approval for listing",
-          founderName: formData.founderName,
-          founderEmail: formData.founderEmail,
-          founderLinkedin: formData.founderLinkedin,
-          founderPriorExperience: formData.founderPriorExperience,
-          domainYears: `${formData.domainYears}+ Years`,
-          opportunityTitle: formData.opportunityTitle,
-          roleNeeded: formData.roleNeeded,
-          roleType: formData.roleType,
-          commitment: formData.commitment,
-          stage: formData.stage,
-          sector: formData.sector,
-          location: formData.location,
-          equityOffered: formData.equityOffered,
-          stipendOffered: formData.stipendOffered || "Equity + Milestone Upside",
-          skillsRequired: formData.skillsRequired || "None specified",
-          ventureThesis: formData.ventureThesis,
-          idealCandidateProfile: formData.idealCandidateProfile,
-        },
-      });
-
-      // 2. Server Action (fallback / logging)
       const res = await submitNetworkOpportunity({
         founderName: sanitizeInput(formData.founderName),
         founderEmail: sanitizeInput(formData.founderEmail),
@@ -195,13 +164,19 @@ export default function PostOpportunityPage() {
         stipendOffered: sanitizeInput(formData.stipendOffered),
         ventureThesis: sanitizeInput(formData.ventureThesis),
         idealCandidateProfile: sanitizeInput(formData.idealCandidateProfile),
+        _hp_trap: formData._hp_trap,
       });
 
-      setStatus("success");
-      setMessage(
-        res?.message ||
-          "Your opportunity requirement has been received and routed to join@1008.network for editorial review. Once approved, your listing will be activated on the network board."
-      );
+      if (res.success) {
+        setStatus("success");
+        setMessage(
+          res.message ||
+            "Your opportunity requirement has been received and routed to join@1008.network for editorial review. Once approved, your listing will be activated on the network board."
+        );
+      } else {
+        setStatus("error");
+        setMessage(res.message);
+      }
     } catch {
       setStatus("error");
       setMessage("Failed to submit opportunity. Please contact join@1008.network directly.");

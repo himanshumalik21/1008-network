@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!resource) {
     return {
-      title: "Knowledge Resource Not Found | 1008 Network",
+      title: "Knowledge Resource Not Found",
     };
   }
 
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   ];
 
   return {
-    title: `${resource.title} | 1008 Network`,
+    title: resource.title,
     description: resource.subtitle || resource.summary,
     keywords: keywords.join(", "),
     openGraph: {
@@ -112,7 +112,7 @@ export default async function KnowledgeDetailPage({ params }: PageProps) {
     "@type": "TechArticle",
     headline: resource.title,
     description: resource.subtitle || resource.summary,
-    image: "https://www.1008.network/logo.png",
+    image: "https://www.1008.network/1008-network-logo.png",
     datePublished: resource.publishedAt,
     dateModified: resource.publishedAt,
     author: {
@@ -125,7 +125,7 @@ export default async function KnowledgeDetailPage({ params }: PageProps) {
       name: "1008 Network",
       logo: {
         "@type": "ImageObject",
-        url: "https://www.1008.network/logo.png",
+        url: "https://www.1008.network/1008-network-logo.png",
       },
     },
     mainEntityOfPage: {

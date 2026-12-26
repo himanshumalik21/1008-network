@@ -59,6 +59,9 @@ export function Modal({
 
       {/* Dialog Card */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? "modal-dialog-title" : undefined}
         className={cn(
           "relative w-full z-10 my-auto sm:my-8 rounded-2xl bg-white border border-[#E6E8EB] p-5 sm:p-8 text-[#0A2540] shadow-[0_20px_60px_-15px_rgba(10,37,64,0.15)] transition-all duration-300 animate-in zoom-in-95 max-h-[90vh] max-h-[90dvh] overflow-y-auto overflow-touch",
           widthMap[maxWidth]
@@ -66,8 +69,9 @@ export function Modal({
       >
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 p-2 rounded-full text-[#627D98] hover:text-[#0A2540] hover:bg-[#F6F9FC] transition-colors focus:outline-none"
+          className="absolute right-4 top-4 p-2 rounded-full text-[#627D98] hover:text-[#0A2540] hover:bg-[#F6F9FC] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#635BFF]"
           aria-label="Close modal"
         >
           <X className="h-5 w-5" />
@@ -77,7 +81,7 @@ export function Modal({
         {(title || subtitle) && (
           <div className="mb-6 pr-8 text-left border-b border-[#E6E8EB] pb-4">
             {title && (
-              <h3 className="text-xl font-bold tracking-tight text-[#0A2540] font-sans">
+              <h3 id="modal-dialog-title" className="text-xl font-bold tracking-tight text-[#0A2540] font-sans">
                 {title}
               </h3>
             )}

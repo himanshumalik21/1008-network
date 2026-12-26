@@ -174,7 +174,7 @@ export function PillarsBentoSection() {
                     </div>
 
                     <span className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${pillar.accentBg}`}>
-                      {pillar.pillarNumber} // {pillar.verb}
+                      {pillar.pillarNumber} {"//"} {pillar.verb}
                     </span>
                   </div>
 

@@ -3,7 +3,7 @@ import React from "react";
 import { studioFaqs } from "@/data/faqs";
 
 export const metadata: Metadata = {
-  title: "Venture Studio & Turnkey Business Operations | 1008 Network",
+  title: "Venture Studio & Turnkey Business Operations",
   description:
     "1008 Network is the operational co-builder for founders in India. We handle manufacturing plant setup, ERP software deployment, team hiring, and working capital for shared equity with zero retainers.",
   keywords: [
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Venture Studio & Turnkey Business Operations | 1008 Network",
+    title: "Venture Studio & Turnkey Business Operations",
     description:
       "Turnkey operational execution, factory setup, ERP deployment, and growth hiring for shared venture equity in India.",
   },

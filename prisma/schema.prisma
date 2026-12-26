@@ -64,19 +64,22 @@ model Opportunity {
 }
 
 model OpportunityApplication {
-  id            String      @id @default(cuid())
-  opportunityId String
-  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
-  applicantName String
-  email         String
-  phone         String
-  linkedinUrl   String
-  yearsOfExp    Int
-  pitchNote     String
-  portfolioUrl  String?
-  createdAt     DateTime    @default(now())
+  id               String       @id @default(cuid())
+  opportunityId    String?
+  opportunity      Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  opportunityRef   String?
+  opportunityTitle String?
+  applicantName    String
+  email            String
+  phone            String
+  linkedinUrl      String
+  yearsOfExp       Int
+  pitchNote        String
+  portfolioUrl     String?
+  createdAt        DateTime     @default(now())
 
   @@index([opportunityId])
+  @@index([opportunityRef])
   @@index([email])
 }
 
@@ -125,19 +128,21 @@ model DealCard {
 }
 
 model DealExpressionOfInterest {
-  id              String   @id @default(cuid())
-  dealId          String
-  deal            DealCard @relation(fields: [dealId], references: [id], onDelete: Cascade)
-  investorName    String
-  investorEmail   String
-  investorPhone   String
-  investorType    String   // "Angel", "Family Office", "CXO Syndicate", "Fund"
-  ticketSizeINR   Float    // in Lakhs
+  id               String    @id @default(cuid())
+  dealId           String?
+  deal             DealCard? @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  dealRef          String?
+  investorName     String
+  investorEmail    String
+  investorPhone    String
+  investorType     String   // "Angel", "Family Office", "CXO Syndicate", "Fund"
+  ticketSizeINR    Float    // in Lakhs
   accreditedStatus Boolean  @default(true)
-  notes           String?
-  createdAt       DateTime @default(now())
+  notes            String?
+  createdAt        DateTime @default(now())
 
   @@index([dealId])
+  @@index([dealRef])
   @@index([investorEmail])
 }
 
@@ -175,6 +180,127 @@ model NewsletterSubscriber {
   createdAt DateTime @default(now())
 
   @@index([email])
+}
+
+model TalentProfile {
+  id                  String   @id @default(cuid())
+  fullName            String
+  email               String
+  phone               String?
+  linkedinUrl         String
+  currentRole         String
+  yearsOfExperience   Int
+  primaryFunction     String
+  location            String
+  preferredCommitment String
+  targetEquityRange   String?
+  keySkills           String?
+  sectorsOfInterest   String?
+  bio                 String?
+  createdAt           DateTime @default(now())
+
+  @@index([email])
+  @@index([primaryFunction])
+}
+
+model InvestorProfile {
+  id                  String   @id @default(cuid())
+  name                String
+  email               String
+  phone               String
+  investorType        String
+  capitalAmount       String
+  riskAppetite        String
+  preferredIndustries String[]
+  notes               String?
+  createdAt           DateTime @default(now())
+
+  @@index([email])
+}
+
+model StartupCapitalRequest {
+  id            String   @id @default(cuid())
+  startupName   String
+  founderName   String
+  email         String
+  phone         String
+  sector        String
+  currentStage  String
+  targetCapital String
+  capitalUse    String
+  pitchDeckUrl  String?
+  thesis        String
+  createdAt     DateTime @default(now())
+
+  @@index([email])
+  @@index([sector])
+}
+
+model StudioInvestmentRequest {
+  id             String   @id @default(cuid())
+  fullName       String
+  email          String
+  phone          String
+  intendedTicket String
+  investorType   String
+  notes          String?
+  createdAt      DateTime @default(now())
+
+  @@index([email])
+}
+
+model GigRequest {
+  id             String   @id @default(cuid())
+  businessName   String
+  contactName    String
+  contactEmail   String
+  contactPhone   String?
+  gigTitle       String
+  category       String
+  budgetINR      String
+  duration       String
+  workMode       String
+  location       String
+  goalSummary    String
+  deliverables   String
+  skillsRequired String?
+  createdAt      DateTime @default(now())
+
+  @@index([contactEmail])
+  @@index([category])
+}
+
+model GigApplication {
+  id               String   @id @default(cuid())
+  gigId            String
+  gigTitle         String
+  businessName     String
+  freelancerName   String
+  freelancerEmail  String
+  freelancerPhone  String?
+  profileUrl       String
+  pitchNote        String
+  proposedTimeline String?
+  expectedPay      String?
+  createdAt        DateTime @default(now())
+
+  @@index([gigId])
+  @@index([freelancerEmail])
+}
+
+model GetStartedSubmission {
+  id        String   @id @default(cuid())
+  pillar    String
+  fullName  String
+  email     String
+  phone     String
+  city      String?
+  stage     String
+  details   String
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([pillar])
 }
 
 model CommunityAccount {

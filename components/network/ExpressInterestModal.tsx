@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Badge } from "@/components/brand/Badge";
-import { submitToWeb3Forms } from "@/lib/client-submit";
+import { applyToOpportunity } from "@/lib/actions";
 import { isValidEmail, isValidPhone, isValidUrl, sanitizeInput, checkClientRateLimit } from "@/lib/validation";
 import { trackNetworkApply } from "@/lib/analytics";
 import {
@@ -106,30 +106,26 @@ export function ExpressInterestModal({
     setErrorMessage("");
 
     try {
-      await submitToWeb3Forms({
-        subject: `🤝 [EXPRESS INTEREST]: ${opportunity.title} — ${formData.fullName}`,
+      const res = await applyToOpportunity(opportunity.id, {
         name: sanitizeInput(formData.fullName),
         email: sanitizeInput(formData.email),
-        replyTo: sanitizeInput(formData.email),
-        botcheck: formData._hp_trap,
-        data: {
-          opportunityId: opportunity.id,
-          opportunityTitle: opportunity.title,
-          targetRole: opportunity.role,
-          targetSector: opportunity.sector,
-          applicantName: formData.fullName,
-          applicantEmail: formData.email,
-          applicantPhone: formData.phone || "Not provided",
-          linkedinUrl: formData.linkedinUrl,
-          yearsOfExperience: `${formData.yearsOfExperience} Years`,
-          currentCompanyOrRole: formData.currentCompanyOrRole,
-          preferredCommitment: formData.commitment,
-          pitchMessage: formData.pitchMessage,
-        },
+        phone: sanitizeInput(formData.phone),
+        linkedin: sanitizeInput(formData.linkedinUrl),
+        yearsOfExp: parseInt(formData.yearsOfExperience, 10) || 1,
+        pitch: sanitizeInput(formData.pitchMessage),
+        opportunityTitle: opportunity.title,
+        currentCompanyOrRole: sanitizeInput(formData.currentCompanyOrRole),
+        commitment: formData.commitment,
+        _hp_trap: formData._hp_trap,
       });
 
-      trackNetworkApply(opportunity.id, opportunity.role);
-      setStatus("success");
+      if (res.success) {
+        trackNetworkApply(opportunity.id, opportunity.role);
+        setStatus("success");
+      } else {
+        setStatus("error");
+        setErrorMessage(res.message);
+      }
     } catch {
       setStatus("error");
       setErrorMessage("Unable to submit application right now. Please email join@1008.network directly.");

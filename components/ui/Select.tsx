@@ -19,13 +19,12 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           <label
             htmlFor={selectId}
             className="text-xs font-semibold uppercase tracking-wider text-[#627D98] flex items-center min-h-[20px] leading-tight"
-            title={label}
           >
-            <span className="truncate">{label}</span>
+            <span>{label}</span>
             {props.required && <span className="text-[#F4511E] ml-1 shrink-0">*</span>}
           </label>
         )}
-        <div className="relative flex items-center">
+        <div className="relative flex items-center min-w-0">
           {leftIcon && (
             <div className="absolute left-3.5 text-[#627D98] pointer-events-none z-10">
               {leftIcon}
@@ -35,7 +34,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             id={selectId}
             ref={ref}
             className={cn(
-              "w-full h-11 rounded-xl bg-white border border-[#E6E8EB] px-3.5 pr-10 text-sm text-[#0A2540] transition-colors appearance-none focus:border-[#635BFF] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#635BFF] disabled:opacity-50 shadow-xs cursor-pointer",
+              "w-full h-11 rounded-xl bg-white border border-[#E6E8EB] px-3.5 pr-10 text-sm text-[#0A2540] truncate transition-colors appearance-none focus:border-[#635BFF] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#635BFF] disabled:opacity-50 shadow-xs cursor-pointer",
               leftIcon && "pl-10",
               error && "border-red-500 focus:border-red-500 focus:ring-red-500",
               className

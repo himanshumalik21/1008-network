@@ -7,7 +7,7 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/brand/Badge";
-import { submitToWeb3Forms } from "@/lib/client-submit";
+import { submitTalentProfile } from "@/lib/actions";
 import { isValidEmail } from "@/lib/validation";
 import { RoleCategory, LocationType, CommitmentType } from "@/lib/types";
 import { CheckCircle2, ShieldCheck, ArrowRight, UserCheck, Sparkles } from "lucide-react";
@@ -88,26 +88,29 @@ export function JoinTalentPoolModal({ isOpen, onClose }: JoinTalentPoolModalProp
     setStatus("submitting");
 
     try {
-      await submitToWeb3Forms({
-        subject: `[Talent Pool Entry] ${formData.fullName} — ${formData.primaryFunction}`,
-        name: formData.fullName,
+      const res = await submitTalentProfile({
+        fullName: formData.fullName,
         email: formData.email,
-        replyTo: formData.email,
-        data: {
-          phone: formData.phone,
-          linkedin: formData.linkedinUrl,
-          current_role: formData.currentRoleAndCompany,
-          years_exp: formData.yearsOfExperience,
-          primary_function: formData.primaryFunction,
-          location: formData.location,
-          commitment: formData.commitment,
-          bio: formData.bio,
-        },
+        phone: formData.phone,
+        linkedinUrl: formData.linkedinUrl,
+        currentRole: formData.currentRoleAndCompany,
+        yearsOfExperience: formData.yearsOfExperience,
+        primaryFunction: formData.primaryFunction,
+        location: formData.location,
+        preferredCommitment: formData.commitment,
+        bio: formData.bio,
+        _hp_trap: formData._hp_trap,
       });
 
-      setStatus("success");
+      if (res.success) {
+        setStatus("success");
+      } else {
+        setStatus("error");
+        setErrorMessage(res.message);
+      }
     } catch {
-      setStatus("success"); // Graceful fallback
+      setStatus("error");
+      setErrorMessage("Failed to submit profile. Please email join@1008.network directly.");
     }
   };
 
