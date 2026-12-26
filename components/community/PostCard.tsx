@@ -1,10 +1,16 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Flag, HeartHandshake, Lightbulb, MessageSquare, Star } from "lucide-react";
-import { pillars, reactions, reportReasons, type Comment, type Page, type Post, type Reaction } from "@/lib/community/shared";
+import { Fragment, useState, type FormEvent } from "react";
+import {
+  Bookmark, Check, Flag, HeartHandshake, Lightbulb, LockKeyhole, MapPin, MessageSquare,
+  Pencil, Pin, Share2, Star, Trash2,
+} from "lucide-react";
+import Link from "next/link";
+import { pillars, postIntents, reactions, reportReasons, type Post, type Reaction, type Viewer } from "@/lib/community/shared";
 import { api, errorText } from "./client";
+import { CommentThread } from "./CommentThread";
 import { CommunityAvatar } from "./CommunityAvatar";
+import { PostComposer } from "./PostComposer";
 import styles from "./CommunityFeed.module.css";
 
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "always" });
@@ -20,106 +26,139 @@ function PostTime({ value }: { value: string }) {
   return <time dateTime={value} title={fullDate.format(date)} className={`text-xs ${styles.muted}`}>{label}</time>;
 }
 
-function ReportAction({ postId, commentId }: { postId: string; commentId?: string }) {
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState("");
-
-  async function report(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      await api({ payload: { action: "report", postId, commentId, reason } });
-      setSent(true);
-      setOpen(false);
-    } catch (error) {
-      setError(errorText(error));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (sent) return <span role="status" className={`text-xs ${styles.muted}`}>Report sent</span>;
+function LinkedText({ text }: { text: string }) {
+  const urlRegex = /(https?:\/\/[^\s<>"')\]]+)/g;
+  const parts = text.split(urlRegex);
   return (
-    <div>
-      <button type="button" className={styles.action} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Flag size={14} aria-hidden="true" /> Report
-      </button>
-      {open && <form className="mt-1 flex flex-wrap items-end gap-2" onSubmit={report}>
-        <label className="grid gap-1 text-xs font-medium">Reason
-          <select className={styles.field} required value={reason} onChange={event => setReason(event.target.value)}>
-            <option value="">Choose a reason</option>
-            {reportReasons.map(reason => <option key={reason}>{reason}</option>)}
-          </select>
-        </label>
-        <button className={styles.action} disabled={busy}>Send report</button>
-        {error && <p role="alert" className={`w-full text-sm ${styles.error}`}>{error}</p>}
-      </form>}
-    </div>
+    <>
+      {parts.map((part, idx) => {
+        if (/^https?:\/\//.test(part)) {
+          return (
+            <a key={idx} href={part} target="_blank" rel="ugc nofollow noopener noreferrer" className="underline underline-offset-2 hover:opacity-80">
+              {part}
+            </a>
+          );
+        }
+        return <Fragment key={idx}>{part}</Fragment>;
+      })}
+    </>
   );
 }
 
-export function PostCard({ post, suspended, onHashtag }: { post: Post; suspended: boolean; onHashtag: (tag: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const [thread, setThread] = useState<Page<Comment> | null>(null);
-  const [body, setBody] = useState("");
-  const [added, setAdded] = useState(0);
-  const [reaction, setReaction] = useState<Pick<Post, "counts" | "myReaction"> | null>(null);
+export function PostCard({
+  post: initialPost,
+  viewer,
+  onHashtag,
+  onRequireAuth,
+  onDeleted,
+  defaultCommentsOpen = false,
+}: {
+  post: Post;
+  viewer: Viewer | null;
+  onHashtag?: (tag: string) => void;
+  onRequireAuth: () => void;
+  onDeleted?: (postId: string) => void;
+  defaultCommentsOpen?: boolean;
+}) {
+  const [post, setPost] = useState<Post>(initialPost);
+  const [editing, setEditing] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(defaultCommentsOpen);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("");
+  const [reported, setReported] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [pending, setPending] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const available = !suspended;
-  const topic = pillars.find(pillar => pillar.id === post.pillar);
-  const currentReaction = reaction ?? post;
 
-  async function loadComments(cursor?: string) {
-    setLoading(true);
-    setError("");
-    try {
-      const page = await api<Page<Comment>>({ query: { view: "comments", post: post.id, ...(cursor && { cursor }) } });
-      setThread(previous => ({
-        next: page.next,
-        items: cursor && previous ? [...previous.items, ...page.items.filter(item => !previous.items.some(old => old.id === item.id))] : page.items,
-      }));
-    } catch (error) {
-      setError(errorText(error));
-    } finally {
-      setLoading(false);
-    }
-  }
+  const suspended = Boolean(viewer?.suspendedUntil);
+  const topic = pillars.find(p => p.id === post.pillar);
+  const intentMeta = postIntents.find(i => i.id === post.intent);
 
   async function react(kind: Reaction) {
+    if (!viewer?.username) { onRequireAuth(); return; }
     setPending(true);
     setError("");
     try {
       const result = await api<Pick<Post, "counts" | "myReaction">>({
-        payload: { action: "react", postId: post.id, kind: currentReaction.myReaction === kind ? null : kind },
+        payload: { action: "react", postId: post.id, kind: post.myReaction === kind ? null : kind },
       });
-      setReaction(result);
-    } catch (error) {
-      setError(errorText(error));
+      setPost(prev => ({ ...prev, ...result }));
+    } catch (err) {
+      setError(errorText(err));
     } finally {
       setPending(false);
     }
   }
 
-  async function comment(event: FormEvent) {
-    event.preventDefault();
+  async function toggleBookmark() {
+    if (!viewer?.username) { onRequireAuth(); return; }
     setPending(true);
     setError("");
     try {
-      const result = await api<{ comment: Comment }>({ payload: { action: "comment", postId: post.id, body } });
-      setThread(previous => ({ items: [result.comment, ...(previous?.items ?? [])], next: previous?.next ?? null }));
-      setAdded(count => count + 1);
-      setBody("");
-    } catch (error) {
-      setError(errorText(error));
+      const res = await api<{ bookmarked: boolean }>({ payload: { action: "bookmark", postId: post.id } });
+      setPost(prev => ({ ...prev, bookmarked: res.bookmarked }));
+    } catch (err) {
+      setError(errorText(err));
     } finally {
       setPending(false);
     }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm("Delete this post? This removes the discussion from the community.")) return;
+    setPending(true);
+    setError("");
+    try {
+      await api({ payload: { action: "deletePost", postId: post.id } });
+      onDeleted?.(post.id);
+    } catch (err) {
+      setError(errorText(err));
+      setPending(false);
+    }
+  }
+
+  async function handleReport(event: FormEvent) {
+    event.preventDefault();
+    if (!viewer?.username) { onRequireAuth(); return; }
+    setPending(true);
+    setError("");
+    try {
+      await api({ payload: { action: "report", postId: post.id, reason: reportReason } });
+      setReported(true);
+      setReportOpen(false);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function copyShareLink() {
+    const url = `${window.location.origin}/community/post/${post.id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback ignored
+    }
+  }
+
+  if (editing && viewer?.username) {
+    return (
+      <article className={styles.section}>
+        <PostComposer
+          username={viewer.username}
+          editingPost={post}
+          initiallyOpen
+          onCancel={() => setEditing(false)}
+          onSaved={patch => {
+            setPost(prev => ({ ...prev, ...patch }));
+            setEditing(false);
+          }}
+        />
+      </article>
+    );
   }
 
   return (
@@ -128,60 +167,133 @@ export function PostCard({ post, suspended, onHashtag }: { post: Post; suspended
         <CommunityAvatar username={post.username} official={post.official} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="break-all text-sm font-bold">{post.official ? "1008 Network" : `@${post.username}`}</span>
-            {post.official && <span className={`text-xs ${styles.muted}`}>@{post.username}</span>}
+            <Link href={`/community/u/${post.username}`} className="text-sm font-bold hover:underline">
+              {post.official ? "1008 Network" : post.displayName}
+            </Link>
+            <Link href={`/community/u/${post.username}`} className={`text-xs hover:underline ${styles.muted}`}>
+              @{post.username}
+            </Link>
             <span aria-hidden="true" className={styles.muted}>·</span>
             <PostTime value={post.createdAt} />
+            {post.editedAt && <span className={`text-xs ${styles.muted}`}>· Edited</span>}
           </div>
-          {topic && <span className={`${styles.pillar} mt-2`}>{topic.name}</span>}
+          {post.authorHeadline && !post.official && (
+            <p className={`mt-0.5 truncate text-xs ${styles.muted}`}>{post.authorHeadline}</p>
+          )}
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {post.pinnedAt && <span className={styles.badge}><Pin size={11} aria-hidden="true" /> Pinned</span>}
+            {topic && <span className={styles.pillar}>{topic.name}</span>}
+            {intentMeta && post.intent !== "DISCUSSION" && <span className={styles.badge}>{intentMeta.label}</span>}
+            {post.visibility === "MEMBERS_ONLY" && (
+              <span className={styles.badge}><LockKeyhole size={11} aria-hidden="true" /> Members only</span>
+            )}
+            {post.location && (
+              <span className={styles.badge}><MapPin size={11} aria-hidden="true" /> {post.location}</span>
+            )}
+            {post.roleLabel && <span className={styles.badge}>{post.roleLabel}</span>}
+          </div>
         </div>
       </div>
 
       <div className="mt-3 sm:pl-[52px]">
-        <h3 id={`post-${post.id}`} className="break-words text-lg font-bold leading-snug tracking-tight sm:text-xl">{post.title}</h3>
-        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed sm:text-base">{post.body}</p>
-        {post.source && <p className={`mt-3 text-xs ${styles.muted}`}>
-          Source · <a className="underline underline-offset-2" href={post.source.url} target="_blank" rel="noopener noreferrer">{post.source.name}</a> · {post.source.date}
-        </p>}
-        {post.hashtags.length > 0 && <ul aria-label="Hashtags" className="mt-3 flex flex-wrap gap-1.5">
-          {post.hashtags.map(tag => <li key={tag}><button type="button" className={styles.tagLink} onClick={() => onHashtag(tag)}>#{tag}</button></li>)}
-        </ul>}
-        <div className="mt-3 flex flex-wrap items-start gap-x-1">
-          <button type="button" aria-expanded={open} className={styles.action} onClick={() => { setOpen(!open); if (!open && !thread) void loadComments(); }}>
-            <MessageSquare size={17} aria-hidden="true" /> Reply <span className="tabular-nums">{post.commentCount + added}</span>
+        <h3 id={`post-${post.id}`} className="break-words text-lg font-bold leading-snug tracking-tight sm:text-xl">
+          <Link href={`/community/post/${post.id}`} className="hover:underline">
+            {post.title}
+          </Link>
+        </h3>
+        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed sm:text-base">
+          <LinkedText text={post.body} />
+        </p>
+
+        {post.source && (
+          <p className={`mt-3 text-xs ${styles.muted}`}>
+            Source · <a className="underline underline-offset-2" href={post.source.url} target="_blank" rel="noopener noreferrer">{post.source.name}</a> · {post.source.date}
+          </p>
+        )}
+
+        {(post.hashtags.length > 0 || post.skills.length > 0) && (
+          <ul aria-label="Topics and skills" className="mt-3 flex flex-wrap gap-1.5">
+            {post.hashtags.map(tag => (
+              <li key={tag}>
+                {onHashtag ? (
+                  <button type="button" className={styles.tagLink} onClick={() => onHashtag(tag)}>#{tag}</button>
+                ) : (
+                  <Link href={`/community?tag=${encodeURIComponent(tag)}`} className={styles.tagLink}>#{tag}</Link>
+                )}
+              </li>
+            ))}
+            {post.skills.map(skill => (
+              <li key={skill} className={styles.badge}>{skill}</li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-3 flex flex-wrap items-center gap-1">
+          <button type="button" aria-expanded={commentsOpen} className={styles.action} onClick={() => setCommentsOpen(v => !v)}>
+            <MessageSquare size={16} aria-hidden="true" /> Reply <span className="tabular-nums">{post.commentCount}</span>
           </button>
+
           {reactions.map(({ id, label }) => {
             const Icon = reactionIcons[id];
-            return <button key={id} type="button" aria-pressed={currentReaction.myReaction === id} className={styles.action}
-              disabled={pending || suspended} onClick={() => void react(id)}>
-              <Icon size={16} aria-hidden="true" /> {label} <span className="tabular-nums">{currentReaction.counts[id]}</span>
-            </button>;
+            return (
+              <button key={id} type="button" aria-pressed={post.myReaction === id} className={styles.action}
+                disabled={pending || suspended} onClick={() => void react(id)}>
+                <Icon size={15} aria-hidden="true" /> {label} <span className="tabular-nums">{post.counts[id]}</span>
+              </button>
+            );
           })}
-          {available && <ReportAction postId={post.id} />}
+
+          <button type="button" aria-pressed={post.bookmarked} className={styles.action} disabled={pending} onClick={() => void toggleBookmark()}>
+            <Bookmark size={15} aria-hidden="true" /> {post.bookmarked ? "Saved" : "Save"}
+          </button>
+
+          <button type="button" className={styles.action} onClick={() => void copyShareLink()}>
+            {copied ? <><Check size={15} aria-hidden="true" /> Copied</> : <><Share2 size={15} aria-hidden="true" /> Share</>}
+          </button>
+
+          {post.canEdit && (
+            <button type="button" className={styles.action} onClick={() => setEditing(true)}>
+              <Pencil size={15} aria-hidden="true" /> Edit
+            </button>
+          )}
+          {post.canDelete && (
+            <button type="button" className={styles.action} disabled={pending} onClick={() => void handleDelete()}>
+              <Trash2 size={15} aria-hidden="true" /> Delete
+            </button>
+          )}
+
+          {reported ? (
+            <span role="status" className={`px-2 text-xs ${styles.muted}`}>Report sent</span>
+          ) : (
+            <button type="button" className={styles.action} aria-expanded={reportOpen}
+              onClick={() => { if (!viewer?.username) onRequireAuth(); else setReportOpen(v => !v); }}>
+              <Flag size={14} aria-hidden="true" /> Report
+            </button>
+          )}
         </div>
+
+        {reportOpen && (
+          <form className="mt-2 flex flex-wrap items-end gap-2" onSubmit={handleReport}>
+            <select className={styles.field} required value={reportReason} onChange={e => setReportReason(e.target.value)}>
+              <option value="">Choose a report reason</option>
+              {reportReasons.map(r => <option key={r}>{r}</option>)}
+            </select>
+            <button className={styles.button} disabled={pending}>Send report</button>
+          </form>
+        )}
+
         {error && <p role="alert" className={`mt-2 text-sm ${styles.error}`}>{error}</p>}
-        {open && <div className={`mt-3 space-y-3 border-t pt-4 ${styles.line}`}>
-          {available && <form onSubmit={comment} className="grid gap-2">
-            <label className="grid gap-1 text-sm font-semibold">Your reply
-              <textarea className={styles.field} rows={2} required minLength={2} maxLength={800} value={body} onChange={event => setBody(event.target.value)} />
-            </label>
-            <button className={`${styles.button} justify-self-end`} disabled={pending || loading || body.trim().length < 2}>Post reply</button>
-          </form>}
-          {loading && <p role="status" className={`text-sm ${styles.muted}`}>Loading replies…</p>}
-          {thread?.items.length === 0 && <p className={`text-sm ${styles.muted}`}>No replies yet.</p>}
-          {thread?.items.map(comment => <div key={comment.id} className={`flex items-start gap-2.5 border-t pt-3 ${styles.line}`}>
-            <CommunityAvatar username={comment.username} />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="break-all text-sm font-bold">@{comment.username}</span>
-                <PostTime value={comment.createdAt} />
-              </div>
-              <p className="mt-1 whitespace-pre-wrap break-words text-sm">{comment.body}</p>
-              {available && <ReportAction postId={post.id} commentId={comment.id} />}
-            </div>
-          </div>)}
-          {thread?.next && <button className={styles.action} type="button" disabled={loading} onClick={() => void loadComments(thread.next!)}>Older replies</button>}
-        </div>}
+
+        {commentsOpen && (
+          <div className={`mt-4 border-t pt-4 ${styles.line}`}>
+            <CommentThread
+              postId={post.id}
+              viewer={viewer}
+              onRequireAuth={onRequireAuth}
+              onCountDelta={delta => setPost(prev => ({ ...prev, commentCount: Math.max(0, prev.commentCount + delta) }))}
+            />
+          </div>
+        )}
       </div>
     </article>
   );

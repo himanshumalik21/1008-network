@@ -1,0 +1,230 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  ArrowLeft, Bell, Bookmark, FileText, House, LogIn, LogOut, Moon, Settings, Shield, Sun, Users, X,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { Viewer } from "@/lib/community/shared";
+import { AccountForm } from "./AccountForm";
+import { CommunityAccess } from "./CommunityAccess";
+import { CommunityAvatar } from "./CommunityAvatar";
+import { api, errorText } from "./client";
+import styles from "./CommunityFeed.module.css";
+
+type AuthMode = "signin" | "signup" | "reset";
+
+export function CommunityShell({
+  initialViewer,
+  children,
+  authModalMode,
+  onCloseAuthModal,
+  onViewerChange,
+  onRequestAuth,
+}: {
+  initialViewer: Viewer | null;
+  children: (ctx: {
+    viewer: Viewer | null;
+    openAuth: (mode?: AuthMode) => void;
+    setViewer: (v: Viewer | null) => void;
+    refreshViewer: () => Promise<void>;
+  }) => ReactNode;
+  authModalMode?: AuthMode | null;
+  onCloseAuthModal?: () => void;
+  onViewerChange?: (viewer: Viewer | null) => void;
+  onRequestAuth?: (mode: AuthMode) => void;
+}) {
+  const pathname = usePathname();
+  const [viewer, setViewerState] = useState<Viewer | null>(initialViewer);
+  const [internalAuthMode, setInternalAuthMode] = useState<AuthMode | null>(null);
+  const [dark, setDark] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
+
+  useEffect(() => {
+    setViewerState(initialViewer);
+  }, [initialViewer]);
+
+  useEffect(() => {
+    try { setDark(localStorage.getItem("1008-community-theme") === "dark"); } catch { /* Optional */ }
+  }, []);
+
+  const activeAuthMode = authModalMode ?? internalAuthMode;
+  const needsOnboarding = Boolean(viewer && !viewer.username);
+
+  function setViewer(next: Viewer | null) {
+    setViewerState(next);
+    onViewerChange?.(next);
+  }
+
+  async function refreshViewer() {
+    try {
+      const res = await api<{ viewer: Viewer | null }>({ query: { view: "session" } });
+      setViewer(res.viewer);
+    } catch {
+      // Ignore silent refresh error
+    }
+  }
+
+  function openAuth(mode: AuthMode = "signin") {
+    if (onRequestAuth) onRequestAuth(mode);
+    else setInternalAuthMode(mode);
+  }
+
+  function closeAuth() {
+    if (onCloseAuthModal) onCloseAuthModal();
+    setInternalAuthMode(null);
+  }
+
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    try { localStorage.setItem("1008-community-theme", next ? "dark" : "light"); } catch { /* Optional */ }
+  }
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    setSignOutError("");
+    try {
+      await api({ payload: { action: "signOut" } });
+      setViewer(null);
+    } catch (err) {
+      setSignOutError(errorText(err));
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  const username = viewer?.username;
+
+  return (
+    <div data-community-board className={styles.shell} data-theme={dark ? "dark" : "light"}>
+      <div className={styles.grid}>
+        <aside className={styles.side} aria-label="Community controls">
+          <div>
+            <Link href="/community" className={styles.brand}><span>1008</span> <span>Community</span></Link>
+            <Link href="/" className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold hover:underline ${styles.muted}`}>
+              <ArrowLeft size={13} aria-hidden="true" /> Back to 1008.network
+            </Link>
+
+            <nav aria-label="Community navigation" className="mt-4 flex flex-wrap gap-1 min-[821px]:mt-6 min-[821px]:grid">
+              <Link href="/community" className={styles.sideAction} aria-current={pathname === "/community" ? "page" : undefined}>
+                <House size={18} aria-hidden="true" /> Feed
+              </Link>
+              <Link href="/community/members" className={styles.sideAction} aria-current={pathname === "/community/members" ? "page" : undefined}>
+                <Users size={18} aria-hidden="true" /> Members
+              </Link>
+              {viewer && username ? (
+                <>
+                  <Link href="/community?view=saved" className={styles.sideAction}>
+                    <Bookmark size={18} aria-hidden="true" /> Saved
+                  </Link>
+                  <Link href="/community?view=mine" className={styles.sideAction}>
+                    <FileText size={18} aria-hidden="true" /> My posts
+                  </Link>
+                  <Link href="/community/notifications" className={styles.sideAction} aria-current={pathname === "/community/notifications" ? "page" : undefined}>
+                    <Bell size={18} aria-hidden="true" /> Notifications
+                    {viewer.unreadNotifications > 0 && <span className={styles.navBadge}>{viewer.unreadNotifications > 99 ? "99+" : viewer.unreadNotifications}</span>}
+                  </Link>
+                  <Link href="/community/settings" className={styles.sideAction} aria-current={pathname === "/community/settings" ? "page" : undefined}>
+                    <Settings size={18} aria-hidden="true" /> Settings
+                  </Link>
+                  {viewer.moderator && !viewer.suspendedUntil && (
+                    <Link href="/community/mod" className={styles.sideAction} aria-current={pathname === "/community/mod" ? "page" : undefined}>
+                      <Shield size={18} aria-hidden="true" /> Moderation
+                    </Link>
+                  )}
+                </>
+              ) : (
+                <button type="button" className={styles.sideAction} onClick={() => openAuth("signup")}>
+                  <Bookmark size={18} aria-hidden="true" /> Join to save & post
+                </button>
+              )}
+            </nav>
+          </div>
+
+          <div className={`flex flex-wrap items-center gap-2 border-t pt-3 min-[821px]:grid min-[821px]:pt-4 ${styles.line}`}>
+            {viewer && username ? (
+              <>
+                <Link href={`/community/u/${username}`} className="flex min-w-0 items-center gap-2.5 rounded-lg py-1.5 hover:opacity-85">
+                  <CommunityAvatar username={username} />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold">{viewer.name || username}</p>
+                    <p className={`truncate text-xs ${styles.muted}`}>@{username}</p>
+                  </div>
+                </Link>
+                <button type="button" className={styles.sideAction} aria-pressed={dark} onClick={toggleTheme}>
+                  {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />} {dark ? "Light mode" : "Dark mode"}
+                </button>
+                <button type="button" className={styles.sideAction} disabled={signingOut} onClick={() => void handleSignOut()}>
+                  <LogOut size={17} aria-hidden="true" /> {signingOut ? "Signing out…" : "Sign out"}
+                </button>
+                {signOutError && <p role="alert" className={`text-sm ${styles.error}`}>{signOutError}</p>}
+              </>
+            ) : (
+              <>
+                <button type="button" className={styles.sideAction} aria-pressed={dark} onClick={toggleTheme}>
+                  {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />} {dark ? "Light mode" : "Dark mode"}
+                </button>
+                <button type="button" className={`${styles.button} w-full`} onClick={() => openAuth("signup")}>
+                  Join community
+                </button>
+                <button type="button" className={`${styles.buttonSecondary} w-full`} onClick={() => openAuth("signin")}>
+                  <LogIn size={16} aria-hidden="true" /> Sign in
+                </button>
+              </>
+            )}
+          </div>
+        </aside>
+
+        <div className={styles.main}>
+          {children({ viewer, openAuth, setViewer, refreshViewer })}
+        </div>
+      </div>
+
+      {(activeAuthMode || needsOnboarding) && (
+        <div
+          className={styles.modalBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-label={needsOnboarding ? "Complete member profile" : "Sign in to 1008 Network Community"}
+          onClick={event => {
+            if (event.target === event.currentTarget && !needsOnboarding) closeAuth();
+          }}
+        >
+          <div className={styles.modalCard}>
+            {!needsOnboarding && (
+              <button
+                type="button"
+                aria-label="Close sign in dialog"
+                className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                onClick={closeAuth}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            )}
+            {needsOnboarding && viewer ? (
+              <AccountForm
+                viewer={viewer}
+                onChange={next => {
+                  setViewer(next);
+                  if (!next || next.username) closeAuth();
+                }}
+              />
+            ) : (
+              <CommunityAccess
+                embedded
+                initialMode={activeAuthMode ?? "signin"}
+                onSignIn={next => {
+                  setViewer(next);
+                  if (next?.username) closeAuth();
+                }}
+              />
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

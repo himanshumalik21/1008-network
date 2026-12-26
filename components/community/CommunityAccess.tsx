@@ -16,8 +16,6 @@ export function AccessLayout({ children }: { children: ReactNode }) {
     <div className="relative isolate grid min-h-[100svh] place-items-center overflow-hidden bg-[#eff1fb] px-4 pb-12 pt-28 text-[#0A2540] sm:pt-32">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_12%_85%,#c8f4eb,transparent_42%),radial-gradient(ellipse_at_92%_12%,#ddd7ff,transparent_45%)]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-35 [background-image:radial-gradient(#8583b8_1px,transparent_1px)] [background-size:24px_24px] [mask-image:linear-gradient(120deg,#000,transparent_60%)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-36 top-24 -z-10 h-80 w-[32rem] -rotate-[30deg] rounded-[6rem] border border-indigo-300/70 sm:h-[27rem] sm:w-[42rem]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-44 top-32 -z-10 h-80 w-[32rem] -rotate-[30deg] rounded-[6rem] border border-indigo-300/60 sm:h-[27rem] sm:w-[42rem]" />
       <div className="w-full max-w-[440px]">
         <div className="rounded-[28px] border border-white bg-white p-6 shadow-[0_24px_80px_-32px_rgba(29,24,86,0.35)] ring-1 ring-indigo-950/5 sm:p-9">
           <div className="mb-7 flex justify-center"><Logo asLink={false} animated={false} size="xl" /></div>
@@ -28,8 +26,18 @@ export function AccessLayout({ children }: { children: ReactNode }) {
   );
 }
 
-export function CommunityAccess({ initialReset, onSignIn }: { initialReset: boolean; onSignIn: (viewer: Viewer) => void }) {
-  const [mode, setMode] = useState<Mode>(initialReset ? "reset" : "signin");
+export function CommunityAccess({
+  initialReset = false,
+  initialMode = "signin",
+  embedded = false,
+  onSignIn,
+}: {
+  initialReset?: boolean;
+  initialMode?: Mode;
+  embedded?: boolean;
+  onSignIn: (viewer: Viewer | null) => void;
+}) {
+  const [mode, setMode] = useState<Mode>(initialReset ? "reset" : initialMode);
   const [email, setEmail] = useState("");
   const [challenge, setChallenge] = useState("");
   const [delivery, setDelivery] = useState<"local-log" | "email">("email");
@@ -56,8 +64,8 @@ export function CommunityAccess({ initialReset, onSignIn }: { initialReset: bool
     setNotice("");
     try {
       await operation();
-    } catch (error) {
-      setError(errorText(error));
+    } catch (err) {
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -92,17 +100,17 @@ export function CommunityAccess({ initialReset, onSignIn }: { initialReset: bool
     });
   }
 
-  return (
-    <AccessLayout>
-      <h1 className="text-center text-3xl font-bold tracking-tight text-[#0A2540]">{titles[mode]}</h1>
+  const content = (
+    <>
+      <h2 className="text-center text-2xl font-bold tracking-tight text-[#0A2540] sm:text-3xl">{titles[mode]}</h2>
       <p className="mt-2 text-center text-sm leading-relaxed text-slate-600">
-        {mode === "signin" ? "Access the private 1008 Network community." :
-          mode === "signup" ? "Verify your email to join the community." :
+        {mode === "signin" ? "Join discussions, post opportunities, and connect with builders." :
+          mode === "signup" ? "Verify your email to create your 1008 Network member profile." :
           "Use an email code to set a new password."}
       </p>
 
-      <form className="mt-7 grid gap-4" onSubmit={submit}>
-        <label htmlFor="community-email" className="grid gap-1.5 text-sm font-semibold">Email address
+      <form className="mt-6 grid gap-4" onSubmit={submit}>
+        <label htmlFor="community-email" className="grid gap-1.5 text-sm font-semibold text-[#0A2540]">Email address
           <input id="community-email" className={`${input} min-h-12`} name="email" type="email" autoComplete={mode === "signin" ? "username" : "email"}
             maxLength={254} required readOnly={Boolean(challenge)} disabled={busy}
             value={email} onChange={event => setEmail(event.target.value)} />
@@ -115,7 +123,7 @@ export function CommunityAccess({ initialReset, onSignIn }: { initialReset: bool
                 "If this address can continue, a six-digit code will arrive by email. Check your spam folder."}
             {" Verification codes expire in 10 minutes."}
           </p>
-          <label htmlFor="community-code" className="grid gap-1.5 text-sm font-semibold">Verification code
+          <label htmlFor="community-code" className="grid gap-1.5 text-sm font-semibold text-[#0A2540]">Verification code
             <input id="community-code" className={`${input} min-h-12`} name="code" autoComplete="one-time-code" inputMode="numeric"
               pattern="[0-9]{6}" maxLength={6} required disabled={busy} value={code}
               onChange={event => setCode(event.target.value.replace(/[^0-9]/g, ""))} />
@@ -123,7 +131,7 @@ export function CommunityAccess({ initialReset, onSignIn }: { initialReset: bool
         </>}
 
         {(mode === "signin" || challenge) && <div>
-          <label htmlFor="community-password" className="mb-1.5 block text-sm font-semibold">
+          <label htmlFor="community-password" className="mb-1.5 block text-sm font-semibold text-[#0A2540]">
             {mode === "signin" ? "Password" : "New password"}
           </label>
           <div className="relative">
@@ -136,7 +144,7 @@ export function CommunityAccess({ initialReset, onSignIn }: { initialReset: bool
               {showPassword ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
             </button>
           </div>
-          {challenge && <p id="password-note" className="mt-2 text-xs leading-relaxed text-slate-600">Use at least 15 characters. A unique passphrase works well.</p>}
+          {challenge && <p id="password-note" className="mt-2 text-xs leading-relaxed text-slate-600">Use at least 10 characters. A unique passphrase works well.</p>}
           {mode === "signin" && <button type="button" className={`${textButton} text-sm`} disabled={busy} onClick={() => changeMode("reset")}>Reset password</button>}
         </div>}
 
@@ -161,6 +169,8 @@ export function CommunityAccess({ initialReset, onSignIn }: { initialReset: bool
           {mode === "signup" && <button type="button" className={`${textButton} ml-3`} disabled={busy} onClick={() => changeMode("reset")}>Reset password</button>}
         </>}
       </div>
-    </AccessLayout>
+    </>
   );
+
+  return embedded ? content : <AccessLayout>{content}</AccessLayout>;
 }

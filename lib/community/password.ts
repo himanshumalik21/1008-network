@@ -3,17 +3,17 @@ import { CommunityError, digest } from "./security";
 
 const options = { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
 const dummy = "s1:" + "00".repeat(16) + ":" + "00".repeat(32);
-const weak = /^(?:password|passw0rd|qwerty|123456|letmein|changeme|admin|welcome|iloveyou|1008network)[\d!@#$._ -]*$/i;
+const weak = /^(?:password|passw0rd|qwerty|123456|12345678|letmein|changeme|admin|welcome|iloveyou|1008network)[\d!@#$._ -]*$/i;
 let activeHashes = 0;
 
 export function passwordInput(value: unknown, newPassword = false, email = "") {
   const message = newPassword
-    ? "Use a unique password of 15–256 characters."
+    ? "Use a unique password of 10–256 characters."
     : "Email or password is incorrect.";
   if (typeof value !== "string" || value.length > 512) throw new CommunityError(newPassword ? 400 : 401, message);
   const normalized = value.normalize("NFC");
   const length = [...normalized].length;
-  if (!length || length > 256 || (newPassword && length < 15)) {
+  if (!length || length > 256 || (newPassword && length < 10)) {
     throw new CommunityError(newPassword ? 400 : 401, message);
   }
   const trimmed = normalized.trim();

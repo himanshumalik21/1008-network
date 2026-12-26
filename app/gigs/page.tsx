@@ -6,6 +6,7 @@ import { initialGigs } from "@/data/gigs";
 import { GigItem, GigCategory } from "@/lib/types";
 import { GigCard } from "@/components/gigs/GigCard";
 import { GigApplicationModal } from "@/components/gigs/GigApplicationModal";
+import { PillarDiscussions } from "@/components/community/PillarDiscussions";
 import { Badge } from "@/components/brand/Badge";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -619,6 +620,8 @@ export default function GigsPage() {
         isOpen={!!selectedGigForApply}
         onClose={() => setSelectedGigForApply(null)}
       />
+
+      <PillarDiscussions pillar="gigs" />
     </div>
   );
 }

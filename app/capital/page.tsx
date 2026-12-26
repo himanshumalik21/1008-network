@@ -10,6 +10,7 @@ import { HowCapitalWorksSection } from "@/components/capital/HowCapitalWorksSect
 import { ActiveVenturesCarousel } from "@/components/capital/ActiveVenturesCarousel";
 import { InvestorThesesCarousel } from "@/components/capital/InvestorThesesCarousel";
 import { CapitalBackgroundCanvas } from "@/components/capital/CapitalBackgroundCanvas";
+import { PillarDiscussions } from "@/components/community/PillarDiscussions";
 import {
   Rocket,
   TrendingUp,
@@ -250,6 +251,8 @@ export default function CapitalPage() {
           </div>
         </div>
       </section>
+
+      <PillarDiscussions pillar="capital" />
     </div>
   );
 }

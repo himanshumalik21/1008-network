@@ -534,15 +534,22 @@ export async function sendStudioInvestmentAlert(data: {
 
 
 /** Verification email must go directly to the address being verified. */
-export async function sendCommunityCode(to: string, code: string, purpose: "signup" | "reset") {
-  const action = purpose === "reset" ? "reset your password" : "verify your account";
-  const subject = purpose === "reset" ? "Reset your 1008 Network password" : "Verify your 1008 Network account";
+export async function sendCommunityCode(to: string, code: string, purpose: "signup" | "reset" | "email_change") {
+  const action =
+    purpose === "reset" ? "reset your password" :
+    purpose === "email_change" ? "confirm your new email address" :
+    "verify your account";
+  const subject =
+    purpose === "reset" ? "Reset your 1008 Network password" :
+    purpose === "email_change" ? "Confirm your new 1008 Network email" :
+    "Verify your 1008 Network account";
   const text = `Your code to ${action} is ${code}. It expires in 10 minutes. If you did not request it, ignore this email.`;
   return sendCommunityAccountEmail(to, subject, text);
 }
 
 export async function sendExistingCommunityAccountNotice(to: string) {
-  const signIn = new URL("/community", process.env.COMMUNITY_ORIGIN);
+  const primaryOrigin = (process.env.COMMUNITY_ORIGIN ?? "https://www.1008.network").split(",")[0].trim();
+  const signIn = new URL("/community", primaryOrigin);
   const reset = new URL(signIn);
   reset.searchParams.set("reset", "1");
   const text = [
@@ -554,7 +561,7 @@ export async function sendExistingCommunityAccountNotice(to: string) {
   return sendCommunityAccountEmail(to, "You already have a 1008 Network account", text);
 }
 
-async function sendCommunityAccountEmail(to: string, subject: string, text: string) {
+export async function sendCommunityAccountEmail(to: string, subject: string, text: string) {
   if (resend) {
     const { error } = await resend.emails.send({ from: `1008 Network <${SENDER_EMAIL}>`, to, subject, text });
     if (error) throw new Error("Community account email could not be delivered");

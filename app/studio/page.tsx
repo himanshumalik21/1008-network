@@ -8,6 +8,7 @@ import { PersonaMatrix } from "@/components/home/PersonaMatrix";
 import { ComparisonSection } from "@/components/home/ComparisonSection";
 import { PillarFAQ } from "@/components/ui/PillarFAQ";
 import { studioFaqs } from "@/data/faqs";
+import { PillarDiscussions } from "@/components/community/PillarDiscussions";
 import dynamic from "next/dynamic";
 
 const InteractiveNetworkGlobe = dynamic(
@@ -99,6 +100,8 @@ export default function StudioPage() {
           </div>
         </div>
       </section>
+
+      <PillarDiscussions pillar="studio" />
     </div>
   );
 }

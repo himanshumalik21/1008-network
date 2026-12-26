@@ -3,7 +3,9 @@ import { MetadataRoute } from "next";
 export default function robots(): MetadataRoute.Robots {
   const disallowed = [
     "/api/",
-    "/community",
+    "/community/settings",
+    "/community/notifications",
+    "/community/mod",
     "/get-started",
     "/network/join",
     "/network/post",

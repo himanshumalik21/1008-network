@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { activeMember, isModerator } from "./auth";
 import { transaction } from "./db";
-import { CommunityError, contentFingerprint, digest, seal } from "./security";
+import { CommunityError, contentFingerprint, digest, hasSecretKey, seal } from "./security";
 import type { Pillar } from "./shared";
 
 export const websiteAuthorId = "bc600074-5fd6-4a28-85cc-6d56ce818c76";
@@ -92,28 +92,46 @@ const websitePosts: Array<{ id: string; pillar: Pillar; title: string; body: str
 
 async function importPosts(tx: Prisma.TransactionClient, posts: typeof websitePosts) {
   const username = "1008-network";
-  const usernameCipher = seal(username, `account:${websiteAuthorId}:username`);
   const usernameKey = digest("username", username);
+  const sealEnabled = hasSecretKey();
 
   await tx.communityAccount.upsert({
     where: { id: websiteAuthorId },
-    update: { usernameKey, usernameCipher },
+    update: {
+      usernameKey,
+      username,
+      displayName: "1008 Network",
+      headline: "Official community prompts and market discussions",
+      ...(sealEnabled && { usernameCipher: seal(username, `account:${websiteAuthorId}:username`) }),
+    },
     create: {
       id: websiteAuthorId,
       emailKey: digest("community-system", websiteAuthorId),
       emailCipher: seal("", `account:${websiteAuthorId}:email`),
       nameCipher: seal("1008 Network", `account:${websiteAuthorId}:name`),
       usernameKey,
-      usernameCipher,
+      username,
+      displayName: "1008 Network",
+      headline: "Official community prompts and market discussions",
+      role: "ADMIN",
+      ...(sealEnabled && { usernameCipher: seal(username, `account:${websiteAuthorId}:username`) }),
     },
   });
 
   const result = await tx.communityPost.createMany({
     skipDuplicates: true,
     data: posts.map(({ id, pillar, title, body }) => ({
-      id, pillar, authorId: websiteAuthorId,
-      titleCipher: seal(title, `post:${id}:title`),
-      bodyCipher: seal(body, `post:${id}:body`),
+      id,
+      pillar,
+      authorId: websiteAuthorId,
+      visibility: "PUBLIC",
+      intent: "DISCUSSION",
+      title,
+      body,
+      ...(sealEnabled && {
+        titleCipher: seal(title, `post:${id}:title`),
+        bodyCipher: seal(body, `post:${id}:body`),
+      }),
       fingerprint: contentFingerprint(body),
     })),
   });
