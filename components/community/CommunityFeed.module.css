@@ -2,8 +2,8 @@
   --ink: #172442;
   --muted: #536278;
   --paper: #fff;
-  --backdrop: #f6f7fa;
-  --surface: #f3f5fa;
+  --backdrop: #fff;
+  --surface: #f4f6fb;
   --line: #dfe4ed;
   --accent: #4932bb;
   --accent-soft: #eeebff;
@@ -19,7 +19,7 @@
   --ink: #edf0fa;
   --muted: #aeb9ce;
   --paper: #151927;
-  --backdrop: #101320;
+  --backdrop: #151927;
   --surface: #202639;
   --line: #343c52;
   --accent: #c2b5ff;
@@ -31,9 +31,11 @@
 
 .grid {
   width: 100%;
+  max-width: 1260px;
+  margin-inline: auto;
   min-height: 100svh;
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr) 316px;
   align-items: start;
   background: var(--paper);
 }
@@ -48,14 +50,168 @@
   justify-content: space-between;
   gap: 16px;
   padding: 20px 14px 16px;
-  background: var(--surface);
+  background: var(--paper);
   border-inline-end: 1px solid var(--line);
+}
+
+.sideTop {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sideBottom {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.brandSlot {
+  display: flex;
+  align-items: center;
+  padding-inline: 8px;
+}
+
+.brandFull {
+  display: inline-flex;
+  align-items: baseline;
+  border-radius: 10px;
+}
+
+.brandCompact {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.navList {
+  display: grid;
+  gap: 4px;
+}
+
+.sideLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profileLink {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  border-radius: 10px;
+  padding: 6px 4px;
+  text-decoration: none;
+}
+
+.profileLink:hover { opacity: .88; }
+
+.sideProfileText { min-width: 0; }
+
+.mergedSearch,
+.mergedInfo,
+.compactOnlyTrigger,
+.themeCompact,
+.authCompact,
+.compactBottomFooter {
+  display: none;
 }
 
 .main {
   min-width: 0;
   width: 100%;
   padding-bottom: 4rem;
+}
+
+.rightSide {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow-y: auto;
+  border-inline-start: 1px solid var(--line);
+  background: var(--paper);
+  padding: 16px 18px 24px;
+}
+
+.rightStack {
+  display: grid;
+  gap: 14px;
+}
+
+.adCard {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 14px;
+}
+
+.adBadge {
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  padding: 2px 8px;
+  font-size: .6875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.adSample {
+  margin-top: 10px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 11px;
+}
+
+.adSampleAvatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: .7rem;
+  font-weight: 800;
+}
+
+.adSponsoredTag {
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 1px 6px;
+  font-size: .675rem;
+  font-weight: 700;
+}
+
+.adCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--accent);
+  padding: 6px 10px;
+  font-size: .78rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.adCta:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .brand {
@@ -87,19 +243,19 @@
 
 .sideSearchInput {
   width: 100%;
-  min-height: 38px;
+  min-height: 40px;
   border-radius: 9999px;
   border: 1px solid var(--line);
-  background: var(--paper);
+  background: var(--surface);
   color: var(--ink);
-  font-size: .85rem;
+  font-size: .875rem;
   font-weight: 500;
-  padding: 6px 30px 6px 32px;
-  transition: border-color 140ms ease;
+  padding: 6px 32px 6px 34px;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .sideSearchInput::placeholder { color: var(--muted); }
-.sideSearchInput:focus { border-color: var(--accent); }
+.sideSearchInput:focus { border-color: var(--accent); background: var(--paper); }
 
 .sideSearchClear {
   position: absolute;
@@ -136,7 +292,7 @@
 .buttonSecondary:hover:not(:disabled) { background: var(--surface); }
 .filter { flex: 0 0 auto; color: var(--muted); font-size: .875rem; }
 .tagLink { color: var(--accent); background: var(--accent-soft); min-height: 36px; padding: .35rem .65rem; font-size: .8125rem; }
-.sideAction:hover:not(:disabled) { background: var(--paper); }
+.sideAction:hover:not(:disabled) { background: var(--surface); }
 .action:hover:not(:disabled), .filter:hover:not(:disabled) { background: var(--surface); }
 .sideAction[aria-current="page"], .sideAction[aria-pressed="true"], .action[aria-pressed="true"], .filter[aria-pressed="true"], .filter[aria-selected="true"] {
   color: var(--accent);
@@ -169,7 +325,10 @@
   display: flex;
   align-items: stretch;
   overflow-x: auto;
+  scrollbar-width: none;
 }
+
+.topicTabs::-webkit-scrollbar { display: none; }
 
 .topicTab {
   position: relative;
@@ -330,12 +489,145 @@
   box-shadow: 0 24px 70px -24px rgba(15, 23, 42, 0.45);
 }
 
-@media (max-width: 820px) {
-  .grid { display: block; border-inline: 0; }
-  .side { position: static; height: auto; min-height: auto; overflow-y: visible; padding: 14px 16px; gap: 10px; border-inline-end: 0; border-bottom: 1px solid var(--line); }
-  .sideAction { width: auto; }
-  .section { padding: 18px 16px; }
+.compactCtaPrimary,
+.compactCtaSecondary {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.compactCtaPrimary {
+  color: #fff;
+  background: #4932bb;
+}
+
+.compactCtaPrimary:hover { background: #3a269b; }
+
+.compactCtaSecondary {
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.compactCtaSecondary:hover { background: var(--surface); }
+
+.drawerBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-start;
+  background: rgba(10, 18, 36, 0.52);
+  backdrop-filter: blur(4px);
+}
+
+.drawerCard {
+  width: min(88vw, 330px);
+  height: 100%;
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 16px;
+  box-shadow: 0 24px 70px -24px rgba(15, 23, 42, 0.45);
+}
+
+/* Stage 2: right rail merges into the left navbar before left navbar collapses */
+@media (max-width: 1120px) {
+  .grid {
+    max-width: 940px;
+    grid-template-columns: 256px minmax(0, 1fr);
+  }
+  .rightSide { display: none; }
+  .mergedSearch { display: block; }
+  .mergedInfo {
+    display: block;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    margin-top: 4px;
+  }
+}
+
+/* Stage 3: left navbar collapses to a slim icon rail on the left showing only 00-to-infinity */
+@media (max-width: 768px) {
+  .grid {
+    max-width: 100%;
+    grid-template-columns: 62px minmax(0, 1fr);
+  }
+  .side {
+    width: 62px;
+    padding: 14px 8px;
+    gap: 12px;
+    align-items: center;
+    overflow-x: hidden;
+  }
+  .sideTop {
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+  }
+  .sideBottom {
+    width: 100%;
+    justify-items: center;
+    gap: 8px;
+    padding-top: 10px;
+  }
+  .brandSlot { padding-inline: 0; justify-content: center; }
+  .brandFull { display: none; }
+  .brandCompact { display: inline-flex; }
+  .navList {
+    width: 100%;
+    justify-items: center;
+    gap: 4px;
+  }
+  .sideAction {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 9999px;
+  }
+  .sideLabel,
+  .sideProfileText,
+  .mergedSearch,
+  .mergedInfo,
+  .themeWide,
+  .authWide {
+    display: none;
+  }
+  .compactOnlyTrigger { display: inline-flex; }
+  .themeCompact,
+  .compactBottomFooter {
+    display: block;
+  }
+  .authCompact { display: inline-flex; }
+  .profileLink {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .navBadge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 16px;
+    height: 16px;
+    padding-inline: 4px;
+    font-size: .625rem;
+  }
+  .compactBottomFooter {
+    margin-top: 16px;
+    border-top: 1px solid var(--line);
+    padding: 18px 16px 12px;
+  }
+  .section { padding: 16px 14px; }
   .composer { padding: 12px; }
+  .topicTab { padding: 0 14px; font-size: .85rem; }
 }
 
 .composeTrigger {
