@@ -137,24 +137,21 @@ export function HomeShowcaseSections() {
         className="border-t border-slate-200 bg-white px-4 py-12 transition-colors dark:border-slate-800/80 dark:bg-[#0B101B] sm:px-6 sm:py-16 lg:px-8 lg:py-20"
       >
         <div className="mx-auto max-w-7xl space-y-10">
-          <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-12">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#4338CA] dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300">
-                  About 1008 Network
-                </span>
-                <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
-                  Delhi NCR · Pan-India
-                </span>
-              </div>
-              <h2
-                id="about-heading"
-                className="mt-4 text-3xl font-bold tracking-tight text-[#0A2540] dark:text-white sm:text-4xl lg:leading-[1.15]"
-              >
-                Why builders join the 1008 Community.
-              </h2>
+          <div className="max-w-4xl space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#4338CA] dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300">
+                About 1008 Network
+              </span>
+              <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                Delhi NCR · Pan-India
+              </span>
             </div>
-
+            <h2
+              id="about-heading"
+              className="text-3xl font-bold tracking-tight text-[#0A2540] dark:text-white sm:text-4xl lg:leading-[1.15]"
+            >
+              Why builders join the 1008 Community.
+            </h2>
             <div className="space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
               <p>
                 Based in Delhi NCR and operating across India, 1008 Network connects people who understand an industry deeply with the co-founders, investors, and specialists who help turn that knowledge into a lasting company.
@@ -224,78 +221,52 @@ export function HomeShowcaseSections() {
                 Browse active threads across all four pillars or create your member profile in under a minute.
               </p>
             </div>
-            <div className="flex w-full flex-wrap gap-3 sm:w-auto sm:shrink-0">
+            <div className="flex w-full sm:w-auto sm:shrink-0">
               <Link
                 href="/community?auth=signup"
-                className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#4338CA] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#3730A3] sm:flex-initial ${focusRing}`}
+                className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#4338CA] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#3730A3] sm:w-auto ${focusRing}`}
               >
                 Join Community <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/community"
-                className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#0A2540] transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 sm:flex-initial ${focusRing}`}
-              >
-                Browse Discussions
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Venture Studio — Same Light/Dark Theme as Remaining Sections */}
+      {/* Venture Studio — Matching About 1008 Network Formatting */}
       <section
         id="venture-studio"
         aria-labelledby="venture-studio-heading"
         className="border-t border-slate-200 bg-[#F8FAFC] px-4 py-12 transition-colors dark:border-slate-800/80 dark:bg-[#090D16] sm:px-6 sm:py-16 lg:px-8 lg:py-20"
       >
         <div className="mx-auto max-w-7xl space-y-10">
-          {/* Header Split + Zero-Retainer Partnership Card */}
-          <div className="grid gap-8 lg:grid-cols-[1.2fr_minmax(0,25rem)] lg:items-start lg:gap-10">
-            <div className="min-w-0 space-y-4">
-              <span className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#007F6C] dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-[#2DD4BF]">
+          <div className="max-w-4xl space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#007F6C] dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-[#2DD4BF]">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 1008 Venture Studio · Direct Co-Building Arm
               </span>
-              <h2
-                id="venture-studio-heading"
-                className="text-3xl font-bold tracking-tight text-[#0A2540] dark:text-white sm:text-4xl"
-              >
-                Hands-on operational co-building for shared equity.
-              </h2>
-              <p className="text-sm font-semibold text-[#4338CA] dark:text-indigo-300 sm:text-base">
+              <span className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                Milestone-Gated · Zero Retainers
+              </span>
+            </div>
+            <h2
+              id="venture-studio-heading"
+              className="text-3xl font-bold tracking-tight text-[#0A2540] dark:text-white sm:text-4xl lg:leading-[1.15]"
+            >
+              Hands-on operational co-building for shared equity.
+            </h2>
+            <div className="space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
+              <p className="font-semibold text-[#4338CA] dark:text-indigo-300">
                 A direct partnership with 1008 Network, separate from the open Community.
               </p>
-              <p className="max-w-2xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
+              <p>
                 We work alongside selected founders to validate unit economics, engineer production software and supplier operations, and bring the first product or service to market. Studio partnerships align incentives through shared equity and agreed milestones—with zero upfront consulting retainers and complete company ownership of IP and systems.
               </p>
             </div>
-
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#111827] sm:p-6">
-              <h3 className="text-lg font-bold text-[#0A2540] dark:text-white">
-                Partner with 1008 Venture Studio
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Tell us what you’re building, where the business stands today, and which operational bottlenecks you want to solve together.
-              </p>
-              <div className="mt-5 flex flex-col gap-2.5">
-                <a
-                  href="mailto:join@1008.network?subject=Venture%20Studio%20Partnership"
-                  className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#4338CA] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3730A3] ${focusRing}`}
-                >
-                  <Mail aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  Email join@1008.network
-                </a>
-                <Link
-                  href="/contact"
-                  className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#0A2540] transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 ${focusRing}`}
-                >
-                  Submit Studio Inquiry <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                </Link>
-              </div>
-            </div>
           </div>
 
-          {/* How Studio Co-Building Works — 4 Execution Gates (All 4 visible at a glance) */}
+          {/* How Studio Co-Building Works — 4 Execution Gates */}
           <div className="space-y-4">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -307,7 +278,7 @@ export function HomeShowcaseSections() {
                 </h3>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-                Milestone-gated progression • Zero vendor lock-in
+                Zero vendor lock-in • Founder-owned IP
               </p>
             </div>
 
@@ -352,6 +323,26 @@ export function HomeShowcaseSections() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+
+          <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111827] sm:flex-row sm:items-center sm:p-6">
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-[#0A2540] dark:text-white sm:text-base">
+                Partner with 1008 Venture Studio
+              </p>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
+                Tell us what you’re building, where the business stands today, and which operational bottlenecks you want to solve together.
+              </p>
+            </div>
+            <div className="flex w-full sm:w-auto sm:shrink-0">
+              <a
+                href="mailto:join@1008.network?subject=Venture%20Studio%20Partnership"
+                className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#4338CA] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#3730A3] sm:w-auto ${focusRing}`}
+              >
+                <Mail aria-hidden="true" className="h-4 w-4 shrink-0" />
+                Email join@1008.network
+              </a>
             </div>
           </div>
         </div>
