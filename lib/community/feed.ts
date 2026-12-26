@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
-import type { Prisma } from "@prisma/client";
+import type { CommunityAccount, Prisma } from "@prisma/client";
 import { accountFor, activeMember, displayNameOf, handle, isModerator, memberFor } from "./auth";
-import { database, day, hour, increment, limit, minute, transaction } from "./db";
-import { ensureLegacyCommunityBackfilled } from "./migration";
+import { database, day, hour, increment, limit, minute, transaction, withDbRetry } from "./db";
 import { createNotification } from "./notifications";
 import {
   CommunityError, contentFingerprint, extractMentions, hasSecretKey, idField,
@@ -17,6 +16,13 @@ import {
 
 const postSize = 12;
 const commentSize = 24;
+const PUBLIC_FEED_TTL_MS = 15_000;
+const publicFeedCache = new Map<string, { value: Page<Post>; expiresAt: number }>();
+
+export function invalidatePublicFeedCache() {
+  publicFeedCache.clear();
+}
+
 const authorSelect = {
   id: true,
   username: true,
@@ -87,6 +93,8 @@ export async function readFeed(options: {
   sort?: string | null;
   cursor?: string | null;
   token?: string;
+  preloadedAccount?: CommunityAccount | null;
+  includeTrendingTags?: boolean;
   search?: string | null;
   tag?: string | null;
   intent?: string | null;
@@ -96,8 +104,9 @@ export async function readFeed(options: {
   ip?: string;
   limit?: number;
 }): Promise<Page<Post>> {
-  await ensureLegacyCommunityBackfilled().catch(() => {});
-  const viewer = await accountFor(options.token);
+  const viewer = options.preloadedAccount !== undefined
+    ? options.preloadedAccount
+    : await accountFor(options.token);
   const viewerMod = viewer ? isModerator(viewer) : false;
 
   const rawPillar = options.pillar ?? "all";
@@ -114,6 +123,17 @@ export async function readFeed(options: {
   const intent = isIntent(options.intent) ? options.intent : undefined;
   const location = options.location ? optionalTextField(options.location, 80, "Location") : null;
   const takeSize = Math.min(Math.max(options.limit ?? postSize, 1), 24);
+  const sort = options.sort ?? "latest";
+
+  const cacheKey = !viewer && !options.cursor && view === "home" && !search && !tag && !intent && !location && !options.authorUsername && !options.includeTrendingTags
+    ? `${pillar ?? "all"}:${sort}:${takeSize}`
+    : null;
+  if (cacheKey) {
+    const cached = publicFeedCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.value;
+    }
+  }
 
   const db = database();
   if (search) {
@@ -146,7 +166,6 @@ export async function readFeed(options: {
     }),
   };
 
-  const sort = options.sort ?? "latest";
   const orderBy: Prisma.CommunityPostOrderByWithRelationInput[] =
     view === "home" && !search && !tag && !options.authorUsername && sort === "latest"
       ? [{ pinnedAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }, { id: "desc" }]
@@ -156,7 +175,7 @@ export async function readFeed(options: {
           ? [{ reactions: { _count: "desc" } }, { comments: { _count: "desc" } }, { createdAt: "desc" }, { id: "desc" }]
           : [{ createdAt: "desc" }, { id: "desc" }];
 
-  const candidates = await db.communityPost.findMany({
+  const candidates = await withDbRetry(() => db.communityPost.findMany({
     where,
     orderBy,
     take: takeSize + 1,
@@ -185,12 +204,12 @@ export async function readFeed(options: {
         bookmarks: { where: { accountId: viewer.id }, select: { createdAt: true } },
       }),
     },
-  });
+  }));
 
   const hasMore = candidates.length > takeSize;
   const rows = candidates.slice(0, takeSize);
 
-  const [tallies, tagRows] = await Promise.all([
+  const [tallies, tagRows] = await withDbRetry(() => Promise.all([
     rows.length
       ? db.communityReaction.groupBy({
           by: ["postId", "kind"],
@@ -198,7 +217,7 @@ export async function readFeed(options: {
           _count: { _all: true },
         })
       : Promise.resolve([]),
-    !options.cursor && view === "home"
+    options.includeTrendingTags && !options.cursor && view === "home"
       ? db.communityPost.findMany({
           where: { hiddenAt: null, deletedAt: null, ...(!viewer && { visibility: "PUBLIC" }) },
           orderBy: { createdAt: "desc" },
@@ -206,7 +225,7 @@ export async function readFeed(options: {
           select: { hashtags: true },
         })
       : Promise.resolve([]),
-  ]);
+  ]));
 
   const tagCounts = new Map<string, number>();
   for (const row of tagRows) {
@@ -259,21 +278,31 @@ export async function readFeed(options: {
     }];
   });
 
-  return {
+  const pageResult: Page<Post> = {
     items,
     next: hasMore ? rows.at(-1)?.id ?? null : null,
     ...(trendingTags.length > 0 && { trendingTags }),
   };
+
+  if (cacheKey) {
+    if (publicFeedCache.size >= 20) publicFeedCache.clear();
+    publicFeedCache.set(cacheKey, { value: pageResult, expiresAt: Date.now() + PUBLIC_FEED_TTL_MS });
+  }
+
+  return pageResult;
 }
 
-export async function readSinglePost(rawPostId: string, token?: string): Promise<Post | null> {
-  await ensureLegacyCommunityBackfilled().catch(() => {});
+export async function readSinglePost(
+  rawPostId: string,
+  token?: string,
+  preloadedAccount?: CommunityAccount | null,
+): Promise<Post | null> {
   const postId = idField(rawPostId);
-  const viewer = await accountFor(token);
+  const viewer = preloadedAccount !== undefined ? preloadedAccount : await accountFor(token);
   const viewerMod = viewer ? isModerator(viewer) : false;
   const db = database();
 
-  const post = await db.communityPost.findFirst({
+  const post = await withDbRetry(() => db.communityPost.findFirst({
     where: { id: postId, hiddenAt: null, deletedAt: null },
     select: {
       id: true,
@@ -299,18 +328,18 @@ export async function readSinglePost(rawPostId: string, token?: string): Promise
         bookmarks: { where: { accountId: viewer.id }, select: { createdAt: true } },
       }),
     },
-  });
+  }));
   if (!post || !isPillar(post.pillar)) return null;
   if (post.visibility === "MEMBERS_ONLY" && !viewer) {
     throw new CommunityError(401, "Sign in to view this members-only discussion.");
   }
 
   const text = resolvePostText(post);
-  const tallies = await db.communityReaction.groupBy({
+  const tallies = await withDbRetry(() => db.communityReaction.groupBy({
     by: ["kind"],
     where: { postId: post.id },
     _count: { _all: true },
-  });
+  }));
   const counts = { helpful: 0, interested: 0, support: 0 };
   for (const { kind, _count } of tallies) {
     if (isReaction(kind)) counts[kind] = _count._all;
@@ -353,17 +382,17 @@ export async function readComments(
   cursor: string | null,
   token?: string,
   sort: string | null = "newest",
+  preloadedAccount?: CommunityAccount | null,
 ): Promise<Page<Comment>> {
-  await ensureLegacyCommunityBackfilled().catch(() => {});
   const postId = idField(rawId);
-  const viewer = await accountFor(token);
+  const viewer = preloadedAccount !== undefined ? preloadedAccount : await accountFor(token);
   const viewerMod = viewer ? isModerator(viewer) : false;
   const db = database();
 
-  const post = await db.communityPost.findFirst({
+  const post = await withDbRetry(() => db.communityPost.findFirst({
     where: { id: postId, hiddenAt: null, deletedAt: null },
     select: { id: true, visibility: true },
-  });
+  }));
   if (!post) throw new CommunityError(404, "That post is unavailable.");
   if (post.visibility === "MEMBERS_ONLY" && !viewer) {
     throw new CommunityError(401, "Sign in to view comments on this members-only discussion.");
@@ -376,7 +405,7 @@ export async function readComments(
         ? [{ reactions: { _count: "desc" } }, { createdAt: "desc" }, { id: "desc" }]
         : [{ createdAt: "desc" }, { id: "desc" }];
 
-  const parents = await db.communityComment.findMany({
+  const parents = await withDbRetry(() => db.communityComment.findMany({
     where: { postId, parentId: null, hiddenAt: null, deletedAt: null },
     orderBy,
     take: commentSize + 1,
@@ -396,7 +425,7 @@ export async function readComments(
         },
       },
     },
-  });
+  }));
 
   const formatComment = (c: {
     id: string;
@@ -526,6 +555,7 @@ export async function createPost(token: string | undefined, input: Record<string
   });
 
   if (result.blocked) throw new CommunityError(422, result.blocked);
+  invalidatePublicFeedCache();
   return result;
 }
 
@@ -584,6 +614,7 @@ export async function editPost(token: string | undefined, rawId: unknown, input:
       },
     });
   });
+  invalidatePublicFeedCache();
 }
 
 export async function deletePost(token: string | undefined, rawId: unknown) {
@@ -606,6 +637,7 @@ export async function deletePost(token: string | undefined, rawId: unknown) {
       });
     }
   });
+  invalidatePublicFeedCache();
 }
 
 export async function addComment(token: string | undefined, rawId: unknown, rawBody: unknown, rawParentId?: unknown) {
@@ -698,6 +730,7 @@ export async function addComment(token: string | undefined, rawId: unknown, rawB
     };
   });
   if (result.blocked) throw new CommunityError(422, result.blocked);
+  invalidatePublicFeedCache();
   return result;
 }
 
@@ -725,6 +758,7 @@ export async function editComment(token: string | undefined, rawCommentId: unkno
       },
     });
   });
+  invalidatePublicFeedCache();
 }
 
 export async function deleteComment(token: string | undefined, rawCommentId: unknown) {
@@ -741,6 +775,7 @@ export async function deleteComment(token: string | undefined, rawCommentId: unk
     }
     await tx.communityComment.update({ where: { id }, data: { deletedAt: new Date() } });
   });
+  invalidatePublicFeedCache();
 }
 
 export async function toggleCommentReaction(token: string | undefined, rawCommentId: unknown) {
@@ -794,10 +829,11 @@ export async function setReaction(token: string | undefined, rawId: unknown, kin
     }
   });
   const counts = { helpful: 0, interested: 0, support: 0 };
-  const rows = await database().communityReaction.groupBy({ by: ["kind"], where: { postId }, _count: { _all: true } });
+  const rows = await withDbRetry(() => database().communityReaction.groupBy({ by: ["kind"], where: { postId }, _count: { _all: true } }));
   for (const { kind: current, _count } of rows) {
     if (isReaction(current)) counts[current] = _count._all;
   }
+  invalidatePublicFeedCache();
   return { counts, myReaction: kind };
 }
 

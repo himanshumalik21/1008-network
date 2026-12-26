@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { PostDetailView } from "@/components/community/PostDetailView";
+import { viewerForAccount } from "@/lib/community/auth";
 import { readComments, readSinglePost } from "@/lib/community/feed";
 import { CommunityError } from "@/lib/community/security";
-import { getServerToken, getServerViewer } from "@/lib/community/server";
+import { getServerAccount, getServerToken } from "@/lib/community/server";
 
 export const dynamic = "force-dynamic";
+export const preferredRegion = ["iad1"];
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const token = await getServerToken();
+  const account = await getServerAccount().catch(() => null);
   try {
-    const post = await readSinglePost(id, token);
+    const post = await readSinglePost(id, token, account);
     if (!post || post.visibility === "MEMBERS_ONLY") {
       return {
         title: "Discussion | 1008 Network Community",
@@ -41,16 +44,17 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function CommunityPostPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const token = await getServerToken();
-  const viewer = await getServerViewer().catch(() => null);
+  const account = await getServerAccount().catch(() => null);
+  const viewer = await viewerForAccount(account).catch(() => null);
 
   let post = null;
   let restricted = false;
   let comments = null;
 
   try {
-    post = await readSinglePost(id, token);
+    post = await readSinglePost(id, token, account);
     if (post) {
-      comments = await readComments(post.id, null, token, "newest");
+      comments = await readComments(post.id, null, token, "newest", account);
     }
   } catch (err) {
     if (err instanceof CommunityError && err.status === 401) {

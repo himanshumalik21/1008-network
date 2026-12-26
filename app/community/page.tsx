@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { CommunityBoard } from "@/components/community/CommunityBoard";
+import { viewerForAccount } from "@/lib/community/auth";
 import { readFeed } from "@/lib/community/feed";
-import { getServerToken, getServerViewer } from "@/lib/community/server";
+import { getServerAccount, getServerToken } from "@/lib/community/server";
 import { isIntent, isPillar } from "@/lib/community/shared";
 
 export const dynamic = "force-dynamic";
+export const preferredRegion = ["iad1"];
 
 export const metadata: Metadata = {
   title: "Community Forum for Founders, Investors & Operators",
@@ -45,18 +47,22 @@ export default async function CommunityPage({ searchParams }: {
   const auth = query.auth === "signup" || query.auth === "signin" ? query.auth : null;
 
   const token = await getServerToken();
-  const viewer = await getServerViewer().catch(() => null);
-  const effectiveView = (view === "saved" || view === "mine") && !viewer?.username ? "home" : view;
+  const account = await getServerAccount().catch(() => null);
+  const effectiveView = (view === "saved" || view === "mine") && !(account?.username || account?.usernameCipher) ? "home" : view;
 
-  const initialFeed = await readFeed({
-    pillar,
-    sort,
-    token,
-    search: search.length >= 2 ? search : null,
-    tag: tag || null,
-    intent: intent || null,
-    view: effectiveView,
-  }).catch(() => ({ items: [], next: null }));
+  const [viewer, initialFeed] = await Promise.all([
+    viewerForAccount(account).catch(() => null),
+    readFeed({
+      pillar,
+      sort,
+      token,
+      preloadedAccount: account,
+      search: search.length >= 2 ? search : null,
+      tag: tag || null,
+      intent: intent || null,
+      view: effectiveView,
+    }).catch(() => ({ items: [], next: null })),
+  ]);
 
   return (
     <CommunityBoard

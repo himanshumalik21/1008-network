@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { accountFor, viewerForAccount } from "./auth";
 
@@ -10,7 +11,11 @@ export async function getServerToken() {
   return store.get(communityCookieName)?.value;
 }
 
-export async function getServerViewer() {
+export const getServerAccount = cache(async () => {
   const token = await getServerToken();
-  return viewerForAccount(await accountFor(token));
-}
+  return accountFor(token);
+});
+
+export const getServerViewer = cache(async () => {
+  return viewerForAccount(await getServerAccount());
+});

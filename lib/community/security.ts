@@ -160,8 +160,12 @@ export function checkOrigin(origin: string | null) {
 }
 
 export function requestAddress(headers: Headers) {
-  const ip = process.env.VERCEL === "1" ? headers.get("x-vercel-forwarded-for")?.split(",")[0].trim() : "";
-  return ip && isIP(ip) ? ip : "shared";
+  if (process.env.VERCEL !== "1") return "shared";
+  const forwarded = headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (forwarded && isIP(forwarded)) return forwarded;
+  const realIp = headers.get("x-real-ip")?.trim();
+  if (realIp && isIP(realIp)) return realIp;
+  return "shared";
 }
 
 export function localOtpEnabled() {

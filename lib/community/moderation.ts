@@ -1,7 +1,6 @@
 import { accountFor, activeMember, displayNameOf, effectiveRole, handle, isAdmin, isModerator } from "./auth";
-import { database, day, limit, transaction } from "./db";
-import { visiblePost } from "./feed";
-import { ensureLegacyCommunityBackfilled } from "./migration";
+import { database, day, limit, transaction, withDbRetry } from "./db";
+import { invalidatePublicFeedCache, visiblePost } from "./feed";
 import { createNotification } from "./notifications";
 import { CommunityError, hasSecretKey, idField, unseal } from "./security";
 import {
@@ -49,10 +48,9 @@ export async function reportContent(token: string | undefined, rawPost: unknown,
 }
 
 export async function readReports(token?: string, cursor: string | null = null): Promise<Page<Report>> {
-  await ensureLegacyCommunityBackfilled().catch(() => {});
   await requireModerator(token);
   const size = 24;
-  const rows = await database().communityReport.findMany({
+  const rows = await withDbRetry(() => database().communityReport.findMany({
     where: { resolvedAt: null },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     take: size + 1,
@@ -61,7 +59,7 @@ export async function readReports(token?: string, cursor: string | null = null):
       post: { include: { author: { select: { id: true, username: true, usernameCipher: true } } } },
       comment: { include: { author: { select: { id: true, username: true, usernameCipher: true } } } },
     },
-  });
+  }));
   const slice = rows.slice(0, size);
   return {
     items: slice.map((row): Report => ({
@@ -139,6 +137,7 @@ export async function resolveReport(token: string | undefined, rawId: unknown, a
       },
     });
   });
+  invalidatePublicFeedCache();
 }
 
 export async function readAdminStats(token?: string): Promise<AdminStats> {
@@ -157,10 +156,9 @@ export async function readAdminStats(token?: string): Promise<AdminStats> {
 }
 
 export async function readModPosts(token?: string, cursor: string | null = null): Promise<Page<ModPost>> {
-  await ensureLegacyCommunityBackfilled().catch(() => {});
   await requireModerator(token);
   const size = 25;
-  const rows = await database().communityPost.findMany({
+  const rows = await withDbRetry(() => database().communityPost.findMany({
     where: { deletedAt: null },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: size + 1,
@@ -169,7 +167,7 @@ export async function readModPosts(token?: string, cursor: string | null = null)
       author: { select: { id: true, username: true, usernameCipher: true } },
       _count: { select: { comments: { where: { deletedAt: null } } } },
     },
-  });
+  }));
   const slice = rows.slice(0, size);
   return {
     items: slice.map(post => ({
@@ -208,14 +206,14 @@ export async function modUpdatePost(token: string | undefined, rawPostId: unknow
       data: { actorId: moderator.id, action: `POST_${operation.toUpperCase()}`, targetType: "post", targetId: postId },
     });
   });
+  invalidatePublicFeedCache();
 }
 
 export async function readModUsers(token?: string, query?: string | null, cursor: string | null = null): Promise<Page<ModUser>> {
-  await ensureLegacyCommunityBackfilled().catch(() => {});
   await requireModerator(token);
   const size = 25;
   const q = query?.trim() ?? "";
-  const rows = await database().communityAccount.findMany({
+  const rows = await withDbRetry(() => database().communityAccount.findMany({
     where: q ? {
       OR: [
         { username: { contains: q, mode: "insensitive" } },
@@ -228,7 +226,7 @@ export async function readModUsers(token?: string, query?: string | null, cursor
     include: {
       _count: { select: { posts: { where: { deletedAt: null } } } },
     },
-  });
+  }));
   const slice = rows.slice(0, size);
   return {
     items: slice.map(acc => ({
@@ -256,6 +254,9 @@ export async function modUpdateUser(token: string | undefined, rawUserId: unknow
     if (userId === actor.id) throw new CommunityError(400, "You cannot moderate your own account.");
     const target = await tx.communityAccount.findUnique({ where: { id: userId } });
     if (!target) throw new CommunityError(404, "Member not found.");
+    if (isAdmin(target) && !isAdmin(actor)) {
+      throw new CommunityError(403, "Only admins can moderate admin accounts.");
+    }
 
     if (operation === "setRole") {
       if (!isAdmin(actor)) throw new CommunityError(403, "Admin role is required to change member roles.");

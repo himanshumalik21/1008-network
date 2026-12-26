@@ -1,8 +1,18 @@
 "use server";
 
+import { headers } from "next/headers";
 import { getDb } from "./db";
 import { sendContactAlert } from "./email";
+import { requestAddress } from "./community/security";
 import { sanitizeInput, isValidEmail, isBotHoneypot } from "./validation";
+
+const ALLOWED_CONTACT_TYPES = new Set([
+  "Studio Inquiry",
+  "Partner Network",
+  "Investor / Syndicate",
+  "Media / General",
+  "Other",
+]);
 
 export interface ActionResult<T = unknown> {
   success: boolean;
@@ -67,7 +77,8 @@ export async function submitContactInquiry(payload: {
       };
     }
 
-    if (!checkServerRateLimit(`contact:${email}`, 5, 60000)) {
+    const ip = requestAddress(await headers());
+    if (!checkServerRateLimit(`contact:ip:${ip}`, 10, 60000) || !checkServerRateLimit(`contact:${email.toLowerCase()}`, 5, 60000)) {
       return {
         success: false,
         message: "Too many requests. Please wait a minute before submitting again.",
@@ -75,11 +86,12 @@ export async function submitContactInquiry(payload: {
       };
     }
 
+    const rawType = cleanString(payload.type, 100);
     const sanitizedData = {
       name,
       email,
       company: cleanString(payload.company, 150),
-      type: cleanString(payload.type, 100),
+      type: ALLOWED_CONTACT_TYPES.has(rawType) ? rawType : "Other",
       message,
     };
 

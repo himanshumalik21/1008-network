@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { MemberProfileView } from "@/components/community/MemberProfileView";
-import { readPublicProfile } from "@/lib/community/auth";
+import { readPublicProfile, viewerForAccount } from "@/lib/community/auth";
 import { readFeed } from "@/lib/community/feed";
-import { getServerToken, getServerViewer } from "@/lib/community/server";
+import { getServerAccount, getServerToken } from "@/lib/community/server";
 
 export const dynamic = "force-dynamic";
+export const preferredRegion = ["iad1"];
 
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params;
   const token = await getServerToken();
-  const profile = await readPublicProfile(username, token).catch(() => null);
+  const account = await getServerAccount().catch(() => null);
+  const profile = await readPublicProfile(username, token, account).catch(() => null);
   if (!profile || profile.restricted) {
     return {
       title: `@${username} | 1008 Network Community`,
@@ -27,10 +29,13 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
 export default async function MemberProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
   const token = await getServerToken();
-  const viewer = await getServerViewer().catch(() => null);
-  const profile = await readPublicProfile(username, token).catch(() => null);
+  const account = await getServerAccount().catch(() => null);
+  const [viewer, profile] = await Promise.all([
+    viewerForAccount(account).catch(() => null),
+    readPublicProfile(username, token, account).catch(() => null),
+  ]);
   const posts = profile
-    ? await readFeed({ authorUsername: profile.username, token, limit: 20 }).catch(() => ({ items: [], next: null }))
+    ? await readFeed({ authorUsername: profile.username, token, preloadedAccount: account, limit: 20 }).catch(() => ({ items: [], next: null }))
     : { items: [], next: null };
 
   return <MemberProfileView initialViewer={viewer} profile={profile} initialPosts={posts} />;

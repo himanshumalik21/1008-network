@@ -2,8 +2,8 @@ import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { after } from "next/server";
 import type { CommunityAccount, Prisma } from "@prisma/client";
 import { sendCommunityCode, sendExistingCommunityAccountNotice } from "../email";
-import { database, day, hour, limit, minute, prismaError, transaction } from "./db";
-import { cleanupExpiredAuthRows, ensureLegacyCommunityBackfilled } from "./migration";
+import { database, day, hour, limit, minute, prismaError, transaction, withDbRetry } from "./db";
+import { cleanupExpiredAuthRows } from "./migration";
 import { createNotification } from "./notifications";
 import {
   cleanEmail, cleanOptionalUrl, CommunityError, digest, hasSecretKey, idField, localOtpEnabled,
@@ -110,6 +110,7 @@ export async function requestPasswordCode(rawEmail: unknown, rawPurpose: unknown
 
   const local = localOtpEnabled();
   after(async () => {
+    void cleanupExpiredAuthRows().catch(() => {});
     if (notification === "none") return;
     if (local) {
       if (notification === "existing-account") console.info("[Community local mail] Existing account notice");
@@ -127,9 +128,15 @@ export async function requestPasswordCode(rawEmail: unknown, rawPurpose: unknown
 }
 
 async function createSession(tx: Prisma.TransactionClient, account: CommunityAccount, priorToken?: string) {
-  if (priorToken && sessionPattern.test(priorToken)) {
-    await tx.communitySession.deleteMany({ where: { tokenKey: digest("session", priorToken) } });
-  }
+  const now = new Date();
+  await tx.communitySession.deleteMany({
+    where: {
+      OR: [
+        ...(priorToken && sessionPattern.test(priorToken) ? [{ tokenKey: digest("session", priorToken) }] : []),
+        { accountId: account.id, expiresAt: { lte: now } },
+      ],
+    },
+  });
   const token = randomBytes(32).toString("base64url");
   const hasProfile = Boolean(account.username || account.usernameCipher);
   const age = hasProfile ? sessionAge : setupAge;
@@ -153,7 +160,7 @@ export async function signInWithPassword(rawEmail: unknown, rawPassword: unknown
   if (!valid || !account) throw new CommunityError(401, incorrect);
   if (account.bannedAt) throw new CommunityError(403, "This account has been permanently suspended for violating guidelines.");
 
-  return transaction(async tx => {
+  const result = await transaction(async tx => {
     const current = await tx.communityAccount.findUnique({ where: { id: account.id } });
     if (!current || current.passwordHash !== account.passwordHash) throw new CommunityError(401, incorrect);
     const updated = current.deactivatedAt
@@ -161,6 +168,8 @@ export async function signInWithPassword(rawEmail: unknown, rawPassword: unknown
       : current;
     return createSession(tx, updated, priorToken);
   });
+  after(() => { void cleanupExpiredAuthRows().catch(() => {}); });
+  return result;
 }
 
 export async function completePassword(
@@ -206,27 +215,28 @@ export async function completePassword(
       data: { id: accountId, emailKey, emailCipher: seal(email, `account:${accountId}:email`), passwordHash, role },
     });
     return { session: await createSession(tx, created, priorToken) };
-  });
+  }, { serializable: true });
 
   if (!result) throw new CommunityError(400, "That code is invalid, expired, or has too many attempts. Request a new code if needed.");
   return result;
 }
 
 export async function accountFor(token?: string, tx?: Prisma.TransactionClient) {
-  await ensureLegacyCommunityBackfilled().catch(() => {});
-  void cleanupExpiredAuthRows().catch(() => {});
   if (!token || !sessionPattern.test(token)) return null;
-  const db = tx ?? database();
-  const session = await db.communitySession.findUnique({
-    where: { tokenKey: digest("session", token) },
-    include: { account: true },
-  });
-  if (!session || session.expiresAt <= new Date()) return null;
-  if (session.account.bannedAt || session.account.deactivatedAt) return null;
-  if (!tx && Date.now() - session.lastSeenAt.getTime() > 5 * minute) {
-    void db.communitySession.update({ where: { id: session.id }, data: { lastSeenAt: new Date() } }).catch(() => {});
-  }
-  return session.account;
+  const run = async () => {
+    const db = tx ?? database();
+    const session = await db.communitySession.findUnique({
+      where: { tokenKey: digest("session", token) },
+      include: { account: true },
+    });
+    if (!session || session.expiresAt <= new Date()) return null;
+    if (session.account.bannedAt || session.account.deactivatedAt) return null;
+    if (!tx && Date.now() - session.lastSeenAt.getTime() > 5 * minute) {
+      void db.communitySession.update({ where: { id: session.id }, data: { lastSeenAt: new Date() } }).catch(() => {});
+    }
+    return session.account;
+  };
+  return tx ? run() : withDbRetry(run);
 }
 
 export function publicViewer(account: CommunityAccount | null, unreadNotifications = 0): Viewer | null {
@@ -394,8 +404,16 @@ export async function changePassword(
 ) {
   const account = await memberFor(token);
   const currentPassword = passwordInput(currentPasswordRaw);
-  const email = unseal(account.emailCipher, `account:${account.id}:email`);
+  let email = "";
+  if (account.emailCipher && hasSecretKey()) {
+    try {
+      email = unseal(account.emailCipher, `account:${account.id}:email`);
+    } catch {
+      email = "";
+    }
+  }
   const newPassword = passwordInput(newPasswordRaw, true, email);
+  await transaction(tx => limit(tx, "sensitive-pw-verify", account.id, 10, 15 * minute));
   const valid = await verifyPassword(currentPassword, account.passwordHash);
   if (!valid) throw new CommunityError(401, "Current password is incorrect.");
 
@@ -419,6 +437,7 @@ export async function changePassword(
 export async function requestEmailChange(token: string | undefined, rawNewEmail: unknown, currentPasswordRaw: unknown, ip: string) {
   const account = await memberFor(token);
   const currentPassword = passwordInput(currentPasswordRaw);
+  await transaction(tx => limit(tx, "sensitive-pw-verify", account.id, 10, 15 * minute));
   if (!await verifyPassword(currentPassword, account.passwordHash)) {
     throw new CommunityError(401, "Current password is incorrect.");
   }
@@ -476,6 +495,7 @@ export async function confirmEmailChange(token: string | undefined, rawChallenge
   if (typeof code !== "string" || !/^\d{6}$/.test(code)) throw new CommunityError(400, "Enter the six-digit verification code.");
 
   await transaction(async tx => {
+    await limit(tx, "email-change-verify", account.id, 12, hour);
     const fresh = await tx.communityAccount.findUnique({ where: { id: account.id } });
     if (!fresh || fresh.pendingEmailKey !== newEmailKey) throw new CommunityError(400, "No matching pending email change.");
     const otp = await tx.communityOtp.findUnique({ where: { id } });
@@ -504,7 +524,7 @@ export async function confirmEmailChange(token: string | undefined, rawChallenge
       type: "SECURITY",
       message: `Your account email address was updated to ${newEmail}.`,
     });
-  });
+  }, { serializable: true });
 }
 
 export async function listSessions(token: string | undefined): Promise<SessionItem[]> {
@@ -536,6 +556,7 @@ export async function revokeOtherSessions(token: string | undefined) {
 export async function deactivateAccount(token: string | undefined, currentPasswordRaw: unknown) {
   const account = await memberFor(token);
   const currentPassword = passwordInput(currentPasswordRaw);
+  await transaction(tx => limit(tx, "sensitive-pw-verify", account.id, 10, 15 * minute));
   if (!await verifyPassword(currentPassword, account.passwordHash)) {
     throw new CommunityError(401, "Current password is incorrect.");
   }
@@ -548,6 +569,7 @@ export async function deactivateAccount(token: string | undefined, currentPasswo
 export async function deleteAccount(token: string | undefined, currentPasswordRaw: unknown) {
   const account = await memberFor(token);
   const currentPassword = passwordInput(currentPasswordRaw);
+  await transaction(tx => limit(tx, "sensitive-pw-verify", account.id, 10, 15 * minute));
   if (!await verifyPassword(currentPassword, account.passwordHash)) {
     throw new CommunityError(401, "Current password is incorrect.");
   }
@@ -606,14 +628,17 @@ export async function exportMyData(token: string | undefined) {
   };
 }
 
-export async function readPublicProfile(rawUsername: string, viewerToken?: string): Promise<PublicProfile | null> {
-  await ensureLegacyCommunityBackfilled().catch(() => {});
-  const viewer = await accountFor(viewerToken);
+export async function readPublicProfile(
+  rawUsername: string,
+  viewerToken?: string,
+  preloadedViewer?: CommunityAccount | null,
+): Promise<PublicProfile | null> {
+  const viewer = preloadedViewer !== undefined ? preloadedViewer : await accountFor(viewerToken);
   const username = rawUsername.trim().toLowerCase();
   if (!/^[a-z0-9_-]{3,24}$/.test(username)) return null;
 
   const db = database();
-  const account = await db.communityAccount.findFirst({
+  const account = await withDbRetry(() => db.communityAccount.findFirst({
     where: {
       OR: [
         { username },
@@ -630,7 +655,7 @@ export async function readPublicProfile(rawUsername: string, viewerToken?: strin
         },
       },
     },
-  });
+  }));
   if (!account) return null;
 
   const isOwner = viewer?.id === account.id;
@@ -706,7 +731,6 @@ export async function readMembersDirectory(
   cursor: string | null,
   viewerToken?: string,
 ): Promise<Page<MemberCard>> {
-  await ensureLegacyCommunityBackfilled().catch(() => {});
   const viewer = await accountFor(viewerToken);
   const db = database();
   const size = 24;
@@ -716,7 +740,7 @@ export async function readMembersDirectory(
   const role = params.role?.trim() || "";
   const skill = params.skill?.trim() || "";
 
-  const rows = await db.communityAccount.findMany({
+  const rows = await withDbRetry(() => db.communityAccount.findMany({
     where: {
       id: { not: websiteAuthorId },
       bannedAt: null,
@@ -746,7 +770,7 @@ export async function readMembersDirectory(
         select: { posts: { where: { hiddenAt: null, deletedAt: null, visibility: "PUBLIC" } } },
       },
     },
-  });
+  }));
 
   const page = rows.slice(0, size);
   const items: MemberCard[] = page.map(acc => ({

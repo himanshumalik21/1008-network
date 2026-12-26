@@ -12,12 +12,41 @@ export function prismaError(error: unknown, code: string) {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
 }
 
-export async function transaction<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>) {
+const TRANSIENT_CODES = new Set(["P1001", "P1002", "P1008", "P1017", "P2024", "P2034"]);
+
+export function isTransientDbError(error: unknown): boolean {
+  if (error instanceof Prisma.PrismaClientInitializationError) return true;
+  if (error instanceof Prisma.PrismaClientKnownRequestError) return TRANSIENT_CODES.has(error.code);
+  return false;
+}
+
+function pause(ms: number) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+export async function withDbRetry<T>(fn: () => Promise<T>, maxRetries = 2): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await database().$transaction(fn, { isolationLevel: "Serializable" });
+      return await fn();
     } catch (error) {
-      if (!prismaError(error, "P2034") || attempt === 3) throw error;
+      if (!isTransientDbError(error) || attempt >= maxRetries) throw error;
+      await database().$connect().catch(() => {});
+      await pause(120 * (attempt + 1));
+    }
+  }
+}
+
+export async function transaction<T>(
+  fn: (tx: Prisma.TransactionClient) => Promise<T>,
+  options: { serializable?: boolean } = {},
+) {
+  const isolationLevel = options.serializable ? "Serializable" : "ReadCommitted";
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await database().$transaction(fn, { isolationLevel });
+    } catch (error) {
+      if (!isTransientDbError(error) || attempt >= 3) throw error;
+      await pause(60 * (attempt + 1));
     }
   }
 }

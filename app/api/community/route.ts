@@ -20,22 +20,34 @@ import { addWebsitePosts } from "@/lib/community/website-posts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const preferredRegion = ["iad1"];
 
 const cookieName = communityCookieName;
 const cookieOptions = communityCookieOptions;
 
 function json(data: unknown, status = 200) {
-  return NextResponse.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json(data, {
+    status,
+    headers: {
+      "Cache-Control": "private, no-store, max-age=0",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      Vary: "Origin, Cookie",
+    },
+  });
 }
 
 function failure(error: unknown) {
   if (error instanceof CommunityError) return json({ error: error.message }, error.status);
-  console.error("[community] request failed", error instanceof Error ? error.name : "UnknownError");
+  const tag = error instanceof Error
+    ? `${error.name}${"code" in error && typeof (error as { code?: unknown }).code === "string" ? `:${(error as { code: string }).code}` : ""}`
+    : "UnknownError";
+  console.error("[community] request failed", tag);
   return json({ error: "The community service is temporarily unavailable." }, 503);
 }
 
 async function readInput(request: NextRequest): Promise<Record<string, unknown>> {
-  if (request.headers.get("content-type")?.split(";")[0] !== "application/json" || !request.body) {
+  const contentType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+  if (contentType !== "application/json" || !request.body) {
     throw new CommunityError(415, "Use a JSON request.");
   }
   const reader = request.body.getReader();

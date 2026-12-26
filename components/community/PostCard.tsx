@@ -323,19 +323,8 @@ export function PostCard({
               </ul>
             )}
 
-            {/* Clean X.com-style Action Row: Reply & Like */}
+            {/* Clean X.com-style Action Row: Like (left) & Reply */}
             <div className="-ml-2 mt-2.5 flex items-center gap-6">
-              <button
-                type="button"
-                aria-expanded={commentsOpen}
-                className={styles.action}
-                onClick={() => setCommentsOpen(v => !v)}
-              >
-                <MessageCircle size={17} aria-hidden="true" />
-                <span>Reply</span>
-                <span className="tabular-nums">{post.commentCount}</span>
-              </button>
-
               <button
                 type="button"
                 aria-pressed={liked}
@@ -346,6 +335,17 @@ export function PostCard({
                 <Heart size={17} aria-hidden="true" className={liked ? "fill-current" : undefined} />
                 <span>Like</span>
                 <span className="tabular-nums">{totalLikes}</span>
+              </button>
+
+              <button
+                type="button"
+                aria-expanded={commentsOpen}
+                className={styles.action}
+                onClick={() => setCommentsOpen(v => !v)}
+              >
+                <MessageCircle size={17} aria-hidden="true" />
+                <span>Reply</span>
+                <span className="tabular-nums">{post.commentCount}</span>
               </button>
             </div>
 

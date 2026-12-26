@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
-  Bell, Bookmark, FileText, House, LogIn, LogOut, Settings, Shield, X,
+  Bell, Bookmark, FileText, House, LogIn, LogOut, Search, Settings, Shield, X,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { InfinityLoader } from "@/components/brand/InfinityLoader";
 import { Logo } from "@/components/brand/Logo";
 import type { Viewer } from "@/lib/community/shared";
@@ -19,6 +19,60 @@ import { api, errorText } from "./client";
 import styles from "./CommunityFeed.module.css";
 
 type AuthMode = "signin" | "signup" | "reset";
+
+function SidebarSearch() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentQ = searchParams.get("q") ?? "";
+  const [draft, setDraft] = useState(currentQ);
+
+  useEffect(() => {
+    setDraft(currentQ);
+  }, [currentQ]);
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    const cleaned = draft.trim();
+    if (cleaned.length === 1) return;
+    const params = new URLSearchParams(pathname === "/community" ? searchParams.toString() : "");
+    params.delete("reset");
+    params.delete("cursor");
+    if (cleaned) params.set("q", cleaned);
+    else params.delete("q");
+    const qs = params.toString();
+    router.push(qs ? `/community?${qs}` : "/community");
+  }
+
+  function clear() {
+    setDraft("");
+    const params = new URLSearchParams(pathname === "/community" ? searchParams.toString() : "");
+    params.delete("q");
+    const qs = params.toString();
+    router.push(qs ? `/community?${qs}` : "/community");
+  }
+
+  return (
+    <form role="search" onSubmit={onSubmit} className={styles.sideSearchWrap}>
+      <Search size={14} aria-hidden="true" className={styles.sideSearchIcon} />
+      <input
+        type="text"
+        inputMode="search"
+        aria-label="Search community"
+        placeholder="Search…"
+        maxLength={100}
+        value={draft}
+        onChange={e => setDraft(e.target.value)}
+        className={styles.sideSearchInput}
+      />
+      {draft && (
+        <button type="button" aria-label="Clear search" onClick={clear} className={styles.sideSearchClear}>
+          <X size={13} aria-hidden="true" />
+        </button>
+      )}
+    </form>
+  );
+}
 
 export function CommunityShell({
   initialViewer,
@@ -134,7 +188,13 @@ export function CommunityShell({
               </Link>
             </div>
 
-            <nav aria-label="Community navigation" className="mt-4 flex flex-wrap gap-1 min-[821px]:mt-6 min-[821px]:grid">
+            <div className="mt-3 min-[821px]:mt-4">
+              <Suspense fallback={null}>
+                <SidebarSearch />
+              </Suspense>
+            </div>
+
+            <nav aria-label="Community navigation" className="mt-3 flex flex-wrap gap-1 min-[821px]:mt-4 min-[821px]:grid">
               <Link href="/community" className={styles.sideAction} aria-current={pathname === "/community" ? "page" : undefined}>
                 <House size={18} aria-hidden="true" /> Feed
               </Link>

@@ -104,3 +104,19 @@ test("remembered browser profile saves, isolates users, and clears cleanly", () 
     delete global.window;
   }
 });
+
+test("requestAddress resolves trusted Vercel headers cleanly", () => {
+  const prevVercel = process.env.VERCEL;
+  process.env.VERCEL = "1";
+  try {
+    const h1 = new Headers({ "x-vercel-forwarded-for": "203.0.113.9, 10.0.0.1" });
+    assert.equal(security.requestAddress(h1), "203.0.113.9");
+    const h2 = new Headers({ "x-real-ip": "198.51.100.42" });
+    assert.equal(security.requestAddress(h2), "198.51.100.42");
+    const h3 = new Headers({ "x-forwarded-for": "1.2.3.4" });
+    assert.equal(security.requestAddress(h3), "shared");
+  } finally {
+    if (prevVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = prevVercel;
+  }
+});

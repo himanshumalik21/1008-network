@@ -71,6 +71,50 @@
 
 .brand span:first-child { color: var(--accent); }
 
+.sideSearchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.sideSearchIcon {
+  position: absolute;
+  left: 11px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.sideSearchInput {
+  width: 100%;
+  min-height: 38px;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .85rem;
+  font-weight: 500;
+  padding: 6px 30px 6px 32px;
+  transition: border-color 140ms ease;
+}
+
+.sideSearchInput::placeholder { color: var(--muted); }
+.sideSearchInput:focus { border-color: var(--accent); }
+
+.sideSearchClear {
+  position: absolute;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.sideSearchClear:hover { background: var(--surface); color: var(--ink); }
+
 .sideAction, .action, .button, .buttonSecondary, .filter, .tagLink {
   display: inline-flex;
   align-items: center;
