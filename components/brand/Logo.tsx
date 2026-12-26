@@ -64,7 +64,7 @@ export function Logo({
           "font-black leading-none transition-colors duration-150 font-sans inline-flex items-baseline",
           monochrome
             ? "text-current"
-            : "text-[#0A2540] group-hover:text-[#635BFF]",
+            : "text-[#0A2540] dark:text-white group-hover:text-[#635BFF] dark:group-hover:text-[#818CF8]",
           currentSize.text
         )}
       >
@@ -163,7 +163,7 @@ export function Logo({
           "font-bold leading-none ml-1.5 transition-colors duration-150 font-sans",
           monochrome
             ? "text-current opacity-90"
-            : "text-[#0A2540] group-hover:text-[#635BFF]",
+            : "text-[#0A2540] dark:text-white group-hover:text-[#635BFF] dark:group-hover:text-[#818CF8]",
           currentSize.text
         )}
       >

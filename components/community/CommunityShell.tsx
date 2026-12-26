@@ -2,11 +2,13 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  ArrowLeft, Bell, Bookmark, FileText, House, LogIn, LogOut, Moon, Settings, Shield, Sun, Users, X,
+  ArrowLeft, Bell, Bookmark, FileText, House, LogIn, LogOut, Settings, Shield, Users, X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Viewer } from "@/lib/community/shared";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { AccountForm } from "./AccountForm";
 import { CommunityAccess } from "./CommunityAccess";
 import { CommunityAvatar } from "./CommunityAvatar";
@@ -36,19 +38,15 @@ export function CommunityShell({
   onRequestAuth?: (mode: AuthMode) => void;
 }) {
   const pathname = usePathname();
+  const { resolvedTheme } = useTheme();
   const [viewer, setViewerState] = useState<Viewer | null>(initialViewer);
   const [internalAuthMode, setInternalAuthMode] = useState<AuthMode | null>(null);
-  const [dark, setDark] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState("");
 
   useEffect(() => {
     setViewerState(initialViewer);
   }, [initialViewer]);
-
-  useEffect(() => {
-    try { setDark(localStorage.getItem("1008-community-theme") === "dark"); } catch { /* Optional */ }
-  }, []);
 
   const activeAuthMode = authModalMode ?? internalAuthMode;
   const needsOnboarding = Boolean(viewer && !viewer.username);
@@ -77,12 +75,6 @@ export function CommunityShell({
     setInternalAuthMode(null);
   }
 
-  function toggleTheme() {
-    const next = !dark;
-    setDark(next);
-    try { localStorage.setItem("1008-community-theme", next ? "dark" : "light"); } catch { /* Optional */ }
-  }
-
   async function handleSignOut() {
     setSigningOut(true);
     setSignOutError("");
@@ -99,7 +91,7 @@ export function CommunityShell({
   const username = viewer?.username;
 
   return (
-    <div data-community-board className={styles.shell} data-theme={dark ? "dark" : "light"}>
+    <div data-community-board className={styles.shell} data-theme={resolvedTheme}>
       <div className={styles.grid}>
         <aside className={styles.side} aria-label="Community controls">
           <div>
@@ -156,9 +148,10 @@ export function CommunityShell({
                     <p className={`truncate text-xs ${styles.muted}`}>@{username}</p>
                   </div>
                 </Link>
-                <button type="button" className={styles.sideAction} aria-pressed={dark} onClick={toggleTheme}>
-                  {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />} {dark ? "Light mode" : "Dark mode"}
-                </button>
+                <div className="flex items-center justify-between gap-2 px-1 py-1">
+                  <span className={`text-xs font-semibold ${styles.muted}`}>Theme</span>
+                  <ThemeToggle size="sm" />
+                </div>
                 <button type="button" className={styles.sideAction} disabled={signingOut} onClick={() => void handleSignOut()}>
                   <LogOut size={17} aria-hidden="true" /> {signingOut ? "Signing out…" : "Sign out"}
                 </button>
@@ -166,9 +159,10 @@ export function CommunityShell({
               </>
             ) : (
               <>
-                <button type="button" className={styles.sideAction} aria-pressed={dark} onClick={toggleTheme}>
-                  {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />} {dark ? "Light mode" : "Dark mode"}
-                </button>
+                <div className="flex w-full items-center justify-between gap-2 px-1 py-1">
+                  <span className={`text-xs font-semibold ${styles.muted}`}>Theme</span>
+                  <ThemeToggle size="sm" />
+                </div>
                 <button type="button" className={`${styles.button} w-full`} onClick={() => openAuth("signup")}>
                   Join community
                 </button>

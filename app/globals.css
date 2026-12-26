@@ -34,6 +34,25 @@
     text-size-adjust: 100%;
     scroll-behavior: smooth;
   }
+
+  html[data-theme="dark"],
+  html.dark {
+    --background: #090D16;
+    --foreground: #F1F5F9;
+    --surface-50: #111827;
+    --surface-100: #161F33;
+    --surface-200: #1E293B;
+    --surface-300: #334155;
+    --border-subtle: #1E293B;
+    --border: #273248;
+    --border-hover: #3B4A68;
+    --border-strong: #475569;
+    --muted: #CBD5E1;
+    --muted-foreground: #94A3B8;
+    --muted-dim: #64748B;
+    color-scheme: dark;
+    scrollbar-color: #334155 #090D16;
+  }
 }
 
 body {
