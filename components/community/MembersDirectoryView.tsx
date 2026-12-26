@@ -63,7 +63,7 @@ export function MembersDirectoryView({
               <label className="relative">
                 <span className="sr-only">Search members</span>
                 <Search size={16} aria-hidden="true" className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ${styles.muted}`} />
-                <input className={`${styles.field} pl-9`} placeholder="Name, @username, company or skill…" value={q} onChange={e => setQ(e.target.value)} />
+                <input className={`${styles.field} ${styles.fieldIcon}`} placeholder="Name, @username, company or skill…" value={q} onChange={e => setQ(e.target.value)} />
               </label>
               <input className={styles.field} aria-label="Filter by city" placeholder="City (e.g. Mumbai)" value={location} onChange={e => setLocation(e.target.value)} />
               <input className={styles.field} aria-label="Filter by role" placeholder="Role (e.g. CTO)" value={role} onChange={e => setRole(e.target.value)} />

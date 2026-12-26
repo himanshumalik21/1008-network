@@ -103,10 +103,12 @@ export function CommunityShell({
       <div className={styles.grid}>
         <aside className={styles.side} aria-label="Community controls">
           <div>
-            <Link href="/community" className={styles.brand}><span>1008</span> <span>Community</span></Link>
-            <Link href="/" className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold hover:underline ${styles.muted}`}>
-              <ArrowLeft size={13} aria-hidden="true" /> Back to 1008.network
-            </Link>
+            <div className="flex flex-wrap items-center justify-between gap-2 min-[821px]:block">
+              <Link href="/community" className={styles.brand}><span>1008</span> <span>Community</span></Link>
+              <Link href="/" className={`inline-flex items-center gap-1 text-xs font-semibold hover:underline min-[821px]:mt-2 min-[821px]:flex ${styles.muted}`}>
+                <ArrowLeft size={13} aria-hidden="true" /> Back to 1008.network
+              </Link>
+            </div>
 
             <nav aria-label="Community navigation" className="mt-4 flex flex-wrap gap-1 min-[821px]:mt-6 min-[821px]:grid">
               <Link href="/community" className={styles.sideAction} aria-current={pathname === "/community" ? "page" : undefined}>

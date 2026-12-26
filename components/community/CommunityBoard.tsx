@@ -193,7 +193,7 @@ export function CommunityBoard({
                 <Search size={16} aria-hidden="true" className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ${styles.muted}`} />
                 <input
                   type="search"
-                  className={`${styles.field} pl-9`}
+                  className={`${styles.field} ${styles.fieldIcon}`}
                   placeholder="Search posts, @username, #tags, city or role…"
                   maxLength={100}
                   value={searchDraft}
