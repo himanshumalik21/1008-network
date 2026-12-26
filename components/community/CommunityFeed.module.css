@@ -117,6 +117,7 @@
 .mergedSearch,
 .mergedInfo,
 .compactOnlyTrigger,
+.sideAction.compactOnlyTrigger,
 .themeCompact,
 .authCompact,
 .compactBottomFooter {
@@ -196,15 +197,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   min-height: 36px;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--paper);
   color: var(--accent);
   padding: 6px 10px;
-  font-size: .78rem;
+  font-size: .74rem;
   font-weight: 700;
+  white-space: nowrap;
   text-decoration: none;
   transition: background-color 140ms ease, border-color 140ms ease;
 }
@@ -337,8 +339,8 @@
   align-items: center;
   justify-content: center;
   min-height: 52px;
-  padding: 0 18px;
-  font-size: .9rem;
+  padding: 0 11px;
+  font-size: .855rem;
   font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
@@ -599,7 +601,8 @@
   .authWide {
     display: none;
   }
-  .compactOnlyTrigger { display: inline-flex; }
+  .compactOnlyTrigger,
+  .sideAction.compactOnlyTrigger { display: inline-flex; }
   .themeCompact,
   .compactBottomFooter {
     display: block;

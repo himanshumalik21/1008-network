@@ -133,7 +133,7 @@ function AdvertiseCard({ compact = false }: { compact?: boolean }) {
           href="mailto:join@1008.network?subject=Advertise%20on%201008%20Network%20-%20Pricing%20Info"
           className={styles.adCta}
         >
-          Email join@1008.network for pricing
+          Get pricing · join@1008.network
           <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       </div>
