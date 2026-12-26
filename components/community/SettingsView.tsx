@@ -313,8 +313,8 @@ export function SettingsView({ initialViewer }: { initialViewer: Viewer | null }
                       <label className="grid gap-1 text-xs font-semibold">Current password
                         <input type="password" className={styles.field} required value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} />
                       </label>
-                      <label className="grid gap-1 text-xs font-semibold">New password (10+ characters)
-                        <input type="password" className={styles.field} required minLength={10} maxLength={256} value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+                      <label className="grid gap-1 text-xs font-semibold">New password (8+ characters, with at least 1 special character)
+                        <input type="password" className={styles.field} required minLength={8} maxLength={256} value={newPassword} onChange={e => setNewPassword(e.target.value)} />
                       </label>
                       <button type="submit" className={`${styles.button} justify-self-start`} disabled={busy}>Update password</button>
                     </form>

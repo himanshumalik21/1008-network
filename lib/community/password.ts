@@ -8,18 +8,22 @@ let activeHashes = 0;
 
 export function passwordInput(value: unknown, newPassword = false, email = "") {
   const message = newPassword
-    ? "Use a unique password of 10–256 characters."
+    ? "Use 8–256 characters with letters or numbers and at least one special character."
     : "Email or password is incorrect.";
   if (typeof value !== "string" || value.length > 512) throw new CommunityError(newPassword ? 400 : 401, message);
   const normalized = value.normalize("NFC");
   const length = [...normalized].length;
-  if (!length || length > 256 || (newPassword && length < 10)) {
+  if (!length || length > 256 || (newPassword && length < 8)) {
     throw new CommunityError(newPassword ? 400 : 401, message);
   }
   const trimmed = normalized.trim();
-  if (newPassword && (!trimmed || weak.test(trimmed) || /^(.)\1+$/su.test(trimmed) ||
-      (email && trimmed.toLowerCase() === email))) {
-    throw new CommunityError(400, message);
+  if (newPassword) {
+    const hasAlphanumeric = /[\p{L}\p{N}]/u.test(normalized);
+    const hasSpecial = /[^\p{L}\p{N}\s]/u.test(normalized);
+    if (!trimmed || !hasAlphanumeric || !hasSpecial || weak.test(trimmed) || /^(.)\1+$/su.test(trimmed) ||
+        (email && trimmed.toLowerCase() === email)) {
+      throw new CommunityError(400, message);
+    }
   }
   return normalized;
 }

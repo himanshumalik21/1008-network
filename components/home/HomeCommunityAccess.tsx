@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, UserPlus, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Settings, Trash2, UserPlus } from "lucide-react";
 import { CommunityAccess } from "@/components/community/CommunityAccess";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
 import { api, primary, secondary } from "@/components/community/client";
@@ -21,6 +21,8 @@ export function HomeCommunityAccess() {
   const [remembered, setRemembered] = useState<RememberedProfile | null>(null);
   const [view, setView] = useState<CardView>("signin");
   const [removing, setRemoving] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const stored = readRememberedProfile();
@@ -58,7 +60,26 @@ export function HomeCommunityAccess() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onPointerDown(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
   async function handleRemoveProfiles() {
+    setMenuOpen(false);
     setRemoving(true);
     clearRememberedProfile();
     setRemembered(null);
@@ -84,17 +105,39 @@ export function HomeCommunityAccess() {
       <div aria-hidden="true" className="pointer-events-none absolute -inset-3 -z-10 rounded-[36px] bg-gradient-to-tr from-indigo-400/20 via-teal-300/10 to-teal-300/20 blur-2xl" />
       <div className="rounded-3xl border border-indigo-100 bg-white p-5 shadow-xl shadow-indigo-950/5 dark:border-slate-800 dark:bg-[#111827] dark:shadow-black/40 sm:p-8 transition-colors">
         {view === "profile" && hasSavedProfile ? (
-          <div className="flex flex-col">
-            <div className="flex justify-end">
+          <div className="relative flex flex-col pt-2">
+            {/* Settings gear button & dropdown on top-right of Avatar */}
+            <div ref={menuRef} className="absolute right-0 top-0 z-20">
               <button
                 type="button"
+                aria-label="Profile browser settings"
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
                 disabled={removing}
-                onClick={() => void handleRemoveProfiles()}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4338CA] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-red-400 disabled:opacity-50"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4338CA] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white disabled:opacity-50"
               >
-                <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{removing ? "Removing…" : "Remove profiles from this browser"}</span>
+                <Settings className="h-[18px] w-[18px]" aria-hidden="true" />
               </button>
+
+              {menuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Profile actions"
+                  className="absolute right-0 mt-1.5 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-950/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/40"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={removing}
+                    onClick={() => void handleRemoveProfiles()}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#4338CA] dark:text-slate-200 dark:hover:bg-red-950/50 dark:hover:text-red-300"
+                  >
+                    <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{removing ? "Removing…" : "Remove profile from this browser"}</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="mt-4 flex flex-col items-center text-center">

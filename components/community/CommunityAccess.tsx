@@ -153,6 +153,7 @@ export function CommunityAccess({
           <div className="relative">
             <input id="community-password" className={`${input} min-h-12 pr-14`} name="password"
               type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"}
+              minLength={mode === "signin" ? undefined : 8}
               maxLength={512} required disabled={busy} aria-describedby={challenge ? "password-note" : undefined}
               value={password} onChange={event => setPassword(event.target.value)} />
             <button type="button" className="absolute inset-y-0 right-1 grid min-w-11 place-items-center rounded-lg text-slate-600 hover:text-indigo-900 dark:text-slate-400 dark:hover:text-indigo-300 focus-visible:outline-2 focus-visible:outline-indigo-700"
@@ -160,7 +161,7 @@ export function CommunityAccess({
               {showPassword ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
             </button>
           </div>
-          {challenge && <p id="password-note" className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">Use at least 10 characters. A unique passphrase works well.</p>}
+          {challenge && <p id="password-note" className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">Use at least 8 characters with letters/numbers and at least one special character.</p>}
           {mode === "signin" && <button type="button" className={`${textButton} text-sm`} disabled={busy} onClick={() => changeMode("reset")}>Reset password</button>}
         </div>}
 

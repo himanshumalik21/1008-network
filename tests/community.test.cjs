@@ -11,11 +11,14 @@ const password = require("../.tmp-test/password.js");
 const remembered = require("../.tmp-test/rememberedProfile.js");
 
 test("password validation & scrypt hashing work cleanly", async () => {
-  assert.throws(() => password.passwordInput("short9chr", true, "a@b.com"), /10–256/);
-  assert.throws(() => password.passwordInput("password1234", true, "a@b.com"), /10–256/);
-  assert.throws(() => password.passwordInput("founder@1008.in", true, "founder@1008.in"), /10–256/);
+  assert.throws(() => password.passwordInput("sh0rt!1", true, "a@b.com"), /8–256/);
+  assert.throws(() => password.passwordInput("alphanum8", true, "a@b.com"), /8–256/);
+  assert.throws(() => password.passwordInput("!@#$%^&*", true, "a@b.com"), /8–256/);
+  assert.throws(() => password.passwordInput("password1234!", true, "a@b.com"), /8–256/);
+  assert.throws(() => password.passwordInput("founder@1008.in", true, "founder@1008.in"), /8–256/);
 
-  const valid = password.passwordInput("strong-founder-pass", true, "founder@1008.in");
+  const valid = password.passwordInput("abc1234!", true, "founder@1008.in");
+  assert.equal(password.passwordInput("legacy10pass", false), "legacy10pass");
   const hash = await password.hashPassword(valid);
   assert.equal(await password.verifyPassword(valid, hash), true);
   assert.equal(await password.verifyPassword("wrong-password-123", hash), false);
