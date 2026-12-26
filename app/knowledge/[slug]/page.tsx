@@ -321,13 +321,13 @@ export default async function KnowledgeDetailPage({ params }: PageProps) {
 
               <div className="pt-3">
                 <Button
-                  href="/studio"
+                  href="/about#venture-studio"
                   variant="primary"
                   size="md"
                   rightIcon={<ArrowRight className="h-4 w-4" />}
                   className="w-full font-semibold whitespace-nowrap shadow-sm"
                 >
-                  Apply to Build with 1008
+                  Explore Venture Studio Model
                 </Button>
               </div>
             </div>
@@ -353,13 +353,13 @@ export default async function KnowledgeDetailPage({ params }: PageProps) {
 
               <div className="pt-3">
                 <Button
-                  href="/network"
+                  href="/community?pillar=network"
                   variant="secondary"
                   size="md"
                   rightIcon={<Users className="h-4 w-4 text-[#627D98]" />}
                   className="w-full font-semibold whitespace-nowrap"
                 >
-                  Join Co-Founder Network
+                  Join Co-Founder Community
                 </Button>
               </div>
             </div>

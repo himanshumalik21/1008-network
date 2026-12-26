@@ -125,15 +125,15 @@ export default function RootLayout({
     },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "1008 Network Five Growth Pathways",
+      name: "1008 Network Community Pillars",
       itemListElement: [
         {
           "@type": "Offer",
           itemOffered: {
             "@type": "Service",
             name: "Co-Founders & Talent",
-            description: "Find trusted co-founders and key team members, or join an ambitious startup.",
-            url: "https://www.1008.network/network",
+            description: "Find trusted co-founders and key team members, or join an ambitious startup in the community.",
+            url: "https://www.1008.network/community?pillar=network",
           },
         },
         {
@@ -141,17 +141,17 @@ export default function RootLayout({
           itemOffered: {
             "@type": "Service",
             name: "Funding & Investors",
-            description: "Connect directly with active angel investors and family offices.",
-            url: "https://www.1008.network/capital",
+            description: "Connect directly with active angel investors and family offices through community discussions.",
+            url: "https://www.1008.network/community?pillar=capital",
           },
         },
         {
           "@type": "Offer",
           itemOffered: {
             "@type": "Service",
-            name: "Outsource Operations",
-            description: "Let us run your day-to-day operations and tech so you can focus on growing your business.",
-            url: "https://www.1008.network/studio",
+            name: "Outsource Operations & Venture Studio",
+            description: "Partner to run day-to-day operations, supply chain, and tech for shared equity.",
+            url: "https://www.1008.network/about#venture-studio",
           },
         },
         {
@@ -159,8 +159,8 @@ export default function RootLayout({
           itemOffered: {
             "@type": "Service",
             name: "Gigs & Sprints",
-            description: "Get short-term 1–4 week projects completed by verified freelancers and specialists.",
-            url: "https://www.1008.network/gigs",
+            description: "Scope short-term 1–4 week projects and connect with verified specialists.",
+            url: "https://www.1008.network/community?pillar=gigs",
           },
         },
         {

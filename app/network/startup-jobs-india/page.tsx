@@ -71,22 +71,22 @@ export default function StartupJobsIndiaPage() {
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <Button
-              href="/network/join"
+              href="/community?auth=signup"
               size="md"
               variant="primary"
               rightIcon={<ArrowRight className="h-4 w-4" />}
               className="w-full sm:w-auto font-semibold px-6 shadow-sm"
             >
-              Join Talent Network (For Operators)
+              Join Community (For Operators)
             </Button>
             <Button
-              href="/network/post"
+              href="/community?pillar=network&compose=1"
               size="md"
               variant="secondary"
               rightIcon={<PlusCircle className="h-4 w-4" />}
               className="w-full sm:w-auto font-semibold px-6 shadow-xs"
             >
-              Post Leadership Requirement (For Founders)
+              Post Leadership Need (For Founders)
             </Button>
           </div>
 
@@ -145,10 +145,10 @@ export default function StartupJobsIndiaPage() {
             All introductions are conducted under strict mutual confidentiality. Whether you are stepping into a founding team or hiring core leadership, participate in our curated network.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button href="/network/join" variant="primary" size="md">
-              Apply to Talent Pool
+            <Button href="/community?auth=signup" variant="primary" size="md">
+              Join Community Profile
             </Button>
-            <Button href="/network/post" variant="secondary" size="md">
+            <Button href="/community?pillar=network&compose=1" variant="secondary" size="md">
               Post Leadership Need
             </Button>
           </div>

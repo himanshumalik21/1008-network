@@ -30,6 +30,7 @@ export default async function CommunityPage({ searchParams }: {
     q?: string;
     compose?: string;
     reset?: string;
+    auth?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -41,6 +42,7 @@ export default async function CommunityPage({ searchParams }: {
   const search = typeof query.q === "string" ? query.q.trim() : "";
   const compose = query.compose === "1";
   const reset = query.reset === "1";
+  const auth = query.auth === "signup" || query.auth === "signin" ? query.auth : null;
 
   const token = await getServerToken();
   const viewer = await getServerViewer().catch(() => null);
@@ -58,7 +60,7 @@ export default async function CommunityPage({ searchParams }: {
 
   return (
     <CommunityBoard
-      key={`${pillar}:${tag}:${intent}:${sort}:${view}:${search}:${compose}:${reset}`}
+      key={`${pillar}:${tag}:${intent}:${sort}:${view}:${search}:${compose}:${reset}:${auth ?? ""}`}
       initialViewer={viewer}
       initialFeed={initialFeed}
       initialPillar={pillar}
@@ -69,6 +71,7 @@ export default async function CommunityPage({ searchParams }: {
       initialSearch={search}
       initialCompose={compose}
       initialReset={reset}
+      initialAuth={auth}
     />
   );
 }

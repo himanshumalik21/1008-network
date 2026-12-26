@@ -24,6 +24,7 @@ export function CommunityBoard({
   initialSearch = "",
   initialCompose = false,
   initialReset = false,
+  initialAuth = null,
 }: {
   initialViewer: Viewer | null;
   initialFeed: Page<Post>;
@@ -35,9 +36,12 @@ export function CommunityBoard({
   initialSearch?: string;
   initialCompose?: boolean;
   initialReset?: boolean;
+  initialAuth?: "signin" | "signup" | null;
 }) {
   const [viewer, setViewer] = useState<Viewer | null>(initialViewer);
-  const [authModalMode, setAuthModalMode] = useState<"signin" | "signup" | "reset" | null>(initialReset ? "reset" : null);
+  const [authModalMode, setAuthModalMode] = useState<"signin" | "signup" | "reset" | null>(
+    initialReset ? "reset" : !initialViewer?.username && initialAuth ? initialAuth : null,
+  );
   const [guidelinesOpen, setGuidelinesOpen] = useState(false);
 
   const [pillar, setPillar] = useState<Filter>(initialPillar);
